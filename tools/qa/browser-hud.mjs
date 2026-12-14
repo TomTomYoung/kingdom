@@ -1,4 +1,5 @@
 // Viewport and navigation acceptance tests: real clicks, no automatic navigation adapter.
+import { verifyOpening } from './opening.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -133,6 +134,7 @@ try {
   assert.match(await page.locator('#hud-turn-status').innerText(),/行動中/); assert.equal(await page.locator('#end-turn').isDisabled(),true);
   await page.clock.runFor(10000); assert.equal((await save()).currentTurn,2); assert.deepEqual(await camera(),aiCamera);
   checks.push('NPC progress is visible in the persistent footer and returns to the player without camera jumps');
+  await verifyOpening(browser, page.url(), checks);
   assert.deepEqual(errors,[]); assert.deepEqual(failures,[]);
   const report={verifiedAt:new Date().toISOString(),browser:await browser.version(),checks,pageErrors:errors,httpFailures:failures};
   await fs.writeFile(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n'); console.log(JSON.stringify(report,null,2));
