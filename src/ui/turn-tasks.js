@@ -1,5 +1,7 @@
 import { listTurnTasks } from '../core/turn-tasks.js';
 
+import { taskName } from './turn-guide.js';
+
 export class TurnTasksPanel {
   constructor(root, { onOpen, onSkip, onResume }) { Object.assign(this, { root, onOpen, onSkip, onResume }); }
   render(state, playerId, canAct) {
@@ -15,7 +17,7 @@ export class TurnTasksPanel {
     const list = document.createElement('ul'); list.className = 'turn-task-list';
     for (const task of tasks) {
       const row = document.createElement('li'); row.dataset.turnTask = task.id;
-      const title = document.createElement('strong'); title.textContent = `${task.label}${task.skipped ? ' · スキップ済み' : ''}`;
+      const title = document.createElement('strong'); title.textContent = `${taskName(task)}${task.skipped ? ' · スキップ済み' : ''}`;
       const actions = document.createElement('div'); actions.className = 'turn-task-actions';
       for (const action of task.actions) {
         const button = document.createElement('button'); button.className = 'secondary'; button.textContent = action; button.disabled = !canAct;

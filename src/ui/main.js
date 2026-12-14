@@ -1,3 +1,4 @@
+import { scenarios, initialMode, capitalPlan, guideText, renderPlan, taskName, taskButton } from './turn-guide.js';
 import { ABILITIES } from '../core/abilities.js';
 import { HudShell } from './hud-shell.js';
 import { enableTurnFlow, pendingTurnTasks } from '../core/turn-tasks.js';
@@ -37,7 +38,13 @@ let storage;
 try { storage = window.localStorage; } catch { /* The game is playable without persistence. */ }
 const audio = new GameAudio(assets, { storage, onStatus: (text) => { $('#audio-status').textContent = text; } });
 function newGame(mode = 'single') { controller.playerId = 'kingdom-1'; const initial = mode === 'ai-conquest' ? createAiConquestGameState(117) : mode === 'ai-reinforcements' ? createAiReinforcementGameState(117) : mode === 'ai-skirmish' ? createAiSkirmishGameState(117) : mode === 'settlement' ? createSettlementGameState(117) : mode === 'two-cities' ? createTwoCityGameState(117) : mode === 'ranged-duel' ? createRangedDuelGameState(117) : mode === 'duel' ? createDuelGameState(117) : createInitialGameState(117, { startingParty: true }); return RuleSystem.execute(enableTurnFlow(initial), controller.startTurn(initial)).state; }
-let state = newGame(), selectedPartyId = 'party-1', selectedUnitId = 'unit-1', selectedTileKey = '0,0,0', hoveredKey = null, reachable = new Map(), selectedEnemyId = null, selectedCityId = 'city-1';
+const modePicker = $('#game-mode');
+modePicker.value = initialMode(window.location?.search ?? '');
+const describeMode = () => { $('#mode-description').textContent = scenarios[modePicker.value]; };
+modePicker.onchange = describeMode;
+describeMode();
+let state = newGame(modePicker.value), selectedPartyId = 'party-1', selectedUnitId = 'unit-1', selectedTileKey = '0,0,0', hoveredKey = null, reachable = new Map(), selectedEnemyId = null, selectedCityId = 'city-1';
+selectedTileKey = state.parties[selectedPartyId].location;
 let aiTimer = null, aiGeneration = 0, aiError = null, contextKind = 'party';
 const isAiTurn = () => !state.gameResult && state.phase === 'PLAYER_ACTION' && state.kingdoms[state.activePlayerId].controllerType === 'ai';
 const canAct = () => !state.gameResult && state.phase === 'PLAYER_ACTION' && state.activePlayerId === controller.playerId && !isAiTurn();
@@ -71,7 +78,11 @@ const formationPanel = new FormationPanel($('#formation'), assets, {
 });
 
 const researchPanel = new ResearchPanel($('#research-panel'), {
-  onSelect: id => run(controller.selectResearch(state, id), id === null ? '研究を一時停止しました。途中進捗と未配分の科学は保持します。' : '研究対象を設定しました。全プレイヤーの行動後のターン精算で科学を配分します。'),
+  onSelect: id => {
+    const result = run(controller.selectResearch(state, id), id === null ? '研究を一時停止しました。途中進捗と未配分の科学は保持します。' : '研究対象を設定しました。全プレイヤーの行動後のターン精算で科学を配分します。');
+    if (id && result.ok && hud.opener === $('#guide-action')) hud.close();
+    return result;
+  },
 });
 const productionQueue = new ProductionQueuePanel($('#production-queue'), {
   onApply: (cityId, items) => run(controller.setProduction(state, cityId, items[0] ?? null, items.slice(1)), items.length ? '生産キューを確定しました。途中の進捗は保持しています。' : '生産を停止しました。途中の進捗は再選択すると引き継ぎます。'),
@@ -121,9 +132,11 @@ const turnTasksPanel = new TurnTasksPanel($('#turn-tasks'), {
 });
 function openTurnTask(task, action) {
   if (!task || !canAct()) return;
+  directing = null;
   let section = '#map';
   if (task.kind === 'party') {
     selectParty(task.entityId, false);
+    if (!action && !task.actions.includes('移動') && task.actions.length === 1) action = task.actions[0];
     const ability = Object.values(ABILITIES).find(d => d.name === action);
     if (ability) { abilityPanel.selectAbility(state, state.parties[task.entityId], controller.playerId, ability.id); abilityPanel.render(state, state.parties[task.entityId], controller.playerId, canAct()); }
     section = ability ? '#abilities' : ['休養', '戦闘不能者の離脱'].includes(action) ? '#party-care'
@@ -133,9 +146,67 @@ function openTurnTask(task, action) {
   else if (task.kind === 'research') section = '#research-panel';
   else { selectCity(task.entityId, false); section = task.kind === 'production' ? '#production-panel' : '#city-bombardment'; }
   hud.openFor(section);
+  if (section === '#map') { directing = task.id; renderHud(); }
 }
 
 const hud = new HudShell({ onView: view => { if (['city', 'production', 'bombardment'].includes(view)) contextKind = 'city'; renderHud(); } });
+
+// Previewing a path is presentation only. MoveParty still requires a separate confirmation.
+let guiding = true, directing = null;
+const closeGuide = () => {
+  directing = null;
+  guiding = false;
+  renderHud();
+};
+$('#guide-hide').onclick = closeGuide;
+$('#show-guide').onclick = () => {
+  guiding = true;
+  directing = null;
+  hud.close(false);
+  renderHud();
+  if ($('#turn-guide').hidden) hud.open('tasks');
+};
+function renderGuide(pending) {
+  const plan = capitalPlan(state, controller.playerId);
+  renderPlan(plan, state, canAct());
+  const first = pending[0];
+  const task = directing && pending.find(t => t.id === directing && t.kind === 'party' && t.entityId === selectedPartyId);
+  if (!task) directing = null;
+  const guide = guideText(guiding ? plan : null, task || first, !!task, reachable.get(selectedTileKey), state.world.tiles[selectedTileKey], state.currentTurn);
+  $('#turn-guide').hidden = !canAct() || !guide;
+  if (!guide) return;
+  $('#guide-title').textContent = guide.title;
+  if ($('#guide-summary').textContent !== guide.text) $('#guide-summary').textContent = guide.text;
+  const button = $('#guide-action');
+  button.textContent = guide.button;
+  button.onclick = () => {
+    if (guide.action === 'next') openTurnTask(first);
+    else if (guide.action === 'plan' || guide.action === 'list') hud.open(guide.action === 'plan' ? 'plan' : 'tasks');
+    else if (guide.action === 'dismiss') closeGuide();
+    else {
+      const keys = [...reachable.keys()];
+      if (!keys.length) { hud.open('tasks'); return; }
+      selectedTileKey = keys[(keys.indexOf(selectedTileKey) + 1) % keys.length];
+      hoveredKey = null;
+      renderInspection(); updateHover(); renderHud(); drawMap();
+    }
+  };
+}
+
+function chooseMonument(buy) {
+  const plan = capitalPlan(state, controller.playerId);
+  if (!canAct() || !plan || plan.built) return;
+  const { city } = plan;
+  const command = buy ? controller.purchaseItem(state, city.id, 'monument') :
+    controller.setProduction(state, city.id, 'monument', queueForSelection(city, 'monument'));
+  const result = run(command, buy ? 'モニュメントを購入しました。' : 'モニュメントの建設を始めました。');
+  if (result.ok) {
+    guiding = true; directing = null;
+    hud.close(false); renderHud();
+  }
+}
+$('#plan-produce').onclick = () => chooseMonument(false);
+$('#plan-buy').onclick = () => chooseMonument(true);
 
 function run(command, success) {
   if (!canAct()) { const reason = state.gameResult ? '対局は終了しています。新規開始で次の対局を始めてください。' : 'AIの手番です。完了するまでお待ちください。'; reject(reason); return { ok: false, reason, state, events: [] }; }
@@ -144,6 +215,7 @@ function run(command, success) {
 function applyResult(result, command, success) {
   void audio.play(soundForResult(result, command));
   if (!result.ok) { show(result.reason); return result; }
+  if (command.type === 'EndTurn' || command.type === 'MoveParty') directing = null;
   const previousPlayer = controller.playerId;
   state = result.state;
   if (viewerId() !== previousPlayer) {
@@ -290,7 +362,7 @@ function renderInspection() {
 }
 function updateHover() {
   const tile = state.world.tiles[hoveredKey];
-  $('#tile-info').textContent = tile ? `${RULESET.terrain[tile.terrainId].name} (${tile.q}, ${tile.r}, ${tile.s}) · ${reachable.has(tile.key) ? `移動力 ${reachable.get(tile.key).cost}で到達可能` : `進入コスト ${terrainMovementCost(tile.terrainId) ?? '通行不可'}`} · クリックで詳細` : '左クリック：セル・駒を確認 ／ 右クリック：選択部隊を移動 ／ ドラッグ：地図を移動';
+  $('#tile-info').textContent = tile ? `${RULESET.terrain[tile.terrainId].name} (${tile.q}, ${tile.r}, ${tile.s}) · ${reachable.has(tile.key) ? `移動力 ${reachable.get(tile.key).cost}で到達可能` : `進入コスト ${terrainMovementCost(tile.terrainId) ?? '通行不可'}`} · クリックで詳細` : window.matchMedia('(pointer: coarse)').matches ? 'タップで詳細・ドラッグで移動' : '左クリック：セル・駒を確認 ／ 右クリック：選択部隊を移動 ／ ドラッグ：地図を移動';
 }
 function stat(name, value) {
   const node = document.createElement('div'); node.className = 'stat';
@@ -405,6 +477,7 @@ function render() {
   renderScenario();
   $('#turn').textContent = state.currentTurn; $('#seed').textContent = `固定シード ${state.seed} · ${Object.keys(state.world.tiles).length}セル`;
   $('#city-name').textContent = city?.name ?? '所有都市なし'; $('#population').textContent = city ? `人口 ${city.population}` : '';
+  $('#plan-icon').replaceChildren(assets.icon('building-monument', 'unit-art'));
   $('#resources').replaceChildren(...Object.entries({ ...k.stockpiles, science: k.progress.science, culture: k.progress.culture }).map(([name, value]) => stat(name, value)));
   $('#military').textContent = k.derived.militaryPower; $('#governance').textContent = k.derived.governanceCapacity; $('#load-value').textContent = k.derived.governanceLoad;
   if (city) {
@@ -455,13 +528,15 @@ function renderHud() {
     if (view === 'bombardment') button.hidden ||= $('#city-bombardment').hidden;
   });
   const pending = pendingTurnTasks(state, controller.playerId), first = pending[0];
+  renderGuide(pending);
+  $('#next-turn-action').textContent = taskButton(first);
   $('#hud-task-count').textContent = state.gameResult ? '対局終了 · 行動一覧' : `未処理 ${pending.length}件 · 一覧`;
-  $('#hud-turn-status').textContent = aiError ? 'AIが停止しました。履歴から再開できます' : !canAct() ? (state.gameResult ? `${$('#scenario-title').textContent} · 履歴で結果を確認` : '他プレイヤー・NPCが行動中') : first?.label ?? 'すべての行動を確認しました';
+  $('#hud-turn-status').textContent = aiError ? 'AIが停止しました。履歴から再開できます' : !canAct() ? (state.gameResult ? `${$('#scenario-title').textContent} · 履歴で結果を確認` : '他プレイヤー・NPCが行動中') : first ? taskName(first) : '指示が揃いました';
   $('#hud-turn-status').title = $('#hud-turn-status').textContent;
   $('#next-turn-action').hidden = !canAct() || !first;
   $('#skip-current-action').hidden = !canAct() || !first; $('#skip-current-action').disabled = !canAct() || !first;
-  $('#skip-current-action').title = first ? `${first.label}を今の手番だけスキップ` : '';
-  $('#skip-current-action').onclick = () => { if (first) run(controller.skipTurnAction(state, first.id), `${first.label}をスキップしました`); };
+  $('#skip-current-action').title = first ? `${taskName(first)}を今の手番だけスキップ` : '';
+  $('#skip-current-action').onclick = () => { if (first) run(controller.skipTurnAction(state, first.id), `${taskName(first)}をスキップしました`); };
   $('#end-turn').hidden = canAct() && !!first;
   for (const pane of document.querySelectorAll('[data-hud-view]')) {
     let hint = pane.querySelector('.hud-empty');
@@ -500,7 +575,7 @@ $('#city-select').onchange = event => selectCity(event.target.value);
 $('#deselect-party').onclick = deselect;
 $('#map-move').onclick = () => moveTo(selectedTileKey);
 $('#zoom-in').onclick = () => map.zoomBy(1); $('#zoom-out').onclick = () => map.zoomBy(-1);
-$('#focus-city').onclick = () => { selectedTileKey = homeLocation(); renderInspection(); drawMap(); map.focus(selectedTileKey); };
+$('#focus-city').onclick = () => { selectedTileKey = homeLocation(); renderInspection(); renderHud(); drawMap(); map.focus(selectedTileKey); };
 $('#focus-party').onclick = () => map.focus(state.parties[selectedPartyId]?.location ?? state.units[selectedUnitId]?.location);
 $('#next-party').onclick = () => {
   const parties = Object.values(state.parties).filter((p) => p.ownerId === controller.playerId && p.status === 'active');
@@ -517,12 +592,12 @@ $('#load').onclick = () => {
   try {
     const save = storage?.getItem('kingdom-m1-save'); if (!save) return reject('セーブデータがありません');
     const restored = enableTurnFlow(restoreGameState(save));
-    hud.close(false); contextKind = 'city'; cancelAi(); state = restored; controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; $('#game-mode').value = state.scenarioId === 'ai-conquest' ? 'ai-conquest' : state.scenarioId === 'ai-reinforcements' ? 'ai-reinforcements' : state.scenarioId === 'ai-skirmish' ? 'ai-skirmish' : state.scenarioId === 'settlement' ? 'settlement' : state.scenarioId === 'two-cities' ? 'two-cities' : state.scenarioId === 'ranged-duel' ? 'ranged-duel' : state.turnOrder.length > 1 ? 'duel' : 'single'; selectedPartyId = null; selectedUnitId = null; selectedTileKey = homeLocation(); hoveredKey = null;
-    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render(); map.focus(selectedTileKey); show('セーブをロードしました'); void audio.play('se-load'); scheduleAi();
+    hud.close(false); contextKind = 'city'; cancelAi(); directing = null; state = restored; controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; $('#game-mode').value = state.scenarioId === 'ai-conquest' ? 'ai-conquest' : state.scenarioId === 'ai-reinforcements' ? 'ai-reinforcements' : state.scenarioId === 'ai-skirmish' ? 'ai-skirmish' : state.scenarioId === 'settlement' ? 'settlement' : state.scenarioId === 'two-cities' ? 'two-cities' : state.scenarioId === 'ranged-duel' ? 'ranged-duel' : state.turnOrder.length > 1 ? 'duel' : 'single'; selectedPartyId = null; selectedUnitId = null; selectedTileKey = homeLocation(); hoveredKey = null;
+    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render(); map.focus(selectedTileKey); describeMode(); show('セーブをロードしました'); void audio.play('se-load'); scheduleAi();
   } catch (error) { state = before; ({ selectedCityId, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, selectedEnemyId, contextKind } = selection); controller.playerId = selection.playerId; render(); reject(error.message || 'セーブをロードできませんでした'); }
 };
 $('#reset').onclick = () => {
-  hud.close(false); contextKind = 'party'; cancelAi(); state = newGame($('#game-mode').value); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; selectedPartyId = 'party-1'; selectedUnitId = 'unit-1'; selectedTileKey = state.parties[selectedPartyId].location; hoveredKey = null;
+  hud.close(false); contextKind = 'party'; cancelAi(); guiding = true; directing = null; describeMode(); state = newGame($('#game-mode').value); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; selectedPartyId = 'party-1'; selectedUnitId = 'unit-1'; selectedTileKey = state.parties[selectedPartyId].location; hoveredKey = null;
   reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; audio.stop(); void audio.startMusic(); render(); map.focus(selectedTileKey); show(state.scenarioId === 'ai-conquest' ? '都市争奪戦を開始しました。敵都市の城壁と耐久を0にし、中心へ部隊を進めて都市占領を実行します。全都市を支配すると勝利です。' : state.scenarioId === 'ai-reinforcements' ? 'AIとの増援戦を開始しました。AIは国庫の範囲で兵を生産・購入し、増援部隊を編成します。敵の全活動部隊を撃破すると勝利です。' : state.scenarioId === 'ai-skirmish' ? 'AIとの遭遇戦を開始しました。敵の全活動部隊を撃破すると勝利です。ターン終了でAIが行動します。' : state.scenarioId === 'settlement' ? '開拓者と護衛で開始しました。部隊を既存都市から4ヘクス以上離れた未所有の土地へ移動し、移動力を1以上残して都市を建設してください。' : state.scenarioId === 'two-cities' ? '二都市の運営を開始しました。操作都市を切り替えると、生産・購入・領土取得の対象が変わります。' : state.turnOrder.length > 1 ? '二国対戦を開始しました。敵部隊を選んで攻撃できます。ターン終了で操作する王国を交代します。' : '331セルの新規マップで開始しました。最初の部隊を操作できます。'); void audio.play('se-turn-start');
 };
 $('#ai-resume').onclick = () => { aiError = null; render(); scheduleAi(); };
