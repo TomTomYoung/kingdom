@@ -1,3 +1,4 @@
+import { crownOutcome, isCrown, validateCrownSave } from './crown.js';
 import { hasCityObjective } from './city-capture.js';
 import { hasActiveUnits } from '../models/party.js';
 
@@ -10,6 +11,7 @@ export function scenarioOutcome(state, { roundComplete = false } = {}) {
     ? Object.values(state.cities).some(city => city.ownerId === ownerId)
     : Object.values(state.parties).some(party => party.ownerId === ownerId && party.status === 'active' && hasActiveUnits(state, party)));
   if (survivors.length < 2) return { outcome: survivors.length === 1 ? 'victory' : 'draw', winnerId: survivors[0] ?? null, reason: cities ? 'cities-controlled' : 'elimination', turn: state.currentTurn };
+  if (isCrown(state)) return crownOutcome(state);
   if (roundComplete && state.currentTurn >= objective.turnLimit) return { outcome: 'draw', winnerId: null, reason: 'turn-limit', turn: state.currentTurn };
   return null;
 }
@@ -23,6 +25,7 @@ export function resolveScenario(state, events, options) {
 }
 
 export function validateScenarioSave(state) {
+  validateCrownSave(state);
   const invalid = detail => { throw new Error(`セーブデータが不正です: scenario.${detail}`); };
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const hasObjective = Object.hasOwn(state, 'scenarioObjective'), hasResult = Object.hasOwn(state, 'gameResult');
@@ -42,8 +45,8 @@ export function validateScenarioSave(state) {
     return;
   }
   const result = state.gameResult;
-  if (!record(result) || state.phase !== 'GAME_OVER' || !['elimination', 'cities-controlled', 'turn-limit'].includes(result.reason)) invalid('result');
-  if (result.reason === 'turn-limit' && state.activePlayerIndex !== state.turnOrder.length - 1) invalid('incomplete round');
+  if (!record(result) || state.phase !== 'GAME_OVER' || !['elimination', 'cities-controlled', 'turn-limit', 'renown'].includes(result.reason)) invalid('result');
+  if (['turn-limit', 'renown'].includes(result.reason) && state.activePlayerIndex !== state.turnOrder.length - 1) invalid('incomplete round');
   const expected = scenarioOutcome(state, { roundComplete: result.reason === 'turn-limit' });
   if (!expected || Object.keys(expected).some(key => result[key] !== expected[key])) invalid('result mismatch');
 }

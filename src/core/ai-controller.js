@@ -1,3 +1,4 @@
+import { crownTactics, holdingSite } from './crown-ai.js';
 import { pendingTurnTasks } from './turn-tasks.js';
 import { chooseAbilityCommand } from './ai-abilities.js';
 import { chooseExpeditionCommand, isExpansionParty } from './ai-expansion.js';
@@ -87,6 +88,10 @@ export class AIController {
           || a.id.localeCompare(b.id))[0];
       if (target) return bombardParty(this.playerId, state.currentTurn, city.id, target.id, id);
     }
+    if (state.scenarioId === 'crown') {
+      const priority = crownTactics(state, this.playerId, id);
+      if (priority) return priority;
+    }
     for (const party of ordered(state.parties).filter(p => p.ownerId === this.playerId)) {
       if (validateRemoveCasualties(state, this.playerId, party.id).ok) return removeCasualties(this.playerId, state.currentTurn, party.id, id);
       if (party.unitIds.some(id => isActiveUnit(state.units[id]) && state.units[id].currentHp / state.units[id].maxHp <= RULESET.partyRecovery.aiRestHpRatio) && previewPartyRest(state, this.playerId, party.id).ok) return restParty(this.playerId, state.currentTurn, party.id, id);
@@ -110,11 +115,12 @@ export class AIController {
       const kind = cityAttackTypeAt(state, party, city);
       if (kind) return attackCity(this.playerId, state.currentTurn, party.id, city.id, kind, id);
     }
-    if (recruits) {
+    if (recruits && state.scenarioId !== 'crown') {
       const command = chooseMergeCommand(state, this.playerId, id);
       if (command) return command;
     }
     for (const party of own) {
+      if (holdingSite(state, party)) continue;
       const path = (conquest ? pathToward(state, party, key => enemyCities.some(city => isCityDefended(state, city) ? cityAttackTypeAt(state, { ...party, location: key }, city) : city.centerHex === key), { preserveGoal: true }) : null) ?? approachPath(state, party, enemies);
       if (path?.length) return moveParty(this.playerId, state.currentTurn, party.id, path, id);
     }

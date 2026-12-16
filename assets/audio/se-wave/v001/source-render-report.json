@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-wave",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 4,
+  "notes": 11,
+  "peak": 0.2712875008583069,
+  "rms": 0.026277493757641636,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "51564691a35b0bdc0b09bc310d93dfc0dba749ea1efa8def323bd53bd5c9d66a"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 254,
+      "sha256": "c84378ce338996d67785c8bd90eb6e7d49ef61610cf3762cd0f8179b68c05934"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 2538,
+      "sha256": "1a6c2f1819c7b9db2065804e3a7c2e71811ff71cbf8fdfe6c8b68f81cf9d8172"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

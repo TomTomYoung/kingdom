@@ -29,6 +29,7 @@ export class AbilityPanel {
     const caster = state.units[this.casterId], abilities = Object.keys(caster.abilityStates).map(id => ABILITIES[id]);
     if (!abilities.some(a => a.id === this.abilityId)) this.abilityId = abilities[0].id;
     const d = ABILITIES[this.abilityId], targets = abilityTargets(state, party, d);
+    if (this.callbacks.assets) root.querySelector('h3').replaceChildren(this.callbacks.assets.icon('icon-'+d.id), ' '+d.name);
     if (!targets.some(u => u.id === this.targetId)) this.targetId = (d.effect === 'heal' ? targets.find(u => u.currentHp > 0 && u.currentHp < u.maxHp) : null)?.id ?? targets[0]?.id ?? null;
     const select = (id, title, values, selected, change) => {
       const label = node('label', title), el = node('select'); label.htmlFor = id; el.id = id; el.disabled = !canAct;

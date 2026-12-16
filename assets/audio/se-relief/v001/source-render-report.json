@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-relief",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 3,
+  "notes": 11,
+  "peak": 0.18713156878948212,
+  "rms": 0.03033034342543145,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "d0a6cbd69039b7888aa402509dca5c94a390a72d2e16736cc5df9e2fe6860a75"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 254,
+      "sha256": "5aad272ec9562b75bd171032f2065f05cc6df1e0d990531159fb6a6f1d074dd1"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 2373,
+      "sha256": "e715747f2a19f6ff9914fa08c826a1a6474f18a77839e6124eae54131e286d2f"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

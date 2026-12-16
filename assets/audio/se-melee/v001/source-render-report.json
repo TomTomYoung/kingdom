@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-melee",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 4,
+  "notes": 5,
+  "peak": 0.1741153746843338,
+  "rms": 0.01152199157141812,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "ccbfddbf57fc478a91cd78bcf674ce3f2043de493d2785aba01af824fd3cd993"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 202,
+      "sha256": "1173aa55ff77e048ab3b0954e35d3a4210ece84f6c25808af69f1e9d38330912"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 1672,
+      "sha256": "048d62d149baf9d1278bf85d2a7303ae968d0f2fd307a018e5635d2430130c63"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

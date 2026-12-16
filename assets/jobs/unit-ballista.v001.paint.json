@@ -1,0 +1,659 @@
+{
+  "schemaVersion": "paint-job/1",
+  "jobId": "unit-ballista-v001",
+  "idempotencyKey": "unit-ballista-v001",
+  "rendererProfile": "pixel-v0.1",
+  "source": {
+    "kind": "blank",
+    "documentId": "unit-ballista-v001",
+    "width": 48,
+    "height": 48,
+    "mode": "pixel",
+    "background": "transparent",
+    "colorSpace": "srgb"
+  },
+  "batches": [
+    {
+      "batchId": "draw-0",
+      "expectedRevision": 0,
+      "commands": [
+        {
+          "type": "layer.add",
+          "id": "base",
+          "name": "地面・下地"
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "base",
+          "x": 5,
+          "y": 38,
+          "width": 38,
+          "height": 7,
+          "fill": "#182f32ff"
+        },
+        {
+          "type": "layer.add",
+          "id": "cart",
+          "name": "兵種の車輪と台座"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "cart",
+          "x": 9,
+          "y": 23,
+          "width": 30,
+          "height": 13,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "cart",
+          "x": 11,
+          "y": 25,
+          "width": 26,
+          "height": 8,
+          "fill": "#97603dff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "cart",
+          "x": 10,
+          "y": 25,
+          "width": 27,
+          "height": 2,
+          "fill": "#d09750ff"
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "cart",
+          "x": 5,
+          "y": 26,
+          "width": 15,
+          "height": 17,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "cart",
+          "x": 7,
+          "y": 28,
+          "width": 11,
+          "height": 13,
+          "fill": "#d09750ff"
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "cart",
+          "x": 9,
+          "y": 30,
+          "width": 7,
+          "height": 9,
+          "fill": "#613f33ff"
+        },
+        {
+          "type": "shape.line",
+          "layerId": "cart",
+          "x": 12,
+          "y": 29,
+          "x2": 12,
+          "y2": 39,
+          "color": "#879999ff",
+          "size": 1
+        },
+        {
+          "type": "shape.line",
+          "layerId": "cart",
+          "x": 8,
+          "y": 34,
+          "x2": 16,
+          "y2": 34,
+          "color": "#879999ff",
+          "size": 1
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "cart",
+          "x": 11,
+          "y": 33,
+          "width": 3,
+          "height": 3,
+          "fill": "#fff1c0ff"
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "cart",
+          "x": 29,
+          "y": 26,
+          "width": 15,
+          "height": 17,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "cart",
+          "x": 31,
+          "y": 28,
+          "width": 11,
+          "height": 13,
+          "fill": "#d09750ff"
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "cart",
+          "x": 33,
+          "y": 30,
+          "width": 7,
+          "height": 9,
+          "fill": "#613f33ff"
+        },
+        {
+          "type": "shape.line",
+          "layerId": "cart",
+          "x": 36,
+          "y": 29,
+          "x2": 36,
+          "y2": 39,
+          "color": "#879999ff",
+          "size": 1
+        },
+        {
+          "type": "shape.line",
+          "layerId": "cart",
+          "x": 32,
+          "y": 34,
+          "x2": 40,
+          "y2": 34,
+          "color": "#879999ff",
+          "size": 1
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "cart",
+          "x": 35,
+          "y": 33,
+          "width": 3,
+          "height": 3,
+          "fill": "#fff1c0ff"
+        },
+        {
+          "type": "layer.add",
+          "id": "emblem",
+          "name": "金の翼と鋼の紋章"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 14,
+          "y": 10,
+          "width": 20,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 12,
+          "y": 11,
+          "width": 24,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 9,
+          "y": 12,
+          "width": 29,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 7,
+          "y": 13,
+          "width": 34,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 5,
+          "y": 14,
+          "width": 38,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 4,
+          "y": 15,
+          "width": 40,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 4,
+          "y": 16,
+          "width": 40,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 3,
+          "y": 17,
+          "width": 13,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 33,
+          "y": 17,
+          "width": 12,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 3,
+          "y": 18,
+          "width": 10,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 37,
+          "y": 18,
+          "width": 8,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 3,
+          "y": 19,
+          "width": 7,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 40,
+          "y": 19,
+          "width": 5,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 3,
+          "y": 20,
+          "width": 5,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 42,
+          "y": 20,
+          "width": 3,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 2,
+          "y": 21,
+          "width": 3,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 43,
+          "y": 21,
+          "width": 3,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 2,
+          "y": 22,
+          "width": 1,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 45,
+          "y": 22,
+          "width": 1,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 14,
+          "y": 12,
+          "width": 20,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 11,
+          "y": 13,
+          "width": 25,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 8,
+          "y": 14,
+          "width": 31,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 6,
+          "y": 15,
+          "width": 8,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 34,
+          "y": 15,
+          "width": 7,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 5,
+          "y": 16,
+          "width": 6,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 36,
+          "y": 16,
+          "width": 6,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 5,
+          "y": 17,
+          "width": 3,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 38,
+          "y": 17,
+          "width": 5,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 4,
+          "y": 18,
+          "width": 1,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 41,
+          "y": 18,
+          "width": 2,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 43,
+          "y": 19,
+          "width": 1,
+          "height": 1,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.line",
+          "layerId": "emblem",
+          "x": 5,
+          "y": 19,
+          "x2": 23,
+          "y2": 30,
+          "color": "#dce1cbff",
+          "size": 2
+        },
+        {
+          "type": "shape.line",
+          "layerId": "emblem",
+          "x": 43,
+          "y": 19,
+          "x2": 24,
+          "y2": 30,
+          "color": "#dce1cbff",
+          "size": 2
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 19,
+          "y": 9,
+          "width": 10,
+          "height": 29,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 21,
+          "y": 10,
+          "width": 6,
+          "height": 26,
+          "fill": "#97603dff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 23,
+          "y": 8,
+          "width": 2,
+          "height": 22,
+          "fill": "#dce1cbff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 23,
+          "y": 3,
+          "width": 2,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 22,
+          "y": 4,
+          "width": 4,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 22,
+          "y": 5,
+          "width": 4,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 21,
+          "y": 6,
+          "width": 6,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 20,
+          "y": 7,
+          "width": 8,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 19,
+          "y": 8,
+          "width": 10,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 19,
+          "y": 9,
+          "width": 10,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 18,
+          "y": 10,
+          "width": 12,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 17,
+          "y": 11,
+          "width": 14,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 23,
+          "y": 6,
+          "width": 2,
+          "height": 1,
+          "fill": "#dce1cbff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 22,
+          "y": 7,
+          "width": 4,
+          "height": 1,
+          "fill": "#dce1cbff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 21,
+          "y": 8,
+          "width": 6,
+          "height": 1,
+          "fill": "#dce1cbff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 20,
+          "y": 9,
+          "width": 8,
+          "height": 1,
+          "fill": "#dce1cbff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 19,
+          "y": 23,
+          "width": 10,
+          "height": 3,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "emblem",
+          "x": 22,
+          "y": 30,
+          "width": 4,
+          "height": 3,
+          "fill": "#879999ff"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "assetId": "unit-ballista",
+    "revisionId": "v001",
+    "publishMode": "pull_request",
+    "reviewStatus": "candidate"
+  },
+  "checks": {
+    "width": 48,
+    "height": 48,
+    "requireTransparency": true,
+    "maxOpaqueColors": 24
+  }
+}

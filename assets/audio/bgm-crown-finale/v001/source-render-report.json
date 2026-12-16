@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "bgm-crown-finale",
+  "renderer": "pcm-synth/1",
+  "mode": "loop",
+  "frames": 2228211,
+  "bodyFrames": 2228211,
+  "seconds": 50.526326530612245,
+  "scoreSeconds": 50.526315789473685,
+  "audibleTracks": 8,
+  "notes": 1284,
+  "peak": 0.2630921006202698,
+  "rms": 0.06079189924925134,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": 0.0012090257368981838,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 8912888,
+      "sha256": "ad312ed2050371bab16e32ec5faf2390cae1de69e53782a3359a24b3d9a53f24"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 11823,
+      "sha256": "8c2581bf2321cf3017b3230190653af2d9f3dfac36055168352d4590e900d7d5"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 194135,
+      "sha256": "06d88668efb69f5d0d1f062100639ced4199baa0015ed7b28b221ce1229464fb"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

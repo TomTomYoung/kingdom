@@ -1,0 +1,36 @@
+{
+  "assetId": "se-loss",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 1.1411564625850341,
+  "derivation": {
+    "operation": "trim trailing silence only",
+    "startFrame": 0,
+    "endFrame": 50325,
+    "thresholdPCM16": 1,
+    "tailPaddingFrames": 882,
+    "pcmSamplesUnchanged": true,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 441044,
+      "sha256": "e5e5c0ab25a2616a71355f00047c42ac567faf7479b2c17952e6a4ed6a12d166"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 441044,
+        "sha256": "f9284b1209754e614e85e1b5b2060c5dc39f9f3c9eacbbc6ca703157c2f8ce11"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/se-loss/v001/audio.wav",
+    "bytes": 201344,
+    "sha256": "10df7f7be8a8936b1b744814345b7c441e07ff272dfbccdc6599b3c95f519582"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "paint-job/1",
+  "jobId": "icon-arcane-wave-v001",
+  "idempotencyKey": "icon-arcane-wave-v001",
+  "rendererProfile": "pixel-v0.1",
+  "source": {
+    "kind": "blank",
+    "documentId": "icon-arcane-wave-v001",
+    "width": 24,
+    "height": 24,
+    "mode": "pixel",
+    "background": "transparent",
+    "colorSpace": "srgb"
+  },
+  "batches": [
+    {
+      "batchId": "draw-0",
+      "expectedRevision": 0,
+      "commands": [
+        {
+          "type": "layer.add",
+          "id": "base",
+          "name": "地面・下地"
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 2,
+          "y": 7,
+          "x2": 9,
+          "y2": 3,
+          "color": "#957fdeff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 10,
+          "y": 3,
+          "x2": 15,
+          "y2": 6,
+          "color": "#9be6f2ff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 16,
+          "y": 6,
+          "x2": 21,
+          "y2": 3,
+          "color": "#fff1c0ff",
+          "size": 2
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 2,
+          "y": 13,
+          "x2": 9,
+          "y2": 9,
+          "color": "#957fdeff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 10,
+          "y": 9,
+          "x2": 15,
+          "y2": 12,
+          "color": "#9be6f2ff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 16,
+          "y": 12,
+          "x2": 21,
+          "y2": 9,
+          "color": "#fff1c0ff",
+          "size": 2
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 2,
+          "y": 19,
+          "x2": 9,
+          "y2": 15,
+          "color": "#957fdeff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 10,
+          "y": 15,
+          "x2": 15,
+          "y2": 18,
+          "color": "#9be6f2ff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 16,
+          "y": 18,
+          "x2": 21,
+          "y2": 15,
+          "color": "#fff1c0ff",
+          "size": 2
+        }
+      ]
+    }
+  ],
+  "output": {
+    "assetId": "icon-arcane-wave",
+    "revisionId": "v001",
+    "publishMode": "pull_request",
+    "reviewStatus": "candidate"
+  },
+  "checks": {
+    "width": 24,
+    "height": 24,
+    "requireTransparency": true,
+    "maxOpaqueColors": 24
+  }
+}

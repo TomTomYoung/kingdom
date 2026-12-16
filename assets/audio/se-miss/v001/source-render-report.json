@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-miss",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 2,
+  "notes": 4,
+  "peak": 0.04487164691090584,
+  "rms": 0.003278899994946813,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "a5250e90ca0a65d6c916d5d9cff03fde2cf893451b117a620eb8a3d4e89bcf9d"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 137,
+      "sha256": "d286f938fe69341b3a73ef2e1cb8f37ba8dff4044cef0b8f903264cdb9c374de"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 1130,
+      "sha256": "4aa63e58461f5d88dd0d09861a2dc3c73ee73fdea79fef1ceb6b5c30e98b777f"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

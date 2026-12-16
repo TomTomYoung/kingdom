@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-recovery",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 3,
+  "notes": 10,
+  "peak": 0.33020099997520447,
+  "rms": 0.03546467641648372,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "0df90969b1a366f71e3829a1c076d76ad0550c68a339f80c851207ea72ec173b"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 250,
+      "sha256": "d324f39546536eef5370e2458682252b505fb4a90dc8fce82e2343ba51b4195b"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 2228,
+      "sha256": "b021c5c9fd9c541d854e63641ca96097d517ee345e1058f1978ff2a2173263f4"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

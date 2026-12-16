@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "packId": "kingdom-assets-2026-10-18",
+  "packId": "kingdom-assets-2026-12-16",
   "created": "2026-09-13",
   "plan": "doc/ASSET_AUDIT.md",
-  "graphics": 17,
-  "soundEffects": 13,
-  "music": 2,
+  "graphics": 35,
+  "soundEffects": 40,
+  "music": 5,
   "tools": {
     "AIPaint": {
       "repository": "TomTomYoung/AIPaint",
@@ -41,7 +41,10 @@
     "tools/assets/graphics.mjs",
     "tools/assets/music.mjs",
     "tools/assets/render-first-pack.mjs",
-    "tools/assets/render-ui-audio.mjs"
+    "tools/assets/render-ui-audio.mjs",
+    "tools/assets/crown-graphics.mjs",
+    "tools/assets/crown-music.mjs",
+    "src/audio/crown-mix.js"
   ],
   "integrationStatus": "browser-reviewed-awaiting-listening",
   "imageReview": "contact-sheet-reviewed",
@@ -1901,7 +1904,7 @@
         "rms": 0.03971518216295943,
         "limiterGain": 1,
         "silent": false,
-        "loopBoundaryJump": 5.532149225473404e-05,
+        "loopBoundaryJump": 0.00005532149225473404,
         "files": [
           {
             "file": "song.wav",
@@ -2378,6 +2381,3522 @@
         "browserReviewed": true,
         "humanListeningReviewed": false
       }
+    },
+    {
+      "id": "unit-archer",
+      "title": "弓兵",
+      "category": "unit",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 48,
+      "height": 48,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/unit-archer.v001.paint.json",
+          "bytes": 27177,
+          "sha256": "ccde3a539b6c6f42f45044bdb8d40119cc86656227fae7b528ff8118ead7843a"
+        },
+        {
+          "path": "assets/graphics/unit-archer/v001/image.png",
+          "bytes": 640,
+          "sha256": "2cbdedab875c3f4d132e4a01ef9966bc23cfb749850a935dd83dcded43364417"
+        },
+        {
+          "path": "assets/graphics/unit-archer/v001/project.paint.json",
+          "bytes": 62459,
+          "sha256": "a63e7486ae76d26797d33c80cb89fdbfe0df6d97a45fe0ab1a4fb6679033b47f"
+        },
+        {
+          "path": "assets/graphics/unit-archer/v001/report.json",
+          "bytes": 402,
+          "sha256": "4c0c8938d7a272323689669a0625ebd1cb29fb56e100f17a210509d0c389edd5"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 48,
+        "height": 48,
+        "hasTransparency": true,
+        "visibleRGBColors": 11,
+        "rgbaSHA256": "8a1af54c86b71935ccf4a2982a9dc56ac8103e003b14af5ed7c7a22d28f5820c",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "unit-settler",
+      "title": "開拓者",
+      "category": "unit",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 48,
+      "height": 48,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/unit-settler.v001.paint.json",
+          "bytes": 19140,
+          "sha256": "b6addb5852e8e5c712f8edc8f2f3f8b67b0778abe0a021b486b1a9cda00164e0"
+        },
+        {
+          "path": "assets/graphics/unit-settler/v001/image.png",
+          "bytes": 525,
+          "sha256": "822c462aa1dc2dedd309688cb972c89b999df49c65beec2c91789df188def292"
+        },
+        {
+          "path": "assets/graphics/unit-settler/v001/project.paint.json",
+          "bytes": 50023,
+          "sha256": "e00cafda198514b6df9a781f32154361fdc635541a3d31e28b66813946d3e8cb"
+        },
+        {
+          "path": "assets/graphics/unit-settler/v001/report.json",
+          "bytes": 402,
+          "sha256": "89fb18aa16e370768b51a5f0fd4a02c10523716084de56de7fc3a832beab730a"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 48,
+        "height": 48,
+        "hasTransparency": true,
+        "visibleRGBColors": 14,
+        "rgbaSHA256": "b3a3a4bb223ae4d67edafb58646b3565b8ff6ea630f1dffdade3cd81f2a0bcd8",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "unit-ballista",
+      "title": "弩砲",
+      "category": "unit",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 48,
+      "height": 48,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/unit-ballista.v001.paint.json",
+          "bytes": 14358,
+          "sha256": "fc8a1a36576108be38e94eaabd53c1925981a49f15916fa39086c823e2f6822e"
+        },
+        {
+          "path": "assets/graphics/unit-ballista/v001/image.png",
+          "bytes": 500,
+          "sha256": "ea0cf6b8c0ff8b3c38a3ed47cf11fcdce7777e7bf99e0d23ddb2238513a9771e"
+        },
+        {
+          "path": "assets/graphics/unit-ballista/v001/project.paint.json",
+          "bytes": 37611,
+          "sha256": "0a3691a24cbdfdc7764f3c70c93af373efc80dc8637be30ff541de6ab0e0c04e"
+        },
+        {
+          "path": "assets/graphics/unit-ballista/v001/report.json",
+          "bytes": 401,
+          "sha256": "56ecbca890af7bed02e12ea61357620d8388470348e450c5937a41a7330f3fd7"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 48,
+        "height": 48,
+        "hasTransparency": true,
+        "visibleRGBColors": 9,
+        "rgbaSHA256": "f6ac086f138df72aa9918d651cde7ece3a2ba9a8ad4249162f6017e47473a566",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "building-library",
+      "title": "図書館",
+      "category": "building",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 48,
+      "height": 48,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/building-library.v001.paint.json",
+          "bytes": 11266,
+          "sha256": "76044feffae1e3031e155101f96d33f3a311592b745e62a87ee3355e6fff2545"
+        },
+        {
+          "path": "assets/graphics/building-library/v001/image.png",
+          "bytes": 338,
+          "sha256": "3208825f07af48afae987d153ea1626c3231a3e466acc36583651297309cb896"
+        },
+        {
+          "path": "assets/graphics/building-library/v001/project.paint.json",
+          "bytes": 37592,
+          "sha256": "3fc0552f30d605598b15e66e37aaa9c24d635650159f0586eaae252437e851b5"
+        },
+        {
+          "path": "assets/graphics/building-library/v001/report.json",
+          "bytes": 402,
+          "sha256": "a05d307b821602d1a83a5cf143906aeec442d8a28e0ffc2db2cfc6b9760949dd"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 48,
+        "height": 48,
+        "hasTransparency": true,
+        "visibleRGBColors": 10,
+        "rgbaSHA256": "162adac8026f4a83e2f1f5d92899c3e7fbe121b6b532b7e24421f29db360f78c",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "building-granary",
+      "title": "穀物庫",
+      "category": "building",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 48,
+      "height": 48,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/building-granary.v001.paint.json",
+          "bytes": 13028,
+          "sha256": "921f6673923d5df0f0558e45f26eff095d21c9eb6534cfc12a8a2df0a0dc405a"
+        },
+        {
+          "path": "assets/graphics/building-granary/v001/image.png",
+          "bytes": 487,
+          "sha256": "f1e606a1c1e7e03949ac30b991cccf03ee2b2477f6d1ec9a250b4562ff88d7d2"
+        },
+        {
+          "path": "assets/graphics/building-granary/v001/project.paint.json",
+          "bytes": 50023,
+          "sha256": "e56db06aa69f959ecfff10bf71e39f6c7e6cdebbe13f43a8d039c96fbc01ef9f"
+        },
+        {
+          "path": "assets/graphics/building-granary/v001/report.json",
+          "bytes": 402,
+          "sha256": "2d86df06557b9985bb04025d90dfee429088c6993cdc19dd983827d5dd9f49c5"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 48,
+        "height": 48,
+        "hasTransparency": true,
+        "visibleRGBColors": 10,
+        "rgbaSHA256": "e330e50e0f11162861d4d553cfe7d2040a7d81af7d35ae461c3cfbd2fc8595b2",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "building-workshop",
+      "title": "工房",
+      "category": "building",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 48,
+      "height": 48,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/building-workshop.v001.paint.json",
+          "bytes": 14805,
+          "sha256": "f76e056a96e872bf95d33cd6eca2f4b30f939bc73e9535683f94127cdd62f7a1"
+        },
+        {
+          "path": "assets/graphics/building-workshop/v001/image.png",
+          "bytes": 451,
+          "sha256": "987fdb36bb781137f4fb78a0ea749a93fa118b423bd3e5cd0e00f2dfa8ec1d53"
+        },
+        {
+          "path": "assets/graphics/building-workshop/v001/project.paint.json",
+          "bytes": 37593,
+          "sha256": "35bbe3cb46d3501dc636fa962ef2401d03234a54814f9b0d3795f15fa97f231e"
+        },
+        {
+          "path": "assets/graphics/building-workshop/v001/report.json",
+          "bytes": 402,
+          "sha256": "e78ce262926f67f5b5ed74ddf71365b0002c2518baa1862e08e843ae952c1712"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 48,
+        "height": 48,
+        "hasTransparency": true,
+        "visibleRGBColors": 10,
+        "rgbaSHA256": "c81acabd37e56055e990360233bcdeabe718c20439591420d0555b5289ad9050",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "building-walls",
+      "title": "城壁",
+      "category": "building",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 48,
+      "height": 48,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/building-walls.v001.paint.json",
+          "bytes": 7222,
+          "sha256": "bd4c7b2f24aacd08adaba6099a54493829ec62c80672debe04f8c4659b589cef"
+        },
+        {
+          "path": "assets/graphics/building-walls/v001/image.png",
+          "bytes": 325,
+          "sha256": "164cb3d7b2dd3a027b7747f5987df983add76308d82622a54d1e4714c1e1a82f"
+        },
+        {
+          "path": "assets/graphics/building-walls/v001/project.paint.json",
+          "bytes": 25154,
+          "sha256": "0b4aca1326d72bd251e379723956e6462c562218feafe1212b085e7fd631f311"
+        },
+        {
+          "path": "assets/graphics/building-walls/v001/report.json",
+          "bytes": 401,
+          "sha256": "16823dbe32154978ea0491f746764cedaf7add9f1a39c3bb55d21e474ea21575"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 48,
+        "height": 48,
+        "hasTransparency": true,
+        "visibleRGBColors": 7,
+        "rgbaSHA256": "a45415e5152a06574d9c4c53f2a3c338ec49d7e3835ecc300e3f87c688a9c35f",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-seal",
+      "title": "王印",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-seal.v001.paint.json",
+          "bytes": 8201,
+          "sha256": "b23c4d1d42c2c16c57c654746ea25331c172cb50fbdd5101b748d7f2448b6273"
+        },
+        {
+          "path": "assets/graphics/icon-seal/v001/image.png",
+          "bytes": 246,
+          "sha256": "f5dc6be0150d803ee3ce83211a87b022a515a711e3dfa889ec95998c735e47ed"
+        },
+        {
+          "path": "assets/graphics/icon-seal/v001/project.paint.json",
+          "bytes": 3493,
+          "sha256": "eb1160138a5d09ca9bdfa17972ffacfd556ce3b4775c5f9b791a8074328bc894"
+        },
+        {
+          "path": "assets/graphics/icon-seal/v001/report.json",
+          "bytes": 401,
+          "sha256": "be6390c8c076753a4d8d8e57b947ad43a7dbb03d24389c6f59b433cd35fee56d"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 5,
+        "rgbaSHA256": "965ccd4cce829e2938dbcad88afef50c7c9e0785578377e02c595444675064ba",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-treasury",
+      "title": "臨時徴税",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-treasury.v001.paint.json",
+          "bytes": 6959,
+          "sha256": "37251388d1a4c2146847468d79e9fa5864afebd941d5ba4c380201da3e26f626"
+        },
+        {
+          "path": "assets/graphics/icon-treasury/v001/image.png",
+          "bytes": 188,
+          "sha256": "e24464f1c3f481c5579a5f1705a944a52aee57ef3ef12f377833f43ca1f63df5"
+        },
+        {
+          "path": "assets/graphics/icon-treasury/v001/project.paint.json",
+          "bytes": 3497,
+          "sha256": "8cd71ceff6f9e2a6d7c79a2e88ba934012a57ee6630604d71967ca924ce77dde"
+        },
+        {
+          "path": "assets/graphics/icon-treasury/v001/report.json",
+          "bytes": 401,
+          "sha256": "c236e8a45eccbfb06a346caaf7cc2341716aaa03d984ddc3e6d69cd34f6d7a45"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 4,
+        "rgbaSHA256": "97781b586f9de38def6598daa90dd3f25ceea48e2f3f7991c4f752c6767af8d2",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-academy",
+      "title": "賢者招集",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-academy.v001.paint.json",
+          "bytes": 3258,
+          "sha256": "6b273af2ad768fa2f150bd9043687be6123457f1bef0b7c62b69d25072be0944"
+        },
+        {
+          "path": "assets/graphics/icon-academy/v001/image.png",
+          "bytes": 258,
+          "sha256": "319c36b5315c13dd0bb6db7089fcd25fb179907ff1d734de8747da25972a9645"
+        },
+        {
+          "path": "assets/graphics/icon-academy/v001/project.paint.json",
+          "bytes": 3496,
+          "sha256": "391d7b2848dbe24c42f16c48a97ee91ac843f5c8cbe3b0937d257c716c4240e6"
+        },
+        {
+          "path": "assets/graphics/icon-academy/v001/report.json",
+          "bytes": 401,
+          "sha256": "25555a0da32d0afe1dd640903f4e5b64510ed8a62639d5ccb7b2468f3e645b28"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 6,
+        "rgbaSHA256": "49fc7b3898527d5e7e8970aad7b26035c0dff4ef7d167811f5b9d7d4cdec58b6",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-relief",
+      "title": "全軍救護",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-relief.v001.paint.json",
+          "bytes": 2666,
+          "sha256": "4e2e576f89566eb94be1a2af199167261ce44ffd33e755be7d8f677d7a394270"
+        },
+        {
+          "path": "assets/graphics/icon-relief/v001/image.png",
+          "bytes": 196,
+          "sha256": "5b1f4d162817e9841e2751a53a3b897cb6f60cb82677ad9875f187a61aa7aa48"
+        },
+        {
+          "path": "assets/graphics/icon-relief/v001/project.paint.json",
+          "bytes": 3495,
+          "sha256": "51af360da64684c29b4231f1ed4d9d50b21bec43d23d50f1baf5d80c708b09e9"
+        },
+        {
+          "path": "assets/graphics/icon-relief/v001/report.json",
+          "bytes": 401,
+          "sha256": "e5be3ab44c5d0fba36bcfb250b54770aae511cb5c496cf08a36e4bcbdd0b3561"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 3,
+        "rgbaSHA256": "b28b2b7143d57cbde2226a14157ead7c71e5823464fbc543d2fb8f13d4f17d83",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-heal",
+      "title": "治癒",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-heal.v001.paint.json",
+          "bytes": 8463,
+          "sha256": "5315df8f0ffa78484abd28082ba546e40d2058dec6298ac6fcb8834cd5fc0561"
+        },
+        {
+          "path": "assets/graphics/icon-heal/v001/image.png",
+          "bytes": 229,
+          "sha256": "c47070775b99628f84b35a79f32292b8cef30d76db3e64fad67d7cf9b93a5440"
+        },
+        {
+          "path": "assets/graphics/icon-heal/v001/project.paint.json",
+          "bytes": 3493,
+          "sha256": "51cf5a3e22474a2b4d73aa63f2c8b2ce38cefb34044a7954f5f992465cfaa4b5"
+        },
+        {
+          "path": "assets/graphics/icon-heal/v001/report.json",
+          "bytes": 401,
+          "sha256": "92f60cae5cb6ab02ec81e119f72058f3bd710b7666ab711095adb646e709572b"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 5,
+        "rgbaSHA256": "91f5dde0b7bd6d0df6649ecee6a45a4d01f5f9f6808fc467cc8b6aa24061176d",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-arcane-bolt",
+      "title": "魔弾",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-arcane-bolt.v001.paint.json",
+          "bytes": 4963,
+          "sha256": "5dc34ab746586565adee2e6cadd0e48d09698178e1e6db1ca332daeadc8aec72"
+        },
+        {
+          "path": "assets/graphics/icon-arcane-bolt/v001/image.png",
+          "bytes": 204,
+          "sha256": "ec5fa910607547b2489d1554f2d75abf2a8673cf8ba8323c66aa1cd493bf1d0a"
+        },
+        {
+          "path": "assets/graphics/icon-arcane-bolt/v001/project.paint.json",
+          "bytes": 3500,
+          "sha256": "ea679b8987cb4369654c701a0d33297621125c779104b66a6baf8cf35c50e09f"
+        },
+        {
+          "path": "assets/graphics/icon-arcane-bolt/v001/report.json",
+          "bytes": 401,
+          "sha256": "7385626fd8245a49eb6c305075a6736a24c854a1079497512fbeef0c9372558a"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 4,
+        "rgbaSHA256": "e7f483fb345a600eb595faea257c9bcc5b3ab9901385e789f53924f23e11f796",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-arcane-wave",
+      "title": "魔力波",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-arcane-wave.v001.paint.json",
+          "bytes": 2730,
+          "sha256": "dfccc132bb47f4710c94a5a63b85a33657fdfebc2bb5fb224f9995262c1c2f80"
+        },
+        {
+          "path": "assets/graphics/icon-arcane-wave/v001/image.png",
+          "bytes": 147,
+          "sha256": "85b74dadb71d8b3cbd10c01c24b13f6f8ac4f7eb097495078af8fe2379d83da4"
+        },
+        {
+          "path": "assets/graphics/icon-arcane-wave/v001/project.paint.json",
+          "bytes": 3500,
+          "sha256": "c36f5b858878ab897c14d14f2682a19774deca171583442010dc7253ad613eaa"
+        },
+        {
+          "path": "assets/graphics/icon-arcane-wave/v001/report.json",
+          "bytes": 401,
+          "sha256": "47c6109bda595b90985eda1319a6bf75464ef2072872a45a60baddb797573e26"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 3,
+        "rgbaSHA256": "48e44c6f477b2e46c5180c4bb0f68feaac95ae20eaac3267af2e968a102f17a9",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-medal",
+      "title": "戦功勲章",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-medal.v001.paint.json",
+          "bytes": 5508,
+          "sha256": "e12b3b54febb316def77f4647886348a16a95b768d93484baf0a403e8908ff3a"
+        },
+        {
+          "path": "assets/graphics/icon-medal/v001/image.png",
+          "bytes": 207,
+          "sha256": "0e4439d4fc4da417a97b99b4a0679e60bad22d171b07343caf7158230c00187f"
+        },
+        {
+          "path": "assets/graphics/icon-medal/v001/project.paint.json",
+          "bytes": 3494,
+          "sha256": "59e91a34b2d64a0bcdade9df0aa328ccbfa7768d920422710b6619aef067d411"
+        },
+        {
+          "path": "assets/graphics/icon-medal/v001/report.json",
+          "bytes": 401,
+          "sha256": "fea423b5bebfe2fe9a9eb9cfb2dca651083b973fa65889e7078da265a3a29383"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 6,
+        "rgbaSHA256": "87a63be8af7eaff8bf9fd12ac71dfa184694f418fe991abae703ceef7c3d96ae",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-tower",
+      "title": "白銀の塔",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-tower.v001.paint.json",
+          "bytes": 3755,
+          "sha256": "7f0be2920aa61dbc14b31bfb2a9f27aa591d4cb8c4f18658c943e9e51d6f44ae"
+        },
+        {
+          "path": "assets/graphics/icon-tower/v001/image.png",
+          "bytes": 167,
+          "sha256": "493969b68c1d1ac8d8d1a99c27cf6fcf3ed8cd56f1f44f6ffee687332d3e9b4a"
+        },
+        {
+          "path": "assets/graphics/icon-tower/v001/project.paint.json",
+          "bytes": 3494,
+          "sha256": "0d2323b4bf48482a05787af76c9f6a913a8ff5067ff76537b0d3c4d1725da2af"
+        },
+        {
+          "path": "assets/graphics/icon-tower/v001/report.json",
+          "bytes": 401,
+          "sha256": "8c8eb4efcca4287b4dd5ae680db2f321ea829b3d142557b8edc0e5fbfc16e842"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 6,
+        "rgbaSHA256": "9e8791ad92d90776db25d1a2afbeef4a3ef3c9e771a673e341b3dbb507769f64",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-gate",
+      "title": "黄金の門",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-gate.v001.paint.json",
+          "bytes": 2367,
+          "sha256": "0c8d89297572c8646aaddd70536c72964d41dcaa66b26f11c84836935a7fdfed"
+        },
+        {
+          "path": "assets/graphics/icon-gate/v001/image.png",
+          "bytes": 161,
+          "sha256": "5b83ed2a3d33bc9499cf625c6704efb838ee2e07fca535eb02cc450bc7d5b6d8"
+        },
+        {
+          "path": "assets/graphics/icon-gate/v001/project.paint.json",
+          "bytes": 3493,
+          "sha256": "227691a91b17b68a8f3eae0461b0f7a289669f55cd8d72bf560e2c1dbee56d22"
+        },
+        {
+          "path": "assets/graphics/icon-gate/v001/report.json",
+          "bytes": 401,
+          "sha256": "9419e9520847060652ef56350f1f6a0d9f31982d20a38627e5788a0322003ed9"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 6,
+        "rgbaSHA256": "b6dc0dc25e7000a183d8eedc21be35fd867ad10345ecfb1d99fb3608749ed6e0",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "id": "icon-spring",
+      "title": "星詠の泉",
+      "category": "icon",
+      "revision": "v001",
+      "tool": "AIPaint",
+      "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+      "width": 24,
+      "height": 24,
+      "status": "rendered",
+      "integrated": false,
+      "visualReview": true,
+      "files": [
+        {
+          "path": "assets/jobs/icon-spring.v001.paint.json",
+          "bytes": 7100,
+          "sha256": "14e848dd460de0b28b2883e53595a19ec750490769f25e2a1932b0a025be8b89"
+        },
+        {
+          "path": "assets/graphics/icon-spring/v001/image.png",
+          "bytes": 238,
+          "sha256": "49fa000ccfcdf3ac22223303a2625efbe6526ba1e185d9e0b5018e0fa8c3e838"
+        },
+        {
+          "path": "assets/graphics/icon-spring/v001/project.paint.json",
+          "bytes": 3495,
+          "sha256": "3e73975cb5e72774c82f9547b8a13ff154df0ca9b3e53de269a0b56b956dbf7b"
+        },
+        {
+          "path": "assets/graphics/icon-spring/v001/report.json",
+          "bytes": 401,
+          "sha256": "ed031ab4b52f048e20ea2e303ebb60c9bd763eae30262c45d929e56f3d83771e"
+        }
+      ],
+      "checks": {
+        "passed": true,
+        "width": 24,
+        "height": 24,
+        "hasTransparency": true,
+        "visibleRGBColors": 6,
+        "rgbaSHA256": "174cc93e7275a12edfde5e4ae24735fd0280bffbf9a9f8df141545d87d4e7392",
+        "projectRoundtrip": true,
+        "alphaValues": [
+          0,
+          255
+        ],
+        "renderer": "AIPaint executeJob / PaintCore",
+        "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+        "pngAdapter": "kingdom-node-png/1"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "bgm-crown-dawn",
+      "title": "風をわたる旗",
+      "category": "bgm",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 60,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": true,
+      "files": [
+        {
+          "path": "assets/jobs/bgm-crown-dawn.v001.music.json",
+          "bytes": 91578,
+          "sha256": "89ec1563531f77f78bbb20ccf3a581286ed0db06bb2772fcff88554222bc4904"
+        },
+        {
+          "path": "assets/audio/bgm-crown-dawn/v001/project.music.json",
+          "bytes": 83596,
+          "sha256": "7904bd3870a4fecf0f032650ef65c823365816e0749cfb79b6b9c971bc9dc3de"
+        },
+        {
+          "path": "assets/audio/bgm-crown-dawn/v001/song.mid",
+          "bytes": 5299,
+          "sha256": "095a6d0050d9f8e03ba24797c9c4636ff96ba092ada86ae5312cfa741376410f"
+        },
+        {
+          "path": "assets/audio/bgm-crown-dawn/v001/source-render-report.json",
+          "bytes": 922,
+          "sha256": "959f5d846dcfd18cee7947117324f165004f7def273e2c15d90ef9473830d05d"
+        },
+        {
+          "path": "assets/audio/bgm-crown-dawn/v001/audio.ogg",
+          "bytes": 422058,
+          "sha256": "e482051e4d9d0208d4effdf801714de803e02ceda4f47484592f308f3e3df03e"
+        },
+        {
+          "path": "assets/audio/bgm-crown-dawn/v001/delivery-report.json",
+          "bytes": 1049,
+          "sha256": "4f2a70b02022a0c318e2b85d951337d2752ea27e79583e953d3f4613aa23240f"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "bgm-crown-dawn",
+        "renderer": "pcm-synth/1",
+        "mode": "loop",
+        "frames": 2646000,
+        "bodyFrames": 2646000,
+        "seconds": 60,
+        "scoreSeconds": 60,
+        "audibleTracks": 8,
+        "notes": 546,
+        "peak": 0.21782194077968597,
+        "rms": 0.051248165186861185,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": 0.0001609602477401495,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 10584044,
+            "sha256": "be81f27b93aee78c00205ef4d8a6312a9e5f4af861601b5fb4adf9a58deef341"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 5299,
+            "sha256": "095a6d0050d9f8e03ba24797c9c4636ff96ba092ada86ae5312cfa741376410f"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 83596,
+            "sha256": "7904bd3870a4fecf0f032650ef65c823365816e0749cfb79b6b9c971bc9dc3de"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "bgm-crown-front",
+      "title": "三つの烽火",
+      "category": "bgm",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 58.18181405895692,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": true,
+      "files": [
+        {
+          "path": "assets/jobs/bgm-crown-front.v001.music.json",
+          "bytes": 178813,
+          "sha256": "f774af8dc5d18f2e3f78a6aeb5c12f0607427d65644f317592a317398a49a587"
+        },
+        {
+          "path": "assets/audio/bgm-crown-front/v001/project.music.json",
+          "bytes": 163369,
+          "sha256": "eab9e2fa582da2712288e72c00febd9b552b9b07a805752a421a1421e9600248"
+        },
+        {
+          "path": "assets/audio/bgm-crown-front/v001/song.mid",
+          "bytes": 10074,
+          "sha256": "9f10f5a5e7fe06682f7048c7255927afaff7310a76426e8b7a88c8468ad03820"
+        },
+        {
+          "path": "assets/audio/bgm-crown-front/v001/source-render-report.json",
+          "bytes": 956,
+          "sha256": "4d8070ea2987a3950d62706a1e8da5fad3b6d015b7007dbaf822848d60cb28d4"
+        },
+        {
+          "path": "assets/audio/bgm-crown-front/v001/audio.ogg",
+          "bytes": 665054,
+          "sha256": "a1ecdbb292ee96283b46a0d25c57b644b0f57eae7436a46dc2aeec93e038bebf"
+        },
+        {
+          "path": "assets/audio/bgm-crown-front/v001/delivery-report.json",
+          "bytes": 1066,
+          "sha256": "2f9e82fa51dcdf746cd747b1177ee44540199bd7d2506f812e91a6c1854c43aa"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "bgm-crown-front",
+        "renderer": "pcm-synth/1",
+        "mode": "loop",
+        "frames": 2565818,
+        "bodyFrames": 2565818,
+        "seconds": 58.18181405895692,
+        "scoreSeconds": 58.18181818181818,
+        "audibleTracks": 8,
+        "notes": 1079,
+        "peak": 0.24419549107551575,
+        "rms": 0.057394444546104526,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": 0.0001308904029428959,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 10263316,
+            "sha256": "65855c7517b2504acebc6ba6795717dd157b7606a8ba3aff7a4a9c3b48623ebb"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 10074,
+            "sha256": "9f10f5a5e7fe06682f7048c7255927afaff7310a76426e8b7a88c8468ad03820"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 163369,
+            "sha256": "eab9e2fa582da2712288e72c00febd9b552b9b07a805752a421a1421e9600248"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "bgm-crown-finale",
+      "title": "明星を継ぐ者",
+      "category": "bgm",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 50.526326530612245,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": true,
+      "files": [
+        {
+          "path": "assets/jobs/bgm-crown-finale.v001.music.json",
+          "bytes": 212449,
+          "sha256": "f3a96f9f36c2e068be58b3ea5d4fcc6638910f5e12f05e3075f774a4a4ff30f1"
+        },
+        {
+          "path": "assets/audio/bgm-crown-finale/v001/project.music.json",
+          "bytes": 194135,
+          "sha256": "06d88668efb69f5d0d1f062100639ced4199baa0015ed7b28b221ce1229464fb"
+        },
+        {
+          "path": "assets/audio/bgm-crown-finale/v001/song.mid",
+          "bytes": 11823,
+          "sha256": "8c2581bf2321cf3017b3230190653af2d9f3dfac36055168352d4590e900d7d5"
+        },
+        {
+          "path": "assets/audio/bgm-crown-finale/v001/source-render-report.json",
+          "bytes": 956,
+          "sha256": "b9dc5df98f9d8150c737148bf3a43bc6a5b0e0e59082e1d5be8611576ea194c7"
+        },
+        {
+          "path": "assets/audio/bgm-crown-finale/v001/audio.ogg",
+          "bytes": 579681,
+          "sha256": "6f8c5004db1946cd3a59b674d01d0ef3feb8bd0d04686dadf3c8766f0d59b39b"
+        },
+        {
+          "path": "assets/audio/bgm-crown-finale/v001/delivery-report.json",
+          "bytes": 1067,
+          "sha256": "bd8b41ded8e1e114ebeac47da3c1f9a021c7d8d415fb9ec6a992ac141f03c359"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "bgm-crown-finale",
+        "renderer": "pcm-synth/1",
+        "mode": "loop",
+        "frames": 2228211,
+        "bodyFrames": 2228211,
+        "seconds": 50.526326530612245,
+        "scoreSeconds": 50.526315789473685,
+        "audibleTracks": 8,
+        "notes": 1284,
+        "peak": 0.2630921006202698,
+        "rms": 0.06079189924925134,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": 0.0012090257368981838,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 8912888,
+            "sha256": "ad312ed2050371bab16e32ec5faf2390cae1de69e53782a3359a24b3d9a53f24"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 11823,
+            "sha256": "8c2581bf2321cf3017b3230190653af2d9f3dfac36055168352d4590e900d7d5"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 194135,
+            "sha256": "06d88668efb69f5d0d1f062100639ced4199baa0015ed7b28b221ce1229464fb"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-victory",
+      "title": "戴冠の朝",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 5.5,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-victory.v001.music.json",
+          "bytes": 10512,
+          "sha256": "cbb74d513b206cc767c13a2969662b40df0d17d0da15b3053966926496db9e1b"
+        },
+        {
+          "path": "assets/audio/se-victory/v001/project.music.json",
+          "bytes": 9448,
+          "sha256": "774e4841fb37ddd54d5af906b6ec745698764f4905af1cd21c165f6fb2f67f45"
+        },
+        {
+          "path": "assets/audio/se-victory/v001/song.mid",
+          "bytes": 712,
+          "sha256": "5838acdeb6a6eabb68e5577a1d3b1b087a6130bd1e489df297d108cf4d86e9e2"
+        },
+        {
+          "path": "assets/audio/se-victory/v001/source-render-report.json",
+          "bytes": 892,
+          "sha256": "c74d1a59282e68f2a17983a0bb0148e4754aaa46d3fb2f4b619ea5f647bf38b3"
+        },
+        {
+          "path": "assets/audio/se-victory/v001/audio.wav",
+          "bytes": 970244,
+          "sha256": "49f76252fba535191b54fff7ff04fa3f62052c6679ebdb062c7b1da66e57f6ed"
+        },
+        {
+          "path": "assets/audio/se-victory/v001/delivery-report.json",
+          "bytes": 987,
+          "sha256": "ab4a210f27e2d16205ac602d6ef9b689a32769ab8a173738cc89c5acd25419aa"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-victory",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 242550,
+        "bodyFrames": 220500,
+        "seconds": 5.5,
+        "scoreSeconds": 5,
+        "audibleTracks": 6,
+        "notes": 55,
+        "peak": 0.2652443051338196,
+        "rms": 0.06177064079908032,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 970244,
+            "sha256": "72a335c4280f357bd8dcdd4a603c96a920f693383a7107b865e61e7da0e59e7f"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 712,
+            "sha256": "5838acdeb6a6eabb68e5577a1d3b1b087a6130bd1e489df297d108cf4d86e9e2"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 9448,
+            "sha256": "774e4841fb37ddd54d5af906b6ec745698764f4905af1cd21c165f6fb2f67f45"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-defeat",
+      "title": "落日の城",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 7.357142857142857,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-defeat.v001.music.json",
+          "bytes": 7278,
+          "sha256": "4ec878c844bbdd66983f8f74c89d2b01869712e15115a749643fd06f5f18848f"
+        },
+        {
+          "path": "assets/audio/se-defeat/v001/project.music.json",
+          "bytes": 6496,
+          "sha256": "2585a921dc41de5816d5119de81ed95dd3741fa32c720b04b3ee6278247a039c"
+        },
+        {
+          "path": "assets/audio/se-defeat/v001/song.mid",
+          "bytes": 544,
+          "sha256": "18703b981fe81e4776a6a91541d3c84b1c88fea6d6000d04a452fb2234108d07"
+        },
+        {
+          "path": "assets/audio/se-defeat/v001/source-render-report.json",
+          "bytes": 924,
+          "sha256": "9210428c6c9a105d324295914e5fa6197454a28d45552ab1f48fe7dd53c375d7"
+        },
+        {
+          "path": "assets/audio/se-defeat/v001/audio.wav",
+          "bytes": 1297844,
+          "sha256": "b5accbce0c9db85831830e4ce418bc2136b284130deb67421ddb1c70f09e97c6"
+        },
+        {
+          "path": "assets/audio/se-defeat/v001/delivery-report.json",
+          "bytes": 1002,
+          "sha256": "4c58e0bdaa07ea4c45b9120dc04be08bdf32037c654c6e9efd6c0eb8de390e57"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-defeat",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 324450,
+        "bodyFrames": 302400,
+        "seconds": 7.357142857142857,
+        "scoreSeconds": 6.857142857142857,
+        "audibleTracks": 6,
+        "notes": 35,
+        "peak": 0.25254297256469727,
+        "rms": 0.059250039881534496,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 1297844,
+            "sha256": "fd17efa09bc5c9d7252d017fb3610e1ce81f58536e9648b32ff63fb5e042e129"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 544,
+            "sha256": "18703b981fe81e4776a6a91541d3c84b1c88fea6d6000d04a452fb2234108d07"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 6496,
+            "sha256": "2585a921dc41de5816d5119de81ed95dd3741fa32c720b04b3ee6278247a039c"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-draw",
+      "title": "休戦の丘",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 6.601700680272109,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-draw.v001.music.json",
+          "bytes": 7438,
+          "sha256": "9d6d1bb03bdb5ef7262cef76a9054da3a0588596a9935364d4fca6520f2f9cee"
+        },
+        {
+          "path": "assets/audio/se-draw/v001/project.music.json",
+          "bytes": 6642,
+          "sha256": "4bf3a0071c4814853f5abff70852d329725a199ff95072bb6abcccd13e43eb33"
+        },
+        {
+          "path": "assets/audio/se-draw/v001/song.mid",
+          "bytes": 553,
+          "sha256": "5ff5d17676d4f7e72147619083f1b3225ed3ede7c9a3552dfd3a8b73559f7567"
+        },
+        {
+          "path": "assets/audio/se-draw/v001/source-render-report.json",
+          "bytes": 920,
+          "sha256": "9976b9d73c2fee27690e7e686ee087640416865c167d475edd6551b1365d40af"
+        },
+        {
+          "path": "assets/audio/se-draw/v001/audio.wav",
+          "bytes": 1164584,
+          "sha256": "96516b6b05faa9af854f096d4c2d5eb074507ec6d3fe26244e1f0fc3ce0b9aac"
+        },
+        {
+          "path": "assets/audio/se-draw/v001/delivery-report.json",
+          "bytes": 998,
+          "sha256": "ae1c13c7e9c0fa486a07ffd28ed71388a6a7d8a9fd4783f90457452be05ac49f"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-draw",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 291135,
+        "bodyFrames": 269085,
+        "seconds": 6.601700680272109,
+        "scoreSeconds": 6.101694915254237,
+        "audibleTracks": 6,
+        "notes": 36,
+        "peak": 0.2727268934249878,
+        "rms": 0.05930409919014347,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 1164584,
+            "sha256": "272cffbbcbbc8f1151d0152a062a40a5231fbbfae06d918eb536f37ba48b146f"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 553,
+            "sha256": "5ff5d17676d4f7e72147619083f1b3225ed3ede7c9a3552dfd3a8b73559f7567"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 6642,
+            "sha256": "4bf3a0071c4814853f5abff70852d329725a199ff95072bb6abcccd13e43eb33"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-research",
+      "title": "ひらめきと発見",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.0560997732426305,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-research.v001.music.json",
+          "bytes": 2599,
+          "sha256": "9f009ec51aa73278df157e665c1d18337558fc486ccc65299c048ca11e4f96b7"
+        },
+        {
+          "path": "assets/audio/se-research/v001/project.music.json",
+          "bytes": 2231,
+          "sha256": "61d22784f81495b69836c5d644eea20e27ba03d46f5989967f9adedac13b0e83"
+        },
+        {
+          "path": "assets/audio/se-research/v001/song.mid",
+          "bytes": 252,
+          "sha256": "d947db5795081fc51f21ee127a2ed84c4c30b83d5b78693b299effe84808e09a"
+        },
+        {
+          "path": "assets/audio/se-research/v001/source-render-report.json",
+          "bytes": 893,
+          "sha256": "ec4aecef73f87977ae749c15a1018a8c8b5541b55e01e42e5e7a075c1ea29dc2"
+        },
+        {
+          "path": "assets/audio/se-research/v001/audio.wav",
+          "bytes": 186340,
+          "sha256": "fb8e2dea5ac2cb4b4b0940a1779b8e07048bbd228ce07c7cd447b72314d2b0ce"
+        },
+        {
+          "path": "assets/audio/se-research/v001/delivery-report.json",
+          "bytes": 1003,
+          "sha256": "86c18fcd4212504fd8a4b8066a401e92eff1dfb2fd5a2d41c4dd6207c0071f0b"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-research",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 10,
+        "peak": 0.28425827622413635,
+        "rms": 0.03561436552226642,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "ab85a57d2517a12c855d91f578386f2ea4a90a004f4a4b5365d49640dc2b4fbd"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 252,
+            "sha256": "d947db5795081fc51f21ee127a2ed84c4c30b83d5b78693b299effe84808e09a"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2231,
+            "sha256": "61d22784f81495b69836c5d644eea20e27ba03d46f5989967f9adedac13b0e83"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-found",
+      "title": "街の礎",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.2724263038548753,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-found.v001.music.json",
+          "bytes": 2590,
+          "sha256": "2cd9fea4f27166ec49bcab1647616d84871a06e15f353d1485b211ca41fd3e9d"
+        },
+        {
+          "path": "assets/audio/se-found/v001/project.music.json",
+          "bytes": 2222,
+          "sha256": "ae33516b22755c3b7448a70776fe55939ad27db8161c4b8870d66d3a2f0afb2c"
+        },
+        {
+          "path": "assets/audio/se-found/v001/song.mid",
+          "bytes": 242,
+          "sha256": "9b22d29d7ced6bba5c8b2adbe131dc4fccda193cd4b21ff823e4a152eb5ea775"
+        },
+        {
+          "path": "assets/audio/se-found/v001/source-render-report.json",
+          "bytes": 891,
+          "sha256": "a891feeecf922a347e95f9beeb15f788b29e2bf698739b3aa84db5e6adec494c"
+        },
+        {
+          "path": "assets/audio/se-found/v001/audio.wav",
+          "bytes": 224500,
+          "sha256": "9f4d15ee18eaba13f7b5ddc154f869b68c79e997d3ddbcad94d885ffe1717d10"
+        },
+        {
+          "path": "assets/audio/se-found/v001/delivery-report.json",
+          "bytes": 997,
+          "sha256": "ee0fd1c617ed2ef1acdf9961d9eda841db3eacc650e681b491dc7e61340bce74"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-found",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 10,
+        "peak": 0.16613918542861938,
+        "rms": 0.029660181170871117,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "33d6093018d068149d4b6188d015d5c18c99bce7542d3144bcf18621943c8afc"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 242,
+            "sha256": "9b22d29d7ced6bba5c8b2adbe131dc4fccda193cd4b21ff823e4a152eb5ea775"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2222,
+            "sha256": "ae33516b22755c3b7448a70776fe55939ad27db8161c4b8870d66d3a2f0afb2c"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-growth",
+      "title": "街の賑わい",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 0.8308390022675737,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-growth.v001.music.json",
+          "bytes": 2271,
+          "sha256": "ed9eb4f0d4f8ea20ecd8d1d79936ed54f75159679a46ab899eaee0dbc32f4044"
+        },
+        {
+          "path": "assets/audio/se-growth/v001/project.music.json",
+          "bytes": 1931,
+          "sha256": "383e18976290f57cdd81b67da66ddd5bd153c502960f7c64a061ecdd32df1812"
+        },
+        {
+          "path": "assets/audio/se-growth/v001/song.mid",
+          "bytes": 229,
+          "sha256": "07ef5e7b944a47397a17fa3e4093d9be42bf59ccce29ae0634c20054af1d8012"
+        },
+        {
+          "path": "assets/audio/se-growth/v001/source-render-report.json",
+          "bytes": 890,
+          "sha256": "3bd665136c2465bc62ca3c4a45edb9acfd9c5b7cd4e8ef2f0c62511982959694"
+        },
+        {
+          "path": "assets/audio/se-growth/v001/audio.wav",
+          "bytes": 146604,
+          "sha256": "a045e9a5fe251f82dd0a87901af6415a5eea8d45fe07ee3f66f7ad9beb587735"
+        },
+        {
+          "path": "assets/audio/se-growth/v001/delivery-report.json",
+          "bytes": 999,
+          "sha256": "0ebf691409a1c1258a6285e274b268bfd1e78917276f7dc2bf29a32b3365993b"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-growth",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 8,
+        "peak": 0.1616603136062622,
+        "rms": 0.017512167443964426,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "07d1c71b073557df0aced80b6ed4cbace41475006e1be2185860e2a135769c3b"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 229,
+            "sha256": "07ef5e7b944a47397a17fa3e4093d9be42bf59ccce29ae0634c20054af1d8012"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1931,
+            "sha256": "383e18976290f57cdd81b67da66ddd5bd153c502960f7c64a061ecdd32df1812"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-rest",
+      "title": "野営の灯",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.1386621315192744,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-rest.v001.music.json",
+          "bytes": 2268,
+          "sha256": "ccf95bc6a4c87097bbd5c869876dcbc0483e20a8d7bed4c785b1d0a5c05cf12f"
+        },
+        {
+          "path": "assets/audio/se-rest/v001/project.music.json",
+          "bytes": 1928,
+          "sha256": "8df5bbaae107577f6c617c579c27d6c0aff1d18df082c3af1ab0bec59e4706c8"
+        },
+        {
+          "path": "assets/audio/se-rest/v001/song.mid",
+          "bytes": 227,
+          "sha256": "6737b98ca44fe76481819c08100a8c73db72f6526be18b9bbad1b5edb5b0a51b"
+        },
+        {
+          "path": "assets/audio/se-rest/v001/source-render-report.json",
+          "bytes": 888,
+          "sha256": "1bf314c9b854224910b40c69d207aaa28666dda112158661da89b7078ede01fd"
+        },
+        {
+          "path": "assets/audio/se-rest/v001/audio.wav",
+          "bytes": 200904,
+          "sha256": "037b82e2b8f6725c44248401a41bf4ee612c69076a2e87207c250673389f2c0c"
+        },
+        {
+          "path": "assets/audio/se-rest/v001/delivery-report.json",
+          "bytes": 995,
+          "sha256": "a46c16a8bcf302e76a496c0a772ab46c7af9074e6435ab625bfd807dbde624f1"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-rest",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 8,
+        "peak": 0.1815708428621292,
+        "rms": 0.028980675013580794,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "01a9dd082b35ec905a1b1893444e313438369c2fe02ac4cd6ac59b57ee7eb80c"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 227,
+            "sha256": "6737b98ca44fe76481819c08100a8c73db72f6526be18b9bbad1b5edb5b0a51b"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1928,
+            "sha256": "8df5bbaae107577f6c617c579c27d6c0aff1d18df082c3af1ab0bec59e4706c8"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-recovery",
+      "title": "治癒のしずく",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.086326530612245,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-recovery.v001.music.json",
+          "bytes": 2596,
+          "sha256": "40ec4433ad4d2238864a424dc2ddc86f76abab586bc8415eb8281bdbeddaa3af"
+        },
+        {
+          "path": "assets/audio/se-recovery/v001/project.music.json",
+          "bytes": 2228,
+          "sha256": "b021c5c9fd9c541d854e63641ca96097d517ee345e1058f1978ff2a2173263f4"
+        },
+        {
+          "path": "assets/audio/se-recovery/v001/song.mid",
+          "bytes": 250,
+          "sha256": "d324f39546536eef5370e2458682252b505fb4a90dc8fce82e2343ba51b4195b"
+        },
+        {
+          "path": "assets/audio/se-recovery/v001/source-render-report.json",
+          "bytes": 893,
+          "sha256": "2d0f1453c69002e651c3166f382365f708a3661e0d174544a22be81408b0238c"
+        },
+        {
+          "path": "assets/audio/se-recovery/v001/audio.wav",
+          "bytes": 191672,
+          "sha256": "6d309ff5a7bb31200c6a3efcc3a11789ab709dfc566bb3b520d14406aa4a8322"
+        },
+        {
+          "path": "assets/audio/se-recovery/v001/delivery-report.json",
+          "bytes": 1002,
+          "sha256": "6392f87c83164dca94fdff4f4c4c3208d1242e3feff5a799f5e88d009078c455"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-recovery",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 10,
+        "peak": 0.33020099997520447,
+        "rms": 0.03546467641648372,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "0df90969b1a366f71e3829a1c076d76ad0550c68a339f80c851207ea72ec173b"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 250,
+            "sha256": "d324f39546536eef5370e2458682252b505fb4a90dc8fce82e2343ba51b4195b"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2228,
+            "sha256": "b021c5c9fd9c541d854e63641ca96097d517ee345e1058f1978ff2a2173263f4"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-seal",
+      "title": "王印を授かる",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.0748752834467121,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-seal.v001.music.json",
+          "bytes": 2431,
+          "sha256": "ba941661dae04779bdd42d54483295e4f13f1c87bae2aee8fe652218350a6c8e"
+        },
+        {
+          "path": "assets/audio/se-seal/v001/project.music.json",
+          "bytes": 2077,
+          "sha256": "37e17ce0932ca67a20fe98b695918e5fbd5507e96d5153d5fac9137941a1992a"
+        },
+        {
+          "path": "assets/audio/se-seal/v001/song.mid",
+          "bytes": 240,
+          "sha256": "a49cadd455212d5e70eb58df2282ccb557cbe9ae3cae81c50fb6f008014dd081"
+        },
+        {
+          "path": "assets/audio/se-seal/v001/source-render-report.json",
+          "bytes": 888,
+          "sha256": "d32ea2288565f4292257b8de9871adb79f71d80d930329d8cbd2bc85df7aadb9"
+        },
+        {
+          "path": "assets/audio/se-seal/v001/audio.wav",
+          "bytes": 189652,
+          "sha256": "2ce8df30e74f86d46f3659ec11ef4f050b8452186afe5cf1e03473936061faf0"
+        },
+        {
+          "path": "assets/audio/se-seal/v001/delivery-report.json",
+          "bytes": 995,
+          "sha256": "204414c096bb9e5c051001779f45cff9828f45aa1bd027f913ef2256aa1c15a5"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-seal",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 9,
+        "peak": 0.27046728134155273,
+        "rms": 0.03276800182257699,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "457752a52c6bd2d22d865b6f8c3a6b2dfd25f5a93ca82d9aaa2ec51f9afa1969"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 240,
+            "sha256": "a49cadd455212d5e70eb58df2282ccb557cbe9ae3cae81c50fb6f008014dd081"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2077,
+            "sha256": "37e17ce0932ca67a20fe98b695918e5fbd5507e96d5153d5fac9137941a1992a"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-festival",
+      "title": "三度目の鐘",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.2979818594104309,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-festival.v001.music.json",
+          "bytes": 2758,
+          "sha256": "44afd5f5c3de7856aca115ca0a898cceadd17b372a1a619c683644eb8de1cec6"
+        },
+        {
+          "path": "assets/audio/se-festival/v001/project.music.json",
+          "bytes": 2376,
+          "sha256": "ff6e6e2c098d76b30ad60c075dc1c7a8b3f977a5e025c5a707902ee403d2f308"
+        },
+        {
+          "path": "assets/audio/se-festival/v001/song.mid",
+          "bytes": 256,
+          "sha256": "c5c341e1024e8c3ac9b7fa21195f60f6e2f2c48e04403a9534551433efa48bdc"
+        },
+        {
+          "path": "assets/audio/se-festival/v001/source-render-report.json",
+          "bytes": 890,
+          "sha256": "a4eea8fe0671976f4a2e409cb0f07ee93e864ea0c369e517ae5ba37d74833ae8"
+        },
+        {
+          "path": "assets/audio/se-festival/v001/audio.wav",
+          "bytes": 229008,
+          "sha256": "c7dec0f869db27251263b34958ce3677767f0a89c110485c8521323a36a5aacd"
+        },
+        {
+          "path": "assets/audio/se-festival/v001/delivery-report.json",
+          "bytes": 1003,
+          "sha256": "59921b40869ea46b4ccf2ee52349e25ce99ba63b90adec0c62e0e8e060f02846"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-festival",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 11,
+        "peak": 0.27222740650177,
+        "rms": 0.03790202904830506,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "76bee273950c0accf8d755066d9a5287806eb6e720b15375c18ed5e16812452d"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 256,
+            "sha256": "c5c341e1024e8c3ac9b7fa21195f60f6e2f2c48e04403a9534551433efa48bdc"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2376,
+            "sha256": "ff6e6e2c098d76b30ad60c075dc1c7a8b3f977a5e025c5a707902ee403d2f308"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-feat",
+      "title": "偉業を刻む",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.2123356009070294,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-feat.v001.music.json",
+          "bytes": 2593,
+          "sha256": "77e8ae248fb4fbe5ab8e2aaee6741584c5232c2b5217dc473494eec9d99a99e2"
+        },
+        {
+          "path": "assets/audio/se-feat/v001/project.music.json",
+          "bytes": 2225,
+          "sha256": "f02f60e001fcc068c3430255635f3a0e605c5ecd6348394c95ac074f7d00d5ba"
+        },
+        {
+          "path": "assets/audio/se-feat/v001/song.mid",
+          "bytes": 248,
+          "sha256": "cd052dea67a68ba451e1a14eb9442f8ff3f72790509b87b9534aee64864eb889"
+        },
+        {
+          "path": "assets/audio/se-feat/v001/source-render-report.json",
+          "bytes": 890,
+          "sha256": "3af17c468d42140e12e5dc23dc5c21dcada0b735342824c6babc7e641bf1305f"
+        },
+        {
+          "path": "assets/audio/se-feat/v001/audio.wav",
+          "bytes": 213900,
+          "sha256": "37e23458612eab02ce8952e2bb398f9b4ff4b14ba823bc5d99cecc4dff0fcda4"
+        },
+        {
+          "path": "assets/audio/se-feat/v001/delivery-report.json",
+          "bytes": 995,
+          "sha256": "b67a4f7a1cae461bd05c897184c898347b8168ac3be7c3eeeb2b01398a3af212"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-feat",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 10,
+        "peak": 0.16094063222408295,
+        "rms": 0.028341617838165502,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "a6dbbf69cdea1eb823a430aff85948424eb7231bbf9df682d4ec31bc27a7dcb2"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 248,
+            "sha256": "cd052dea67a68ba451e1a14eb9442f8ff3f72790509b87b9534aee64864eb889"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2225,
+            "sha256": "f02f60e001fcc068c3430255635f3a0e605c5ecd6348394c95ac074f7d00d5ba"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-site",
+      "title": "聖域に旗を",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 0.8813378684807256,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-site.v001.music.json",
+          "bytes": 2267,
+          "sha256": "2915d3bb0e4bf76451800b8b744119f8fbac02c2f46c0d2d90e3817542ea088c"
+        },
+        {
+          "path": "assets/audio/se-site/v001/project.music.json",
+          "bytes": 1927,
+          "sha256": "2b568543ade6134f9e7ed4af2799245181ccb1edf2ba2073bae3d3a4b9c67354"
+        },
+        {
+          "path": "assets/audio/se-site/v001/song.mid",
+          "bytes": 225,
+          "sha256": "f34e7c34fd80683df4fe8c2bebb407093874ff0d3174c7ece5e0be31fe552d25"
+        },
+        {
+          "path": "assets/audio/se-site/v001/source-render-report.json",
+          "bytes": 889,
+          "sha256": "ce755b7bf7878185fe09637872a2f91fe48ba79ce96fc91d4b170e0a87a3a2ef"
+        },
+        {
+          "path": "assets/audio/se-site/v001/audio.wav",
+          "bytes": 155512,
+          "sha256": "850cad4b7d1c2ec83a237d8d025f061a5e0ba99dde77d40036accd40fbf34341"
+        },
+        {
+          "path": "assets/audio/se-site/v001/delivery-report.json",
+          "bytes": 995,
+          "sha256": "c6f34e9f5195215f01a7eec7baae93ad222ecfa0f18c9dcd7d672833e0f7614e"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-site",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 8,
+        "peak": 0.31884846091270447,
+        "rms": 0.029176241472678544,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "07825cce53dc8b1ebb3529a7e529676a32efc0b3c30a1883e238cb7a9495b1eb"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 225,
+            "sha256": "f34e7c34fd80683df4fe8c2bebb407093874ff0d3174c7ece5e0be31fe552d25"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1927,
+            "sha256": "2b568543ade6134f9e7ed4af2799245181ccb1edf2ba2073bae3d3a4b9c67354"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-treasury",
+      "title": "金貨の雨",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.1388662131519274,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-treasury.v001.music.json",
+          "bytes": 2752,
+          "sha256": "c5c033d917097f4059143ff18ea575a46236911e5a3fdb48f79c2335f794b961"
+        },
+        {
+          "path": "assets/audio/se-treasury/v001/project.music.json",
+          "bytes": 2370,
+          "sha256": "9f868742bfe8ef13c86f2f1fe60a20415e0679d3ad6b631e1c41d23676b78fd2"
+        },
+        {
+          "path": "assets/audio/se-treasury/v001/song.mid",
+          "bytes": 247,
+          "sha256": "91e04bdf9e13077cbc19ae71791995663959a5fe053c1576955b4dbc961a19d0"
+        },
+        {
+          "path": "assets/audio/se-treasury/v001/source-render-report.json",
+          "bytes": 892,
+          "sha256": "d612142b1a76c9714d61eac0496e588fad044522ccf50abe05f4ab4de097e373"
+        },
+        {
+          "path": "assets/audio/se-treasury/v001/audio.wav",
+          "bytes": 200940,
+          "sha256": "8bbc1037c0be449947e22fe2e5a89788570dc7f48a837928c2a1e37704163157"
+        },
+        {
+          "path": "assets/audio/se-treasury/v001/delivery-report.json",
+          "bytes": 1003,
+          "sha256": "25dca10ee7bd50c4632c8b34ac0ae5423cbbe019c4463fad0be6b1fe8fa4d4e1"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-treasury",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 11,
+        "peak": 0.3541942536830902,
+        "rms": 0.03591739815748839,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "80c9534cf4de09f9b03153c8c13fc88cfd197b41918a4e71c553b708bb598654"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 247,
+            "sha256": "91e04bdf9e13077cbc19ae71791995663959a5fe053c1576955b4dbc961a19d0"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2370,
+            "sha256": "9f868742bfe8ef13c86f2f1fe60a20415e0679d3ad6b631e1c41d23676b78fd2"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-academy",
+      "title": "賢者の星図",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.2627210884353741,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-academy.v001.music.json",
+          "bytes": 2917,
+          "sha256": "96ebbbdf0a61dca98a37e3f38a51687157b3acab09b9451595072067c9ff1380"
+        },
+        {
+          "path": "assets/audio/se-academy/v001/project.music.json",
+          "bytes": 2521,
+          "sha256": "e89ec7c8c8eaea585f2e3dddae09fe4a379d4debf2638a28102de150530b546a"
+        },
+        {
+          "path": "assets/audio/se-academy/v001/song.mid",
+          "bytes": 265,
+          "sha256": "1bda1b73685372d8e8294971e7b340814e253ebff30d6d1cf6bd0a1d262d5fbf"
+        },
+        {
+          "path": "assets/audio/se-academy/v001/source-render-report.json",
+          "bytes": 891,
+          "sha256": "cd8b9d1d348c7e8e795e3740edc826ffc8fa1ffb964150281b2aff432f8db3cb"
+        },
+        {
+          "path": "assets/audio/se-academy/v001/audio.wav",
+          "bytes": 222788,
+          "sha256": "83cbb99ce056839334b3dbb51b4402205b552996532ecb70c027d5563ca4c873"
+        },
+        {
+          "path": "assets/audio/se-academy/v001/delivery-report.json",
+          "bytes": 1001,
+          "sha256": "cfdf678a11c0adc38d61ff6063e8a45c52c2392c3d7da21c4c231e0949d49e62"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-academy",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 12,
+        "peak": 0.2950678765773773,
+        "rms": 0.03993803874769141,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "1f232c816856bdf9dd6218861b11826d58707b6bbd68db0605af6f9e80df23de"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 265,
+            "sha256": "1bda1b73685372d8e8294971e7b340814e253ebff30d6d1cf6bd0a1d262d5fbf"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2521,
+            "sha256": "e89ec7c8c8eaea585f2e3dddae09fe4a379d4debf2638a28102de150530b546a"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-relief",
+      "title": "救護の光",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.2739909297052154,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-relief.v001.music.json",
+          "bytes": 2755,
+          "sha256": "87bbaa22f7c3030c2f40ed2aac4b91b852481f81f29f567e397905a67fccb0a0"
+        },
+        {
+          "path": "assets/audio/se-relief/v001/project.music.json",
+          "bytes": 2373,
+          "sha256": "e715747f2a19f6ff9914fa08c826a1a6474f18a77839e6124eae54131e286d2f"
+        },
+        {
+          "path": "assets/audio/se-relief/v001/song.mid",
+          "bytes": 254,
+          "sha256": "5aad272ec9562b75bd171032f2065f05cc6df1e0d990531159fb6a6f1d074dd1"
+        },
+        {
+          "path": "assets/audio/se-relief/v001/source-render-report.json",
+          "bytes": 891,
+          "sha256": "aabcc040d163ad8c532d232cd2564dcdacd0e48e87e96f0605a0b6c9bf942c38"
+        },
+        {
+          "path": "assets/audio/se-relief/v001/audio.wav",
+          "bytes": 224776,
+          "sha256": "2cc0b72a7eba8bbeb09b6bda6a1c06e6ca8076b6782156bee7eced03e3227fb9"
+        },
+        {
+          "path": "assets/audio/se-relief/v001/delivery-report.json",
+          "bytes": 999,
+          "sha256": "7336ca913811e0a106268be346f15e8863ea2c83e6e4c25c41e00af3e1af5d7a"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-relief",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 11,
+        "peak": 0.18713156878948212,
+        "rms": 0.03033034342543145,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "d0a6cbd69039b7888aa402509dca5c94a390a72d2e16736cc5df9e2fe6860a75"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 254,
+            "sha256": "5aad272ec9562b75bd171032f2065f05cc6df1e0d990531159fb6a6f1d074dd1"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2373,
+            "sha256": "e715747f2a19f6ff9914fa08c826a1a6474f18a77839e6124eae54131e286d2f"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-capture",
+      "title": "城に翻る旗",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.2067573696145124,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-capture.v001.music.json",
+          "bytes": 2596,
+          "sha256": "8f7f539f20e139d9e503b379cf9a8636deacd10fe494671d26c0e54104c52704"
+        },
+        {
+          "path": "assets/audio/se-capture/v001/project.music.json",
+          "bytes": 2228,
+          "sha256": "42e205da93816b954fbe7fcfa2b3d3aed350113b56cfb7725d49ce6b0a638cf1"
+        },
+        {
+          "path": "assets/audio/se-capture/v001/song.mid",
+          "bytes": 248,
+          "sha256": "c87331d3fd6edefedacfba72c71a64efc4a434c52467123ef801ccf2e73f288f"
+        },
+        {
+          "path": "assets/audio/se-capture/v001/source-render-report.json",
+          "bytes": 891,
+          "sha256": "2ed5062afb0cc74e6380f60f5ea552bd620b839c409d8d5043e9ec81597e0bd3"
+        },
+        {
+          "path": "assets/audio/se-capture/v001/audio.wav",
+          "bytes": 212916,
+          "sha256": "fe8a3b269aea1b339e4829d5e70fcb16b70bbe26a1d3a2153ec41ea5473d0d5e"
+        },
+        {
+          "path": "assets/audio/se-capture/v001/delivery-report.json",
+          "bytes": 1001,
+          "sha256": "9d9bcb358bc6f62e78e839b400e41f01e1e49357b086af81a14e9f8de953e2cd"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-capture",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 10,
+        "peak": 0.1702231615781784,
+        "rms": 0.02905590996599575,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "9bacbd6f0d2e5512cb8bb7d836017d9d401054d3470728666640737638d2e60b"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 248,
+            "sha256": "c87331d3fd6edefedacfba72c71a64efc4a434c52467123ef801ccf2e73f288f"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2228,
+            "sha256": "42e205da93816b954fbe7fcfa2b3d3aed350113b56cfb7725d49ce6b0a638cf1"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-muster",
+      "title": "隊列を組む",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 0.6279591836734694,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-muster.v001.music.json",
+          "bytes": 1939,
+          "sha256": "f7b7db072eaa2a2ca62aa331c03242f12677c7dd62cab6ef9a32334362fe26fb"
+        },
+        {
+          "path": "assets/audio/se-muster/v001/project.music.json",
+          "bytes": 1627,
+          "sha256": "d2109427afd5734516512f7b3d34c0b9a5fb05b501bfa9f4ee5a4607ca9a5cb1"
+        },
+        {
+          "path": "assets/audio/se-muster/v001/song.mid",
+          "bytes": 189,
+          "sha256": "5d49b5687b44660c6b470318d57a2685c26d700a231acd97e6c86e8b14fe1c43"
+        },
+        {
+          "path": "assets/audio/se-muster/v001/source-render-report.json",
+          "bytes": 891,
+          "sha256": "5ef78a159bc835b45ce2e8f17b3a8c3354087caecfac057a1de3f2e3b3e924c0"
+        },
+        {
+          "path": "assets/audio/se-muster/v001/audio.wav",
+          "bytes": 110816,
+          "sha256": "ab9a61659e02075aa86d903d43653697801cda72d1abe7b850e016aa31942268"
+        },
+        {
+          "path": "assets/audio/se-muster/v001/delivery-report.json",
+          "bytes": 999,
+          "sha256": "bef8ba7c348419eb569d36f04ab76ae24a58e489e7bb376d1fdbbfda1a64f9be"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-muster",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 6,
+        "peak": 0.11233767867088318,
+        "rms": 0.009354924168009648,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "1f4df16c1b24038bba3fb7fbe7058bb73f99b7613f5fb30675260db802ec9643"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 189,
+            "sha256": "5d49b5687b44660c6b470318d57a2685c26d700a231acd97e6c86e8b14fe1c43"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1627,
+            "sha256": "d2109427afd5734516512f7b3d34c0b9a5fb05b501bfa9f4ee5a4607ca9a5cb1"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-melee",
+      "title": "白兵戦の衝撃",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 0.8542403628117914,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-melee.v001.music.json",
+          "bytes": 1992,
+          "sha256": "04e4e45ad5567691386739fe8a49c2f07e38fd265a23e1c72e2188445663445d"
+        },
+        {
+          "path": "assets/audio/se-melee/v001/project.music.json",
+          "bytes": 1672,
+          "sha256": "048d62d149baf9d1278bf85d2a7303ae968d0f2fd307a018e5635d2430130c63"
+        },
+        {
+          "path": "assets/audio/se-melee/v001/song.mid",
+          "bytes": 202,
+          "sha256": "1173aa55ff77e048ab3b0954e35d3a4210ece84f6c25808af69f1e9d38330912"
+        },
+        {
+          "path": "assets/audio/se-melee/v001/source-render-report.json",
+          "bytes": 888,
+          "sha256": "5fbf184164c075b26d7f0b895629f45ed14631c7f3292609165ae01df132e2a2"
+        },
+        {
+          "path": "assets/audio/se-melee/v001/audio.wav",
+          "bytes": 150732,
+          "sha256": "21945a30b796c4629004498d20312e6e39b3b23a84fb940555274ec594958a3d"
+        },
+        {
+          "path": "assets/audio/se-melee/v001/delivery-report.json",
+          "bytes": 997,
+          "sha256": "ffd87362631a6853b64d73aa71d1ac640489e9698fa67c7a71e188d373f53c53"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-melee",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 4,
+        "notes": 5,
+        "peak": 0.1741153746843338,
+        "rms": 0.01152199157141812,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "ccbfddbf57fc478a91cd78bcf674ce3f2043de493d2785aba01af824fd3cd993"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 202,
+            "sha256": "1173aa55ff77e048ab3b0954e35d3a4210ece84f6c25808af69f1e9d38330912"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1672,
+            "sha256": "048d62d149baf9d1278bf85d2a7303ae968d0f2fd307a018e5635d2430130c63"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-ranged",
+      "title": "一斉射撃",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 0.5794331065759637,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-ranged.v001.music.json",
+          "bytes": 1616,
+          "sha256": "c41cbefcd158151790701deea071983b50495859bc341823e79bcf5ab5502e8b"
+        },
+        {
+          "path": "assets/audio/se-ranged/v001/project.music.json",
+          "bytes": 1332,
+          "sha256": "0ee6eea56c81be907553ce7f166b238d772b806ae6739c77a5b217ec655a6855"
+        },
+        {
+          "path": "assets/audio/se-ranged/v001/song.mid",
+          "bytes": 168,
+          "sha256": "aa0d9814576770834d34af488b5c197b95497768c4e58480256dc9d162a8acfe"
+        },
+        {
+          "path": "assets/audio/se-ranged/v001/source-render-report.json",
+          "bytes": 890,
+          "sha256": "e659954325bf0889d46dc3c5e243d285d7d93cf4ed699ce7b7703cd35a358791"
+        },
+        {
+          "path": "assets/audio/se-ranged/v001/audio.wav",
+          "bytes": 102256,
+          "sha256": "a752172e4ff5d7516473d28ad14c9a6fa1cca1908f824e93b6241e37e8eb179e"
+        },
+        {
+          "path": "assets/audio/se-ranged/v001/delivery-report.json",
+          "bytes": 999,
+          "sha256": "3b8acbc45e655d661c5e5c64229dc20baa3e3584e07cba557435765d29d5bb97"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-ranged",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 4,
+        "peak": 0.09416211396455765,
+        "rms": 0.00845213961499402,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "5eefd5e6082361ff02ad904d34c0fbbf00d5dd41f88e0e8a605ccc6b5ffb9839"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 168,
+            "sha256": "aa0d9814576770834d34af488b5c197b95497768c4e58480256dc9d162a8acfe"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1332,
+            "sha256": "0ee6eea56c81be907553ce7f166b238d772b806ae6739c77a5b217ec655a6855"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-pierce",
+      "title": "貫通射撃",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 0.874421768707483,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-pierce.v001.music.json",
+          "bytes": 2147,
+          "sha256": "b65b2e4aa19fea3fdbac78eb61d31982e1e982478e2ccdc9d728453c826769d5"
+        },
+        {
+          "path": "assets/audio/se-pierce/v001/project.music.json",
+          "bytes": 1813,
+          "sha256": "1de3dbd0bd9fc8238159c7a4879d5b8f9b4801100e298b5bb195eb215df9c601"
+        },
+        {
+          "path": "assets/audio/se-pierce/v001/song.mid",
+          "bytes": 218,
+          "sha256": "fb4a61c10744a0328daf784fe60e2904f54190b30552d48d5b3f77eb02b4148e"
+        },
+        {
+          "path": "assets/audio/se-pierce/v001/source-render-report.json",
+          "bytes": 891,
+          "sha256": "82cd1fa7e8d30f6dcdcebfb86ced17452548b3d930d6db82a3b197a18a3b8eab"
+        },
+        {
+          "path": "assets/audio/se-pierce/v001/audio.wav",
+          "bytes": 154292,
+          "sha256": "379fe008caf5b9ab657c2804902852a14b50e4201fb837b5b4f3355f078af308"
+        },
+        {
+          "path": "assets/audio/se-pierce/v001/delivery-report.json",
+          "bytes": 998,
+          "sha256": "8c286103b45953a893cbd0c8ff22e947817af32e14743238794adb7025ce3f08"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-pierce",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 4,
+        "notes": 6,
+        "peak": 0.16299916803836823,
+        "rms": 0.014637718627774484,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "2a123492704e3b02e98547e71be6d9dd636ef9a59f4ace5a3773c4c61b35faaa"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 218,
+            "sha256": "fb4a61c10744a0328daf784fe60e2904f54190b30552d48d5b3f77eb02b4148e"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1813,
+            "sha256": "1de3dbd0bd9fc8238159c7a4879d5b8f9b4801100e298b5bb195eb215df9c601"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-miss",
+      "title": "回避",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 0.4818820861678004,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-miss.v001.music.json",
+          "bytes": 1392,
+          "sha256": "8d3a4fbdfb1e069974faa3b7478df0266456285bff6fe9b6a21ef4e671d2f2c1"
+        },
+        {
+          "path": "assets/audio/se-miss/v001/project.music.json",
+          "bytes": 1130,
+          "sha256": "4aa63e58461f5d88dd0d09861a2dc3c73ee73fdea79fef1ceb6b5c30e98b777f"
+        },
+        {
+          "path": "assets/audio/se-miss/v001/song.mid",
+          "bytes": 137,
+          "sha256": "d286f938fe69341b3a73ef2e1cb8f37ba8dff4044cef0b8f903264cdb9c374de"
+        },
+        {
+          "path": "assets/audio/se-miss/v001/source-render-report.json",
+          "bytes": 889,
+          "sha256": "a28357a4f8bd469454080e7037a99abb36a3763ccd93c3013cecb57547c240aa"
+        },
+        {
+          "path": "assets/audio/se-miss/v001/audio.wav",
+          "bytes": 85048,
+          "sha256": "54ce07dc2bf524a3c3a468173d2569da292b2720f40e22e035b24ccc2845e5da"
+        },
+        {
+          "path": "assets/audio/se-miss/v001/delivery-report.json",
+          "bytes": 994,
+          "sha256": "fc7e09ad0954b9e8719d6afacb45dd42ffe6d1b592a48b8058c1c489144449ae"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-miss",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 2,
+        "notes": 4,
+        "peak": 0.04487164691090584,
+        "rms": 0.003278899994946813,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "a5250e90ca0a65d6c916d5d9cff03fde2cf893451b117a620eb8a3d4e89bcf9d"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 137,
+            "sha256": "d286f938fe69341b3a73ef2e1cb8f37ba8dff4044cef0b8f903264cdb9c374de"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1130,
+            "sha256": "4aa63e58461f5d88dd0d09861a2dc3c73ee73fdea79fef1ceb6b5c30e98b777f"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-siege",
+      "title": "城壁への衝突",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 0.8468253968253968,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-siege.v001.music.json",
+          "bytes": 2107,
+          "sha256": "e4be1f6aefce0aa670fdc0a54ab6682f77713c2caf391f1f3cd03b4e00779617"
+        },
+        {
+          "path": "assets/audio/se-siege/v001/project.music.json",
+          "bytes": 1781,
+          "sha256": "ec57e56ebdba46d9f88711ef827bdaaeb7bdf38757e05d233197e945d38ff772"
+        },
+        {
+          "path": "assets/audio/se-siege/v001/song.mid",
+          "bytes": 203,
+          "sha256": "29ebb8180912b73848ef408da002ba8fa04f2ceee4a2a66d4a5f3761379a04d6"
+        },
+        {
+          "path": "assets/audio/se-siege/v001/source-render-report.json",
+          "bytes": 890,
+          "sha256": "cdd52d490963fc7c3eedd07a1918017e7907570be2f70888e033736cd8b8a603"
+        },
+        {
+          "path": "assets/audio/se-siege/v001/audio.wav",
+          "bytes": 149424,
+          "sha256": "08d60d811643eea7358d819acb3e40dbc5e5314049ef4da0becf146698d2e67b"
+        },
+        {
+          "path": "assets/audio/se-siege/v001/delivery-report.json",
+          "bytes": 997,
+          "sha256": "4c72f4e1913b0b04eeb5b22f70e2faad1287236c9bc501caeb2bc9270055dd97"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-siege",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 7,
+        "peak": 0.21845275163650513,
+        "rms": 0.019087753576958535,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "8a8763ed9460dafed6564e245c4f7d4e15bdb20bae6f10f71d2fb743e23ab321"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 203,
+            "sha256": "29ebb8180912b73848ef408da002ba8fa04f2ceee4a2a66d4a5f3761379a04d6"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1781,
+            "sha256": "ec57e56ebdba46d9f88711ef827bdaaeb7bdf38757e05d233197e945d38ff772"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-breach",
+      "title": "城門突破",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.1117233560090702,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-breach.v001.music.json",
+          "bytes": 2630,
+          "sha256": "3796c7980a438b45a2abfccb42603f4e60a586b4a807a5e546cca07f026b8e62"
+        },
+        {
+          "path": "assets/audio/se-breach/v001/project.music.json",
+          "bytes": 2254,
+          "sha256": "dc66f777528d89ddeba5d706639dc12a7dcd713717e9171f89d17e972fa89fdb"
+        },
+        {
+          "path": "assets/audio/se-breach/v001/song.mid",
+          "bytes": 248,
+          "sha256": "0805920d63d2921d9659246c6208ba26c72b298c56c482e80bd4a35e5d325200"
+        },
+        {
+          "path": "assets/audio/se-breach/v001/source-render-report.json",
+          "bytes": 891,
+          "sha256": "f40e789ee3d56d6709bc2b5afb1b4fec0b957dc8dd19be4b855eb31ae317b74a"
+        },
+        {
+          "path": "assets/audio/se-breach/v001/audio.wav",
+          "bytes": 196152,
+          "sha256": "2d1c2682d6d46f70662d8fc52ec98baf215d1992b0f20ac2bacb790e6a75ce43"
+        },
+        {
+          "path": "assets/audio/se-breach/v001/delivery-report.json",
+          "bytes": 999,
+          "sha256": "5b7343f1fd6ef5b4b9af668f068b1e6c85102ad58319aa6945120afbf417e46f"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-breach",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 4,
+        "notes": 9,
+        "peak": 0.24103020131587982,
+        "rms": 0.028051733042580847,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "77fb52d0631552b8809d7f0efae20e1e1cf18eada0afaa3ba43c395c24374773"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 248,
+            "sha256": "0805920d63d2921d9659246c6208ba26c72b298c56c482e80bd4a35e5d325200"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2254,
+            "sha256": "dc66f777528d89ddeba5d706639dc12a7dcd713717e9171f89d17e972fa89fdb"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-bolt",
+      "title": "魔弾",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 0.770045351473923,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-bolt.v001.music.json",
+          "bytes": 1928,
+          "sha256": "7853e367b9da10b1277a12329a208f78701affa31d391e01b35ff3d81bf91e98"
+        },
+        {
+          "path": "assets/audio/se-bolt/v001/project.music.json",
+          "bytes": 1616,
+          "sha256": "13e4500d6565187849127313775b547e8346b7e9aad30c3a9b0b85e9676aeb4b"
+        },
+        {
+          "path": "assets/audio/se-bolt/v001/song.mid",
+          "bytes": 187,
+          "sha256": "3cd8789e80847ef52bffb0690e04d80b1a65210aacb44fb02ec93bee2ff5a291"
+        },
+        {
+          "path": "assets/audio/se-bolt/v001/source-render-report.json",
+          "bytes": 889,
+          "sha256": "6a3cad675af4b34901b1e05dc7daf779bd694966e86ad42e6c0129914a34d95e"
+        },
+        {
+          "path": "assets/audio/se-bolt/v001/audio.wav",
+          "bytes": 135880,
+          "sha256": "8328ecbab47923c9a20907e4821cb04a5e1066e04ec634d9fe4bab638e5d5de1"
+        },
+        {
+          "path": "assets/audio/se-bolt/v001/delivery-report.json",
+          "bytes": 994,
+          "sha256": "250487a827647e8b37049ed5810c25c6d963617f99a4a896be5eb87f10dc14bb"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-bolt",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 6,
+        "peak": 0.17145533859729767,
+        "rms": 0.015200652436453448,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "3786027d7485ee9ed5a02869a0547ab10d44142792975d0a5c2f7e7069a9dc1f"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 187,
+            "sha256": "3cd8789e80847ef52bffb0690e04d80b1a65210aacb44fb02ec93bee2ff5a291"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1616,
+            "sha256": "13e4500d6565187849127313775b547e8346b7e9aad30c3a9b0b85e9676aeb4b"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-wave",
+      "title": "魔力波",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 0.9045351473922902,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-wave.v001.music.json",
+          "bytes": 2942,
+          "sha256": "9bea3b7999455fd703908c7e6c67281011c8ba1a4963e248c0102473205db28c"
+        },
+        {
+          "path": "assets/audio/se-wave/v001/project.music.json",
+          "bytes": 2538,
+          "sha256": "1a6c2f1819c7b9db2065804e3a7c2e71811ff71cbf8fdfe6c8b68f81cf9d8172"
+        },
+        {
+          "path": "assets/audio/se-wave/v001/song.mid",
+          "bytes": 254,
+          "sha256": "c84378ce338996d67785c8bd90eb6e7d49ef61610cf3762cd0f8179b68c05934"
+        },
+        {
+          "path": "assets/audio/se-wave/v001/source-render-report.json",
+          "bytes": 889,
+          "sha256": "bc51ee2827b114e3a194420dd16c3dc9b11b759a69638ec980118c503f7ee2f2"
+        },
+        {
+          "path": "assets/audio/se-wave/v001/audio.wav",
+          "bytes": 159604,
+          "sha256": "445fd85f31b81780a8d217ada1a69007a6e3ee00165eaf8b241840c040eb27af"
+        },
+        {
+          "path": "assets/audio/se-wave/v001/delivery-report.json",
+          "bytes": 995,
+          "sha256": "4cc47fdd98fe72d0fba3cfe3519b4bb6bb0858d7bf6ed3b6c5622173715e52d2"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-wave",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 4,
+        "notes": 11,
+        "peak": 0.2712875008583069,
+        "rms": 0.026277493757641636,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "51564691a35b0bdc0b09bc310d93dfc0dba749ea1efa8def323bd53bd5c9d66a"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 254,
+            "sha256": "c84378ce338996d67785c8bd90eb6e7d49ef61610cf3762cd0f8179b68c05934"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2538,
+            "sha256": "1a6c2f1819c7b9db2065804e3a7c2e71811ff71cbf8fdfe6c8b68f81cf9d8172"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-defeated",
+      "title": "敵軍崩壊",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.1604761904761904,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-defeated.v001.music.json",
+          "bytes": 2105,
+          "sha256": "6545a7b77467047a5e25e645669161cf3c964d2a4a216ba196c585d5407f4fbd"
+        },
+        {
+          "path": "assets/audio/se-defeated/v001/project.music.json",
+          "bytes": 1779,
+          "sha256": "d689c77aa764c506e5fd339df6ee885be466a5edb84cec44291b64b46c0b164f"
+        },
+        {
+          "path": "assets/audio/se-defeated/v001/song.mid",
+          "bytes": 197,
+          "sha256": "a1f1ff441b0fe0c9a730a2d455aa801fb56c72b7e33c890771e3f15d3f0908e1"
+        },
+        {
+          "path": "assets/audio/se-defeated/v001/source-render-report.json",
+          "bytes": 892,
+          "sha256": "b35f51e5e2002b68ae480ce7fa5f74efc558e915557f1c52fcd4268769072f23"
+        },
+        {
+          "path": "assets/audio/se-defeated/v001/audio.wav",
+          "bytes": 204752,
+          "sha256": "28435f0bd772d035fa97209f0ac28e7686c217ebc631cd4921650017e0c53244"
+        },
+        {
+          "path": "assets/audio/se-defeated/v001/delivery-report.json",
+          "bytes": 1003,
+          "sha256": "2cf2c8d57e4db09343bd107af3541ab4446b024d04f3a2a03677d75d6f978005"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-defeated",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 3,
+        "notes": 7,
+        "peak": 0.2568672001361847,
+        "rms": 0.023319993924763093,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "fc5b353c8b9a4c249bec5556efb14d4c66c80576376f3e7387e560c7828da32a"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 197,
+            "sha256": "a1f1ff441b0fe0c9a730a2d455aa801fb56c72b7e33c890771e3f15d3f0908e1"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 1779,
+            "sha256": "d689c77aa764c506e5fd339df6ee885be466a5edb84cec44291b64b46c0b164f"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
+    },
+    {
+      "mix": "kingdom-crown/1",
+      "id": "se-loss",
+      "title": "味方部隊の喪失",
+      "category": "se",
+      "revision": "v001",
+      "tool": "AIMusic",
+      "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+      "status": "rendered-analysis-checked",
+      "integrated": false,
+      "listeningReviewed": false,
+      "seconds": 1.1411564625850341,
+      "sampleRate": 44100,
+      "channels": 2,
+      "loop": false,
+      "files": [
+        {
+          "path": "assets/jobs/se-loss.v001.music.json",
+          "bytes": 2639,
+          "sha256": "668d609677b2588cc54d7b6ece40abe51fb28be132501c9f91d7214195faef39"
+        },
+        {
+          "path": "assets/audio/se-loss/v001/project.music.json",
+          "bytes": 2263,
+          "sha256": "4f222b2934e0ceebd262be5bec337860ecdba50827dea0074f02659dcf89d589"
+        },
+        {
+          "path": "assets/audio/se-loss/v001/song.mid",
+          "bytes": 257,
+          "sha256": "de3136917e924ffc7b6ef39217833580912a57375f1d9c79b2e7c23f4d78c80b"
+        },
+        {
+          "path": "assets/audio/se-loss/v001/source-render-report.json",
+          "bytes": 889,
+          "sha256": "bf350b745c9f49ee83a005445e1b628124a48bda84ecf2ea9823d69e9b1b74d2"
+        },
+        {
+          "path": "assets/audio/se-loss/v001/audio.wav",
+          "bytes": 201344,
+          "sha256": "10df7f7be8a8936b1b744814345b7c441e07ff272dfbccdc6599b3c95f519582"
+        },
+        {
+          "path": "assets/audio/se-loss/v001/delivery-report.json",
+          "bytes": 995,
+          "sha256": "0b19031f2cf1b7636e888d8209ff3716391d04cdb570cbaeb7408a0b6a75b329"
+        }
+      ],
+      "checks": {
+        "format": "aimusic-render-report",
+        "version": 1,
+        "projectId": "se-loss",
+        "renderer": "pcm-synth/1",
+        "mode": "tail",
+        "frames": 110250,
+        "bodyFrames": 88200,
+        "seconds": 2.5,
+        "scoreSeconds": 2,
+        "audibleTracks": 4,
+        "notes": 9,
+        "peak": 0.14450763165950775,
+        "rms": 0.020666834640765394,
+        "limiterGain": 1,
+        "silent": false,
+        "loopBoundaryJump": null,
+        "files": [
+          {
+            "file": "song.wav",
+            "bytes": 441044,
+            "sha256": "f9284b1209754e614e85e1b5b2060c5dc39f9f3c9eacbbc6ca703157c2f8ce11"
+          },
+          {
+            "file": "song.mid",
+            "bytes": 257,
+            "sha256": "de3136917e924ffc7b6ef39217833580912a57375f1d9c79b2e7c23f4d78c80b"
+          },
+          {
+            "file": "project.music.json",
+            "bytes": 2263,
+            "sha256": "4f222b2934e0ceebd262be5bec337860ecdba50827dea0074f02659dcf89d589"
+          }
+        ],
+        "githubStored": false,
+        "reviewStatus": "candidate"
+      },
+      "runtimeConnected": true
     }
   ],
   "verification": {
@@ -2385,12 +5904,13 @@
     "result": "passed",
     "count": 27
   },
-  "updated": "2026-10-18",
-  "runtimeConnectedCount": 32,
-  "reviewDocument": "doc/ASSET_INTEGRATION_QA.md",
+  "updated": "2026-12-16",
+  "runtimeConnectedCount": 80,
+  "reviewDocument": "doc/CROWN_AUDIO.md",
   "basePackId": "kingdom-first-pack-v001",
   "runtimeAudioFallback": {
-    "scoreCount": 15,
+    "scoreCount": 45,
+    "crownMix": "src/audio/crown-mix.js",
     "scores": "src/audio/scores.js",
     "renderer": "src/audio/vendor/audio.mjs",
     "tool": "AIMusic",
@@ -2401,14 +5921,19 @@
     "humanListeningReviewed": false
   },
   "latestVerification": {
-    "path": "assets/verification-combat-2026-10-18.json",
+    "path": "assets/verification-crown-2026-12-16.json",
     "result": "passed",
-    "count": 32
+    "count": 80
   },
   "browserReview": {
     "path": "assets/qa/browser-combat-2026-10-18.json",
     "realBrowser": true,
     "humanListening": false,
     "scope": "Map, hotseat combat, Guard/Intercept, save/load, native AudioContext and all-audio-404 Worker synthesis"
+  },
+  "crownSheet": {
+    "path": "assets/previews/crown.png",
+    "bytes": 14580,
+    "sha256": "76d3f115b6e9f904c2ef7743a74761eb232453759fb61ec10a78603fe1736230"
   }
 }

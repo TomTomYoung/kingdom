@@ -1,0 +1,73 @@
+{
+  "format": "aimusic-project",
+  "version": 1,
+  "id": "se-ranged",
+  "title": "一斉射撃",
+  "tempo": 240,
+  "bars": 2,
+  "beatsPerBar": 4,
+  "master": 0.88,
+  "tracks": [
+    {
+      "id": "part0",
+      "name": "pluck",
+      "instrument": "pluck",
+      "volume": 0.63,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part0-0",
+          "pitch": 67,
+          "start": 0,
+          "duration": 86,
+          "velocity": 86
+        },
+        {
+          "id": "part0-1",
+          "pitch": 72,
+          "start": 34,
+          "duration": 96,
+          "velocity": 86
+        }
+      ]
+    },
+    {
+      "id": "part1",
+      "name": "snare",
+      "instrument": "snare",
+      "volume": 0.53,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part1-0",
+          "pitch": 38,
+          "start": 298,
+          "duration": 82,
+          "velocity": 98
+        }
+      ]
+    },
+    {
+      "id": "part2",
+      "name": "kick",
+      "instrument": "kick",
+      "volume": 0.51,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part2-0",
+          "pitch": 36,
+          "start": 312,
+          "duration": 43,
+          "velocity": 86
+        }
+      ]
+    }
+  ]
+}

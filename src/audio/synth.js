@@ -1,3 +1,4 @@
+import { finishCrown } from './crown-mix.js';
 import { SCORE_BANK } from './scores.js';
 import { renderPCM } from './vendor/audio.mjs';
 
@@ -5,6 +6,7 @@ export function renderFallbackPCM(id) {
   const score = SCORE_BANK[id];
   if (!score) return null;
   const pcm = renderPCM(score.project, { sampleRate: score.sampleRate, mode: score.mode });
+  if (score.mix === 'kingdom-crown/1') finishCrown(pcm, score.project);
   // Retain the same trailing-silence trim as the delivered SE and exact BGM loop.
   return { sampleRate: pcm.sampleRate, left: pcm.left.slice(0, score.frames), right: pcm.right.slice(0, score.frames) };
 }

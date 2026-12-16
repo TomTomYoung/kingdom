@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "paint-job/1",
+  "jobId": "icon-academy-v001",
+  "idempotencyKey": "icon-academy-v001",
+  "rendererProfile": "pixel-v0.1",
+  "source": {
+    "kind": "blank",
+    "documentId": "icon-academy-v001",
+    "width": 24,
+    "height": 24,
+    "mode": "pixel",
+    "background": "transparent",
+    "colorSpace": "srgb"
+  },
+  "batches": [
+    {
+      "batchId": "draw-0",
+      "expectedRevision": 0,
+      "commands": [
+        {
+          "type": "layer.add",
+          "id": "base",
+          "name": "地面・下地"
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "base",
+          "x": 3,
+          "y": 2,
+          "width": 18,
+          "height": 18,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "base",
+          "x": 5,
+          "y": 4,
+          "width": 14,
+          "height": 14,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 6,
+          "y": 6,
+          "x2": 17,
+          "y2": 16,
+          "color": "#f6cd65ff",
+          "size": 1
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 17,
+          "y": 6,
+          "x2": 6,
+          "y2": 16,
+          "color": "#f6cd65ff",
+          "size": 1
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 5,
+          "y": 11,
+          "x2": 19,
+          "y2": 11,
+          "color": "#9be6f2ff",
+          "size": 1
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 12,
+          "y": 4,
+          "x2": 12,
+          "y2": 18,
+          "color": "#9be6f2ff",
+          "size": 1
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "base",
+          "x": 12,
+          "y": 11,
+          "width": 1,
+          "height": 1,
+          "fill": "#fff1c0ff"
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 16,
+          "y": 4,
+          "x2": 20,
+          "y2": 4,
+          "color": "#fff1c0ff",
+          "size": 1
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 18,
+          "y": 2,
+          "x2": 18,
+          "y2": 6,
+          "color": "#fff1c0ff",
+          "size": 1
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "base",
+          "x": 18,
+          "y": 4,
+          "width": 1,
+          "height": 1,
+          "fill": "#fff1c0ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "base",
+          "x": 11,
+          "y": 18,
+          "width": 2,
+          "height": 4,
+          "fill": "#f6cd65ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "base",
+          "x": 7,
+          "y": 21,
+          "width": 10,
+          "height": 2,
+          "fill": "#d09750ff"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "assetId": "icon-academy",
+    "revisionId": "v001",
+    "publishMode": "pull_request",
+    "reviewStatus": "candidate"
+  },
+  "checks": {
+    "width": 24,
+    "height": 24,
+    "requireTransparency": true,
+    "maxOpaqueColors": 24
+  }
+}

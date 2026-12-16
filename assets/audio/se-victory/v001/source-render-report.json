@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-victory",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 242550,
+  "bodyFrames": 220500,
+  "seconds": 5.5,
+  "scoreSeconds": 5,
+  "audibleTracks": 6,
+  "notes": 55,
+  "peak": 0.2652443051338196,
+  "rms": 0.06177064079908032,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 970244,
+      "sha256": "72a335c4280f357bd8dcdd4a603c96a920f693383a7107b865e61e7da0e59e7f"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 712,
+      "sha256": "5838acdeb6a6eabb68e5577a1d3b1b087a6130bd1e489df297d108cf4d86e9e2"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 9448,
+      "sha256": "774e4841fb37ddd54d5af906b6ec745698764f4905af1cd21c165f6fb2f67f45"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

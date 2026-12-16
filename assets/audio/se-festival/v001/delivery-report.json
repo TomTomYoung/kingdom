@@ -1,0 +1,36 @@
+{
+  "assetId": "se-festival",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 1.2979818594104309,
+  "derivation": {
+    "operation": "trim trailing silence only",
+    "startFrame": 0,
+    "endFrame": 57241,
+    "thresholdPCM16": 1,
+    "tailPaddingFrames": 882,
+    "pcmSamplesUnchanged": true,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 441044,
+      "sha256": "51254657d58da5e3fb8258076468bf53ab088762c1d513cf9145967ef2d6561e"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 441044,
+        "sha256": "76bee273950c0accf8d755066d9a5287806eb6e720b15375c18ed5e16812452d"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/se-festival/v001/audio.wav",
+    "bytes": 229008,
+    "sha256": "c7dec0f869db27251263b34958ce3677767f0a89c110485c8521323a36a5aacd"
+  }
+}

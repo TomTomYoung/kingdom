@@ -1,0 +1,119 @@
+{
+  "format": "aimusic-project",
+  "version": 1,
+  "id": "se-breach",
+  "title": "城門突破",
+  "tempo": 240,
+  "bars": 2,
+  "beatsPerBar": 4,
+  "master": 0.88,
+  "tracks": [
+    {
+      "id": "part0",
+      "name": "kick",
+      "instrument": "kick",
+      "volume": 1,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part0-0",
+          "pitch": 36,
+          "start": 154,
+          "duration": 58,
+          "velocity": 126
+        },
+        {
+          "id": "part0-1",
+          "pitch": 36,
+          "start": 437,
+          "duration": 67,
+          "velocity": 117
+        },
+        {
+          "id": "part0-2",
+          "pitch": 36,
+          "start": 739,
+          "duration": 86,
+          "velocity": 86
+        }
+      ]
+    },
+    {
+      "id": "part1",
+      "name": "snare",
+      "instrument": "snare",
+      "volume": 0.67,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part1-0",
+          "pitch": 38,
+          "start": 154,
+          "duration": 67,
+          "velocity": 122
+        },
+        {
+          "id": "part1-1",
+          "pitch": 38,
+          "start": 446,
+          "duration": 67,
+          "velocity": 86
+        },
+        {
+          "id": "part1-2",
+          "pitch": 38,
+          "start": 744,
+          "duration": 72,
+          "velocity": 86
+        }
+      ]
+    },
+    {
+      "id": "part2",
+      "name": "bass",
+      "instrument": "bass",
+      "volume": 0.58,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part2-0",
+          "pitch": 38,
+          "start": 163,
+          "duration": 365,
+          "velocity": 86
+        },
+        {
+          "id": "part2-1",
+          "pitch": 31,
+          "start": 557,
+          "duration": 422,
+          "velocity": 86
+        }
+      ]
+    },
+    {
+      "id": "part3",
+      "name": "bell",
+      "instrument": "bell",
+      "volume": 0.26,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part3-0",
+          "pitch": 52,
+          "start": 437,
+          "duration": 682,
+          "velocity": 86
+        }
+      ]
+    }
+  ]
+}

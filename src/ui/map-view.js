@@ -1,3 +1,5 @@
+import { SITES } from '../systems/crown.js';
+import { drawGround, drawSites, drawTerritory, label, ally, hostile } from './atlas.js';
 import { hasCityDefense } from '../models/city-defense.js';
 import { Hex } from '../world/hex.js';
 import { RULESET } from '../core/ruleset.js';
@@ -17,7 +19,7 @@ export class MapView {
   constructor(canvas, minimap, assets, { onInspect, onMove, onHover, onCameraChange }) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.minimap = minimap; this.assets = assets;
     this.camera = new MapCamera(); this.onCameraChange = onCameraChange;
-    this.markers = []; this.options = {}; this.suppressClick = false; this.effects = [];
+    this.markers = []; this.options = {}; this.suppressClick = false;
     canvas.onclick = (event) => {
       if (this.suppressClick) { this.suppressClick = false; return; }
       const hit = this.hitAt(event); if (hit.tile) onInspect(hit);
@@ -68,17 +70,6 @@ export class MapView {
   }
 
   setState(state, options) { this.state = state; this.options = options; this.draw(); }
-  playCombat(events) {
-    cancelAnimationFrame(this.effectFrame);
-    this.effects = events.filter(e => e.type === 'CombatDamage').map(e => ({ ...e, location: this.state.units[e.targetUnitId]?.location }));
-    if (!this.effects.length) return;
-    this.effectStart = performance.now();
-    const animate = () => {
-      if (performance.now() - this.effectStart > 850) { this.effects = []; this.draw(); return; }
-      this.draw(); this.effectFrame = requestAnimationFrame(animate);
-    };
-    animate();
-  }
   focus(key) { if (this.state?.world.tiles[key]) { this.camera.centerOn(this.state.world.tiles[key]); this.draw(); } }
   zoomBy(delta, anchor) {
     const rect = this.canvas.getBoundingClientRect(); this.camera.setZoom(this.camera.zoom + delta, rect.width, rect.height, anchor); this.draw();
@@ -101,17 +92,29 @@ export class MapView {
     const visible = (p) => p.x > -size * 2 && p.y > -size * 2 && p.x < rect.width + size * 2 && p.y < rect.height + size * 2;
     const { selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable = new Map(), candidates = new Set(), playerId, selectedCityId } = this.options;
     const worked = new Set(state.cities[selectedCityId]?.workedTiles ?? []);
-    for (const tile of Object.values(state.world.tiles)) {
-      const p = project(tile); if (!visible(p)) continue;
-      hexPath(ctx, p.x, p.y, size - 2);
-      ctx.fillStyle = RULESET.terrain[tile.terrainId].color; ctx.globalAlpha = assets.images.has(`terrain-${tile.terrainId}`) ? 0.18 : 1; ctx.fill(); ctx.globalAlpha = 1;
-      assets.draw(ctx, `terrain-${tile.terrainId}`, p.x, p.y, scale);
-      hexPath(ctx, p.x, p.y, size - 2);
+    const { attacks, threats, crown } = this.options.intel;
+    const tiles = Object.values(state.world.tiles).filter(tile => visible(project(tile)));
+    for (const tile of tiles) drawGround(ctx, tile, project(tile), scale, hexPath);
+    for (const tile of tiles) {
+      const p = project(tile);
       const canMove = reachable.has(tile.key);
-      ctx.strokeStyle = canMove ? '#9de4df' : tile.ownerId ? '#e2c472' : candidates.has(tile.key) ? '#8b9868' : '#37453e'; ctx.lineWidth = canMove || tile.ownerId ? 2 : 1;
-      ctx.setLineDash(canMove ? [5, 3] : []); ctx.stroke(); ctx.setLineDash([]);
-      if (tile.territoryCityId === selectedCityId && tile.ownerId === playerId) {
-        hexPath(ctx, p.x, p.y, size - 7 * scale); ctx.strokeStyle = '#96bda2'; ctx.lineWidth = 1.5; ctx.stroke();
+      hexPath(ctx, p.x, p.y, size);
+      ctx.strokeStyle = '#182f324d'; ctx.lineWidth = 1; ctx.stroke();
+      if (tile.ownerId) {
+        ctx.fillStyle = tile.ownerId === playerId ? '#3ac3ec30' : '#ed46543b'; ctx.fill();
+        drawTerritory(ctx, tile, p, size, state, playerId);
+      }
+      if (threats.has(tile.key)) {
+        hexPath(ctx, p.x, p.y, size-2); ctx.fillStyle = threats.get(tile.key) > 1 ? '#9e122780' : '#ba2f304f'; ctx.fill();
+      }
+      if (canMove || attacks.has(tile.key)) {
+        hexPath(ctx, p.x, p.y, size-3);
+        ctx.fillStyle = canMove ? '#bffcff4a' : '#cb281b6b'; ctx.fill();
+        ctx.strokeStyle = canMove ? '#e1ffff' : '#ffdab3'; ctx.lineWidth = 2;
+        ctx.setLineDash(canMove ? [5, 3] : []); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (!canMove && candidates.has(tile.key) && this.options.cityMode) {
+        hexPath(ctx, p.x, p.y, size-5); ctx.strokeStyle = '#ffe391aa'; ctx.lineWidth = 1.5; ctx.stroke();
       }
       if (worked.has(tile.key)) {
         ctx.beginPath(); ctx.arc(p.x, p.y + 22 * scale, 4 * scale, 0, Math.PI * 2); ctx.fillStyle = '#d6eac0'; ctx.fill();
@@ -119,14 +122,20 @@ export class MapView {
       }
       hexPath(ctx, p.x, p.y, size - 2);
       if (tile.key === selectedTileKey || tile.key === hoveredKey) { ctx.strokeStyle = tile.key === selectedTileKey ? '#ffffff' : '#fff1be'; ctx.lineWidth = tile.key === selectedTileKey ? 3 : 2; ctx.stroke(); }
+    }
+    drawSites(ctx, crown, project, state, scale, playerId, hexPath);
+    for (const tile of tiles) {
       if (tile.cityId) {
+        const p = project(tile);
+
         const city = state.cities[tile.cityId];
+        label(ctx, city.name + '  ' + city.population, p.x, p.y - 42 * scale, city.ownerId === playerId ? ally : hostile, scale);
         if (hasCityDefense(state)) {
           const barY = p.y - 31 * scale; ctx.fillStyle = '#172432'; ctx.fillRect(p.x - 20 * scale, barY, 40 * scale, 8 * scale);
           ctx.fillStyle = '#eebf68'; ctx.fillRect(p.x - 20 * scale, barY, 40 * scale * city.defense.hp / RULESET.cityDefense.maximumHp, 4 * scale);
           ctx.fillStyle = '#a0c4db'; ctx.fillRect(p.x - 20 * scale, barY + 4 * scale, 40 * scale * city.defense.wallHp / RULESET.cityDefense.wallHp, 4 * scale);
         }
-        if (!assets.draw(ctx, 'building-city', p.x, p.y - 11 * scale, scale)) { ctx.fillStyle = '#ffe2a0'; ctx.font = `${24 * scale}px serif`; ctx.textAlign = 'center'; ctx.fillText('城', p.x, p.y); }
+        if (!assets.draw(ctx, 'building-city', p.x, p.y - 2 * scale, scale)) { ctx.fillStyle = '#ffe2a0'; ctx.font = `${24 * scale}px serif`; ctx.textAlign = 'center'; ctx.fillText('城', p.x, p.y); }
         if (state.cities[tile.cityId]?.buildings.includes('monument')) assets.draw(ctx, 'building-monument', p.x + 17 * scale, p.y - 8 * scale, scale);
       }
     }
@@ -135,6 +144,25 @@ export class MapView {
       ctx.beginPath(); const keys = [state.parties[selectedPartyId].location, ...route.path];
       keys.forEach((key, index) => { const p = project(state.world.tiles[key]); if (index) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
       ctx.strokeStyle = '#e9f6b5'; ctx.lineWidth = 3; ctx.setLineDash([7, 4]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    const march = this.options.march;
+    if (march && !reachable.has(hoveredKey) && !this.options.cityMode) {
+      ctx.save();
+      const start = project(state.world.tiles[state.parties[selectedPartyId].location]);
+      ctx.beginPath(); ctx.moveTo(start.x,start.y);
+      for (const { key } of march.steps) {
+        const p = project(state.world.tiles[key]);
+        ctx.lineTo(p.x, p.y);
+      }
+      ctx.strokeStyle = '#132837'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.strokeStyle = '#ffe798'; ctx.lineWidth = 3; ctx.setLineDash([7,3]); ctx.stroke();
+      ctx.setLineDash([]);
+      march.steps.forEach(({key,turn},i) => {
+        if (turn === march.steps[i+1]?.turn) return;
+        const p=project(state.world.tiles[key]);
+        label(ctx,'T' + turn, p.x,p.y,turn === 1 ? ally : '#ffda76',scale);
+      });
+      ctx.restore();
     }
     this.markers = [];
     const waiting = new Map();
@@ -148,6 +176,15 @@ export class MapView {
       const x = p.x + offset * scale, y = p.y + (tile.cityId ? 12 : 0) * scale;
       const targeted = marker.kind === 'party' && marker.id === this.options.targetPartyId;
       const selected = marker.kind === 'party' ? marker.id === selectedPartyId : units.some((u) => u.id === selectedUnitId);
+      const color = ownerId === playerId ? ally : hostile;
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y, 23*scale, 0, Math.PI*2);
+      ctx.fillStyle = ownerId === playerId ? '#113947ed' : '#582136ed'; ctx.fill();
+      ctx.strokeStyle = selected ? '#fff3ac' : color; ctx.lineWidth = selected ? 3 : 2; ctx.stroke();
+      if (selected || targeted) {
+        ctx.fillStyle = selected ? '#fff7ba' : hostile; ctx.beginPath();
+        ctx.moveTo(x-7*scale,y-36*scale); ctx.lineTo(x+7*scale,y-36*scale); ctx.lineTo(x,y-27*scale); ctx.fill();
+      }
+      ctx.restore();
       ctx.beginPath(); ctx.ellipse(x, y + 19 * scale, 22 * scale, 8 * scale, 0, 0, Math.PI * 2);
       ctx.fillStyle = ownerId === playerId ? (marker.kind === 'unit' ? '#6c5941' : '#355c69') : '#803f47'; ctx.fill();
       ctx.strokeStyle = targeted ? '#ff9a86' : selected ? '#fff1b5' : '#a3b8ac'; ctx.lineWidth = selected ? 3 : 1; ctx.stroke(); ctx.globalAlpha = active ? 1 : 0.45;
@@ -161,22 +198,14 @@ export class MapView {
       ctx.fillStyle = '#fff0c9'; ctx.font = `700 ${11 * scale}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(badge, x + 17 * scale, y + 17 * scale);
       const hp = units.reduce((sum, u) => sum + u.currentHp, 0), maximum = units.reduce((sum, u) => sum + u.maxHp, 0);
       ctx.fillStyle = '#111b19'; ctx.fillRect(x - 18 * scale, y + 28 * scale, 36 * scale, 4 * scale);
-      ctx.fillStyle = '#a3c77c'; ctx.fillRect(x - 18 * scale, y + 28 * scale, 36 * scale * Math.max(0, Math.min(1, hp / (maximum || 1))), 4 * scale);
+      ctx.fillStyle = color; ctx.fillRect(x - 18 * scale, y + 28 * scale, 36 * scale * Math.max(0, Math.min(1, hp / (maximum || 1))), 4 * scale);
       this.markers.push({ ...marker, x, y, unitIds: units.map((u) => u.id) });
     };
     for (const party of Object.values(state.parties).filter(occupiesMapTile)) {
       const others = [...waiting.values()].some((units) => units[0].location === party.location);
-      drawMarker({ kind: 'party', id: party.id, location: party.location }, party.unitIds.map((id) => state.units[id]).filter(Boolean), party.ownerId, String(party.unitIds.length), party.status === 'active', others || state.world.tiles[party.location]?.cityId ? -18 : 0);
+      drawMarker({ kind: 'party', id: party.id, location: party.location }, party.unitIds.map((id) => state.units[id]).filter(Boolean), party.ownerId, String(party.unitIds.filter(id => isActiveUnit(state.units[id])).length), party.status === 'active', others || state.world.tiles[party.location]?.cityId ? -18 : 0);
     }
     for (const units of waiting.values()) drawMarker({ kind: 'unit', id: units[0].id, location: units[0].location }, units, units[0].ownerId, `待${units.length}`, units.some((u) => u.currentHp > 0 && u.status === 'active'), 18);
-    for (const [index, effect] of this.effects.entries()) {
-      const tile = state.world.tiles[effect.location]; if (!tile) continue;
-      const p = project(tile), elapsed = Math.min(1, (performance.now() - this.effectStart) / 850);
-      ctx.save(); ctx.globalAlpha = 1 - elapsed; ctx.strokeStyle = effect.role === 'primary' ? '#ff9782' : '#a5ecff';
-      ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, (22 + elapsed * 24) * scale, 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = '#fff4d8'; ctx.font = `bold ${16 * scale}px sans-serif`; ctx.textAlign = 'center';
-      ctx.fillText(`−${effect.damage}`, p.x + (index % 2 ? 20 : -20) * scale, p.y - (25 + elapsed * 30 + Math.floor(index / 2) * 17) * scale); ctx.restore();
-    }
     canvas._layout = { size, center: { x: rect.width / 2 - camera.x * scale, y: rect.height / 2 - camera.y * scale } };
     this.drawMinimap(rect.width, rect.height); this.onCameraChange?.(camera);
   }
@@ -186,9 +215,14 @@ export class MapView {
     ctx.clearRect(0, 0, minimap.width, minimap.height);
     for (const tile of Object.values(state.world.tiles)) {
       const p = hexPosition(tile), x = minimap.width / 2 + p.x * scale, y = minimap.height / 2 + p.y * scale;
-      hexPath(ctx, x, y, HEX_SIZE * scale); ctx.fillStyle = tile.ownerId ? '#cab36c' : RULESET.terrain[tile.terrainId].color; ctx.fill();
+      hexPath(ctx, x, y, HEX_SIZE * scale); ctx.fillStyle = tile.ownerId ? (tile.ownerId === this.options.playerId ? ally : hostile) : RULESET.terrain[tile.terrainId].color; ctx.fill();
     }
-    for (const unit of Object.values(state.units)) { if (unit.partyId && !occupiesMapTile(state.parties[unit.partyId])) continue; const tile = state.world.tiles[unit.location]; if (!tile) continue; const p = hexPosition(tile); ctx.fillStyle = '#fff'; ctx.fillRect(minimap.width / 2 + p.x * scale - 2, minimap.height / 2 + p.y * scale - 2, 4, 4); }
+    for (const unit of Object.values(state.units)) { if (unit.partyId && !occupiesMapTile(state.parties[unit.partyId])) continue; const tile = state.world.tiles[unit.location]; if (!tile) continue; const p = hexPosition(tile); ctx.fillStyle = unit.ownerId === this.options.playerId ? '#dafbff' : '#ff4637'; ctx.fillRect(minimap.width / 2 + p.x * scale - 2, minimap.height / 2 + p.y * scale - 2, 4, 4); }
+    if (this.options.intel.crown) for (const { key } of SITES) {
+      const p = hexPosition(state.world.tiles[key]);
+      hexPath(ctx, minimap.width/2 + p.x*scale, minimap.height/2 + p.y*scale, 4);
+      ctx.strokeStyle = '#25161a'; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = '#ffdc68'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.strokeRect(minimap.width / 2 + (camera.x - width / (2 * camera.zoom)) * scale, minimap.height / 2 + (camera.y - height / (2 * camera.zoom)) * scale, width / camera.zoom * scale, height / camera.zoom * scale);
     this.miniLayout = { scale };
   }

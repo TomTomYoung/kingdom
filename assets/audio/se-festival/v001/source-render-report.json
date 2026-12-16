@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-festival",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 3,
+  "notes": 11,
+  "peak": 0.27222740650177,
+  "rms": 0.03790202904830506,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "76bee273950c0accf8d755066d9a5287806eb6e720b15375c18ed5e16812452d"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 256,
+      "sha256": "c5c341e1024e8c3ac9b7fa21195f60f6e2f2c48e04403a9534551433efa48bdc"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 2376,
+      "sha256": "ff6e6e2c098d76b30ad60c075dc1c7a8b3f977a5e025c5a707902ee403d2f308"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

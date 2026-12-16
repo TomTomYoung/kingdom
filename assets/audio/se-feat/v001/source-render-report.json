@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-feat",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 3,
+  "notes": 10,
+  "peak": 0.16094063222408295,
+  "rms": 0.028341617838165502,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "a6dbbf69cdea1eb823a430aff85948424eb7231bbf9df682d4ec31bc27a7dcb2"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 248,
+      "sha256": "cd052dea67a68ba451e1a14eb9442f8ff3f72790509b87b9534aee64864eb889"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 2225,
+      "sha256": "f02f60e001fcc068c3430255635f3a0e605c5ecd6348394c95ac074f7d00d5ba"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

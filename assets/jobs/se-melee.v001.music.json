@@ -1,0 +1,100 @@
+{
+  "format": "aimusic-job",
+  "version": 1,
+  "project": {
+    "format": "aimusic-project",
+    "version": 1,
+    "id": "se-melee",
+    "title": "白兵戦の衝撃",
+    "tempo": 240,
+    "bars": 2,
+    "beatsPerBar": 4,
+    "master": 0.88,
+    "tracks": [
+      {
+        "id": "part0",
+        "name": "hat",
+        "instrument": "hat",
+        "volume": 0.35,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part0-0",
+            "pitch": 42,
+            "start": 0,
+            "duration": 38,
+            "velocity": 86
+          }
+        ]
+      },
+      {
+        "id": "part1",
+        "name": "kick",
+        "instrument": "kick",
+        "volume": 0.85,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part1-0",
+            "pitch": 36,
+            "start": 235,
+            "duration": 96,
+            "velocity": 111
+          }
+        ]
+      },
+      {
+        "id": "part2",
+        "name": "snare",
+        "instrument": "snare",
+        "volume": 0.54,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part2-0",
+            "pitch": 38,
+            "start": 245,
+            "duration": 91,
+            "velocity": 102
+          }
+        ]
+      },
+      {
+        "id": "part3",
+        "name": "bell",
+        "instrument": "bell",
+        "volume": 0.26,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part3-0",
+            "pitch": 77,
+            "start": 235,
+            "duration": 154,
+            "velocity": 86
+          },
+          {
+            "id": "part3-1",
+            "pitch": 83,
+            "start": 254,
+            "duration": 106,
+            "velocity": 86
+          }
+        ]
+      }
+    ]
+  },
+  "batches": [],
+  "render": {
+    "sampleRate": 44100,
+    "mode": "tail"
+  }
+}

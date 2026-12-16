@@ -1,0 +1,520 @@
+{
+  "schemaVersion": "paint-job/1",
+  "jobId": "building-library-v001",
+  "idempotencyKey": "building-library-v001",
+  "rendererProfile": "pixel-v0.1",
+  "source": {
+    "kind": "blank",
+    "documentId": "building-library-v001",
+    "width": 48,
+    "height": 48,
+    "mode": "pixel",
+    "background": "transparent",
+    "colorSpace": "srgb"
+  },
+  "batches": [
+    {
+      "batchId": "draw-0",
+      "expectedRevision": 0,
+      "commands": [
+        {
+          "type": "layer.add",
+          "id": "base",
+          "name": "地面・下地"
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "base",
+          "x": 5,
+          "y": 38,
+          "width": 38,
+          "height": 7,
+          "fill": "#182f32ff"
+        },
+        {
+          "type": "layer.add",
+          "id": "stone",
+          "name": "基壇と石壁"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 4,
+          "y": 37,
+          "width": 40,
+          "height": 6,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 6,
+          "y": 38,
+          "width": 36,
+          "height": 3,
+          "fill": "#879999ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 8,
+          "y": 38,
+          "width": 31,
+          "height": 1,
+          "fill": "#dce1cbff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 7,
+          "y": 19,
+          "width": 34,
+          "height": 19,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 9,
+          "y": 20,
+          "width": 30,
+          "height": 16,
+          "fill": "#455460ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 10,
+          "y": 21,
+          "width": 5,
+          "height": 15,
+          "fill": "#879999ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 10,
+          "y": 22,
+          "width": 3,
+          "height": 13,
+          "fill": "#dce1cbff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 9,
+          "y": 34,
+          "width": 7,
+          "height": 2,
+          "fill": "#fff1c0ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 17,
+          "y": 21,
+          "width": 5,
+          "height": 15,
+          "fill": "#879999ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 17,
+          "y": 22,
+          "width": 3,
+          "height": 13,
+          "fill": "#dce1cbff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 16,
+          "y": 34,
+          "width": 7,
+          "height": 2,
+          "fill": "#fff1c0ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 25,
+          "y": 21,
+          "width": 5,
+          "height": 15,
+          "fill": "#879999ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 25,
+          "y": 22,
+          "width": 3,
+          "height": 13,
+          "fill": "#dce1cbff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 24,
+          "y": 34,
+          "width": 7,
+          "height": 2,
+          "fill": "#fff1c0ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 33,
+          "y": 21,
+          "width": 5,
+          "height": 15,
+          "fill": "#879999ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 33,
+          "y": 22,
+          "width": 3,
+          "height": 13,
+          "fill": "#dce1cbff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "stone",
+          "x": 32,
+          "y": 34,
+          "width": 7,
+          "height": 2,
+          "fill": "#fff1c0ff"
+        },
+        {
+          "type": "layer.add",
+          "id": "roof",
+          "name": "切妻屋根"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 23,
+          "y": 5,
+          "width": 2,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 22,
+          "y": 6,
+          "width": 4,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 21,
+          "y": 7,
+          "width": 6,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 19,
+          "y": 8,
+          "width": 10,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 18,
+          "y": 9,
+          "width": 12,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 17,
+          "y": 10,
+          "width": 14,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 16,
+          "y": 11,
+          "width": 16,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 14,
+          "y": 12,
+          "width": 20,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 13,
+          "y": 13,
+          "width": 22,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 12,
+          "y": 14,
+          "width": 24,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 10,
+          "y": 15,
+          "width": 28,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 9,
+          "y": 16,
+          "width": 30,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 8,
+          "y": 17,
+          "width": 32,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 7,
+          "y": 18,
+          "width": 34,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 5,
+          "y": 19,
+          "width": 38,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 4,
+          "y": 20,
+          "width": 40,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 3,
+          "y": 21,
+          "width": 42,
+          "height": 1,
+          "fill": "#152631ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 23,
+          "y": 8,
+          "width": 2,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 22,
+          "y": 9,
+          "width": 4,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 20,
+          "y": 10,
+          "width": 8,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 19,
+          "y": 11,
+          "width": 10,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 17,
+          "y": 12,
+          "width": 14,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 16,
+          "y": 13,
+          "width": 16,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 14,
+          "y": 14,
+          "width": 20,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 13,
+          "y": 15,
+          "width": 22,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 11,
+          "y": 16,
+          "width": 26,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 10,
+          "y": 17,
+          "width": 28,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 8,
+          "y": 18,
+          "width": 32,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 7,
+          "y": 19,
+          "width": 34,
+          "height": 1,
+          "fill": "#4675a2ff"
+        },
+        {
+          "type": "shape.line",
+          "layerId": "roof",
+          "x": 8,
+          "y": 18,
+          "x2": 24,
+          "y2": 8,
+          "color": "#9be6f2ff",
+          "size": 2
+        },
+        {
+          "type": "shape.line",
+          "layerId": "roof",
+          "x": 6,
+          "y": 20,
+          "x2": 41,
+          "y2": 20,
+          "color": "#9be6f2ff",
+          "size": 2
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 20,
+          "y": 14,
+          "width": 9,
+          "height": 4,
+          "fill": "#fff1c0ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 24,
+          "y": 14,
+          "width": 1,
+          "height": 5,
+          "fill": "#97603dff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "roof",
+          "x": 23,
+          "y": 5,
+          "width": 3,
+          "height": 4,
+          "fill": "#f6cd65ff"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "assetId": "building-library",
+    "revisionId": "v001",
+    "publishMode": "pull_request",
+    "reviewStatus": "candidate"
+  },
+  "checks": {
+    "width": 48,
+    "height": 48,
+    "requireTransparency": true,
+    "maxOpaqueColors": 24
+  }
+}

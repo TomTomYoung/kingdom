@@ -1,0 +1,107 @@
+{
+  "format": "aimusic-job",
+  "version": 1,
+  "project": {
+    "format": "aimusic-project",
+    "version": 1,
+    "id": "se-pierce",
+    "title": "貫通射撃",
+    "tempo": 240,
+    "bars": 2,
+    "beatsPerBar": 4,
+    "master": 0.88,
+    "tracks": [
+      {
+        "id": "part0",
+        "name": "bass",
+        "instrument": "bass",
+        "volume": 0.54,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part0-0",
+            "pitch": 47,
+            "start": 0,
+            "duration": 158,
+            "velocity": 86
+          }
+        ]
+      },
+      {
+        "id": "part1",
+        "name": "kick",
+        "instrument": "kick",
+        "volume": 0.89,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part1-0",
+            "pitch": 36,
+            "start": 259,
+            "duration": 96,
+            "velocity": 113
+          },
+          {
+            "id": "part1-1",
+            "pitch": 36,
+            "start": 437,
+            "duration": 53,
+            "velocity": 86
+          }
+        ]
+      },
+      {
+        "id": "part2",
+        "name": "snare",
+        "instrument": "snare",
+        "volume": 0.58,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part2-0",
+            "pitch": 38,
+            "start": 274,
+            "duration": 53,
+            "velocity": 86
+          },
+          {
+            "id": "part2-1",
+            "pitch": 38,
+            "start": 456,
+            "duration": 43,
+            "velocity": 86
+          }
+        ]
+      },
+      {
+        "id": "part3",
+        "name": "bell",
+        "instrument": "bell",
+        "volume": 0.25,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part3-0",
+            "pitch": 86,
+            "start": 264,
+            "duration": 82,
+            "velocity": 86
+          }
+        ]
+      }
+    ]
+  },
+  "batches": [],
+  "render": {
+    "sampleRate": 44100,
+    "mode": "tail"
+  }
+}

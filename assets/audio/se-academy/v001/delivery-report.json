@@ -1,0 +1,36 @@
+{
+  "assetId": "se-academy",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 1.2627210884353741,
+  "derivation": {
+    "operation": "trim trailing silence only",
+    "startFrame": 0,
+    "endFrame": 55686,
+    "thresholdPCM16": 1,
+    "tailPaddingFrames": 882,
+    "pcmSamplesUnchanged": true,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 441044,
+      "sha256": "e9f1ad0ae54cae8de133087ec8c19305d1a86014bdf44a5d13970f2206a1eaa0"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 441044,
+        "sha256": "1f232c816856bdf9dd6218861b11826d58707b6bbd68db0605af6f9e80df23de"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/se-academy/v001/audio.wav",
+    "bytes": 222788,
+    "sha256": "83cbb99ce056839334b3dbb51b4402205b552996532ecb70c027d5563ca4c873"
+  }
+}

@@ -44,3 +44,42 @@ export function getReachablePartyPaths(state, party) {
   }
   return paths;
 }
+
+// Earliest arrival over several turns. For a given tile an earlier turn,
+// or more unspent movement in the same turn, dominates every later arrival.
+// Occupancy is a snapshot. The caller must execute only this turn's prefix.
+export function planMarch(state, party, destination) {
+  if (!party || party.status !== 'active' || party.activationState !== 'ready'
+    || !hasActiveUnits(state,party) || !party.movementRemaining || destination === party.location
+    || !Object.hasOwn(state.world.tiles,destination)) return null;
+  const blocked = new Set(Object.values(state.parties).filter(p => p.id !== party.id && occupiesMapTile(p)).map(p => p.location));
+  if (blocked.has(destination) || cityEntryError(state,party.ownerId,destination)) return null;
+  const first = { key:party.location, turn:1, left:party.movementRemaining, previous:null };
+  const best = new Map([[first.key, first]]), open = [first];
+  const compare = (a,b) => a.turn-b.turn || b.left-a.left;
+  while (open.length) {
+    open.sort(compare);
+    const current = open.shift();
+    if (best.get(current.key) !== current) continue;
+    if (current.key === destination) {
+      const steps = [];
+      for (let step=current; step.previous; step=step.previous) steps.push({key:step.key,turn:step.turn});
+      steps.reverse();
+      const prefix = steps.filter(step => step.turn === 1).map(step=>step.key);
+      if (prefix.length && !validatePartyPath(state,party,prefix).ok) return null;
+      return { steps, prefix, turns:current.turn };
+    }
+    const hex = Hex.fromKey(current.key);
+    for (let d=0; d<6; d++) {
+      const key=hex.neighbor(d).key, tile=state.world.tiles[key];
+      if (!tile || blocked.has(key) || cityEntryError(state,party.ownerId,key)) continue;
+      const cost=terrainMovementCost(tile.terrainId);
+      if (cost === null || cost > party.movementMaximum) continue;
+      const wait = current.left < cost;
+      const next = { key, turn:current.turn + Number(wait), left:(wait ? party.movementMaximum : current.left) - cost, previous:current };
+      if (best.has(key) && compare(best.get(key),next)<=0) continue;
+      best.set(key,next); open.push(next);
+    }
+  }
+  return null;
+}

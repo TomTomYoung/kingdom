@@ -1,0 +1,36 @@
+{
+  "assetId": "se-breach",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 1.1117233560090702,
+  "derivation": {
+    "operation": "trim trailing silence only",
+    "startFrame": 0,
+    "endFrame": 49027,
+    "thresholdPCM16": 1,
+    "tailPaddingFrames": 882,
+    "pcmSamplesUnchanged": true,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 441044,
+      "sha256": "e6b2b4e5158a8c59383ca94608363590e57eaed45643c9c8f00d9912005f3291"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 441044,
+        "sha256": "77fb52d0631552b8809d7f0efae20e1e1cf18eada0afaa3ba43c395c24374773"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/se-breach/v001/audio.wav",
+    "bytes": 196152,
+    "sha256": "2d1c2682d6d46f70662d8fc52ec98baf215d1992b0f20ac2bacb790e6a75ce43"
+  }
+}

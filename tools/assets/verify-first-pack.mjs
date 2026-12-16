@@ -17,7 +17,7 @@ for(const asset of manifest.assets){
   if(!asset.checks.passed||!asset.checks.hasTransparency||asset.checks.visibleRGBColors>24)throw Error('Image checks: '+asset.id);
   results.push({id:asset.id,fileHashesValid:true,independentPNGDecodeMatches:true,width:asset.width,height:asset.height,colors:asset.checks.visibleRGBColors,transparent:true});
  }else{
-  const b=execFileSync('ffmpeg',['-v','error','-i',path.join(root,file.path),'-f','f32le','-acodec','pcm_f32le','-'],{maxBuffer:16*1024*1024});
+  const b=execFileSync('ffmpeg',['-v','error','-i',path.join(root,file.path),'-f','f32le','-acodec','pcm_f32le','-'],{maxBuffer:80*1024*1024});
   let peak=0,sum=0;for(let i=0;i<b.length;i+=4){const v=b.readFloatLE(i);if(!Number.isFinite(v))throw Error('Nonfinite sample');peak=Math.max(peak,Math.abs(v));sum+=v*v;}
   const frames=b.length/8,rms=Math.sqrt(sum/(b.length/4)),expected=Math.round(asset.seconds*44100);
   const loopBoundaryJump=Math.max(Math.abs(b.readFloatLE(0)-b.readFloatLE(b.length-8)),Math.abs(b.readFloatLE(4)-b.readFloatLE(b.length-4)));
@@ -26,8 +26,10 @@ for(const asset of manifest.assets){
   results.push({id:asset.id,fileHashesValid:true,decoded:true,sampleRate:44100,channels:2,frames,seconds:frames/44100,peak,rms,clipped:false,...asset.loop&&{loopBoundaryJump},listeningReviewed:false});
  }
 }
-const sheet=fs.readFileSync(path.join(root,manifest.contactSheet.path));
-if(sha(sheet)!==manifest.contactSheet.sha256)throw Error('Contact sheet hash mismatch');
+for(const record of [manifest.contactSheet,manifest.crownSheet].filter(Boolean)){
+ const sheet=fs.readFileSync(path.join(root,record.path));
+ if(sha(sheet)!==record.sha256)throw Error('Contact sheet hash mismatch');
+}
 const output={schemaVersion:1,packId:manifest.packId,checked:new Date().toISOString().slice(0,10),result:'passed',assets:results.length,method:'Manifest SHA-256 and independent FFmpeg PNG/audio decoding',audioListeningReview:'not-performed',gameIntegration:manifest.integrationStatus,scope:'File and decode verification only; runtime checks are separate',results};
 if(reportPath!=='--check')fs.writeFileSync(path.join(root,reportPath),JSON.stringify(output,null,2)+'\n');
 console.log(JSON.stringify(output,null,2));

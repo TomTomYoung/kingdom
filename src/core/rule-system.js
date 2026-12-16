@@ -1,3 +1,4 @@
+import { isCrown, issueEdict, settleCrown } from '../systems/crown.js';
 import { pendingTurnTasks, resolveTurnTask, resetTurnTasks, reopenActedTasks } from './turn-tasks.js';
 import { resolveAbility } from '../systems/ability-system.js';
 import { resolveSelectResearch, itemResearchError } from '../systems/research-system.js';
@@ -50,6 +51,9 @@ export class RuleSystem {
       processTurnStart(state, events);
     } else if ([COMMAND_TYPES.SKIP_TURN_ACTION, COMMAND_TYPES.RESUME_TURN_ACTION].includes(command.type)) {
       const reason = resolveTurnTask(state, command.playerId, command.payload.taskId, command.type === COMMAND_TYPES.SKIP_TURN_ACTION, events);
+      if (reason) return reject(reason);
+    } else if (command.type === COMMAND_TYPES.ISSUE_EDICT) {
+      const reason = issueEdict(state, command.playerId, command.payload.choice, events);
       if (reason) return reject(reason);
     } else if (command.type === COMMAND_TYPES.USE_ABILITY) {
       const result = resolveAbility(state, command.playerId, command.payload, events);
@@ -164,6 +168,7 @@ export class RuleSystem {
       if (pending.length) return reject(`未処理の行動が${pending.length}件あります。実行するか、項目ごとにスキップしてください`);
       events.push({ type: 'PlayerTurnEnded', turn: command.turn, playerId: command.playerId });
       const roundComplete = state.activePlayerIndex === state.turnOrder.length - 1;
+      if (roundComplete && isCrown(state)) settleCrown(state, events);
       resolveScenario(state, events, { roundComplete });
       if (!state.gameResult) {
         state.activePlayerIndex = (state.activePlayerIndex + 1) % state.turnOrder.length; state.activePlayerId = state.turnOrder[state.activePlayerIndex];
