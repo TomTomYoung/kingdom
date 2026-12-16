@@ -1,3 +1,5 @@
+import { expeditionOrders } from '../systems/expedition-data.js';
+import { prepareExpedition } from '../core/expedition-start.js';
 import { packChronicle } from '../core/chronicle-save.js';
 import { ChroniclePanel } from './chronicle-panel.js';
 import { allItems } from '../core/chronicle.js';
@@ -80,8 +82,8 @@ const describeMode = () => {
   ? '初版は名声24または全都市制圧で勝利。名声6・12・18で王印を獲得します。' : scenarios[modePicker.value]; };
 modePicker.onchange = $('#crown-edition').onchange = describeMode;
 describeMode();
-let state = newGame(modePicker.value), selectedPartyId = 'party-1', selectedUnitId = 'unit-1', selectedTileKey = '0,0,0', hoveredKey = null, reachable = new Map(), selectedEnemyId = null, selectedCityId = 'city-1';
-selectedTileKey = state.parties[selectedPartyId].location;
+const atEntrance = modePicker.value==='chronicle' && params.get('expedition')==='1';
+let state = atEntrance ? prepareExpedition(newGame('chronicle')) : newGame(modePicker.value), selectedPartyId = 'party-1', selectedUnitId = 'unit-1', selectedTileKey = state.parties['party-1']?.location ?? '0,0,0', hoveredKey = null, reachable = new Map(), selectedEnemyId = null, selectedCityId = 'city-1';
 const destinations = new Map();
 let march = null, danger = false, intel, intelState, intelParty, noticeTimer;
 let aiTimer = null, aiGeneration = 0, aiError = null, contextKind = 'party';
@@ -583,7 +585,7 @@ function render() {
   renderCityDetails(projectedCity);
   document.body.classList.toggle('chronicle',!!state.chronicle);
   $('#save').textContent = state.chronicle ? '年代記をセーブ' : 'セーブ';
-  $('#hud-view-select').querySelector('[value="research"]').textContent = state.chronicle ? '年代記　発展と建設' : '研究';
+  $('#hud-view-select').querySelector('[value="research"]').textContent = state.chronicle ? '年代記　発展・建設・迷宮' : '研究';
   if (state.chronicle) { if (hud.view === "research") chroniclePanel.render(state,city); }
   else {
     $('#research-panel').onclick=null;
@@ -606,7 +608,7 @@ function render() {
   $('#work-outlook').hidden = !city;
   $('#work-outlook').textContent = city ? city.name + '　' + (job ? allItems[job.itemId].name + ' · ' + eta(job.turns) : '生産を選択') : '';
   $('#study-outlook').hidden = !k.research && !state.chronicle;
-  $('#study-outlook').textContent = state.chronicle ? '発展 ' + state.chronicle.completed.length + '/90 · ' + Object.values(state.chronicle.goals).filter(Boolean).length + '系統進行中' : study ? RULESET.technologies[k.research.currentTechnologyId].name + ' · ' + eta(study.turns) :
+  $('#study-outlook').textContent = state.chronicle?.dungeon?.run ? '遠征を再開 · 地下' + state.chronicle.dungeon.run.floor + '階' : state.chronicle ? '発展 ' + state.chronicle.completed.length + '/90 · ' + Object.values(state.chronicle.goals).filter(Boolean).length + '系統進行中' : study ? RULESET.technologies[k.research.currentTechnologyId].name + ' · ' + eta(study.turns) :
     k.research?.completedTechnologyIds.length === Object.keys(RULESET.technologies).length ? '全研究完了' : '研究を選択';
   renderScenario();
   renderCrown(state, controller.playerId, canAct(), key => {
@@ -708,9 +710,10 @@ function renderHud() {
     if (hint) hint.hidden = !empty;
   }
   const log = $('#hud-event-log'); log.replaceChildren();
-  const names = { Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
+  const names = { Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
   for (const command of state.commandLog.slice(-40).reverse()) {
     const li = document.createElement('li'); li.textContent = `T${command.turn} ${state.kingdoms[command.playerId]?.name ?? command.playerId} · ${names[command.type] ?? command.type}`;
+    if (command.type === 'Expedition') li.textContent += ' · ' + expeditionOrders.get(command.payload.action);
     if (command.type === 'Study') li.textContent += ' · ' + (command.payload.track==='reserve'?'最低備蓄 ':'' ) + (command.payload.goal??'一時停止');
     if (command.type === 'StartDistrict') li.textContent += ' · ' + command.payload.itemId;
     if (command.type === 'SetPolicy') li.textContent += ' · ' + policies[command.payload.choice].name;

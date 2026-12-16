@@ -28,7 +28,7 @@ try {
   browser = await chromium.launch({headless:true,executablePath:process.env.KINGDOM_BROWSER});
   const page = await browser.newPage({viewport:{width:1366,height:768}});
   const errors = [];
-  page.on('pageerror', e=>errors.push(e.message));
+  page.on('pageerror', e=>{errors.push(e.message); console.error(e.stack);});
   page.setDefaultTimeout(6000);
   const click = sel=>page.locator(sel).first().click();
   const menu = ()=>click('.hud-nav [data-hud-open=menu]');
@@ -74,6 +74,50 @@ try {
   await page.waitForSelector('[data-tech="文字"]');
   const second = await save();
   assert.deepEqual(second,first);
+  // Continue the same realm, with no injected resources or synthetic troops.
+  await click('.hud-nav [data-hud-open=research]');
+  await page.setViewportSize({width:1366,height:768});
+  const tab=()=>click('[data-track=expedition]');
+  const order=(name,n)=>click('[data-exp="'+name+'"]'+(n==null?'':'[data-target="'+n+'"]'));
+  const explore=n=>order('explore',n);
+  for(let i=0;i<6;i++) {
+    await click('[data-advance]');
+    await tab();
+    if (await page.locator('[data-exp=add]').count()) break;
+    await click('[data-track=C]');
+  }
+  await order('add');
+  await order('turn');
+  await order('march');
+  await order('survey');
+  await page.screenshot({path:path.join(output,'expedition.png')});
+  await order('enter');
+  assert.equal(await page.locator('.exp-room').count(),9);
+  await explore(1);
+  await explore(3);
+  await explore(4);
+  await page.screenshot({path:path.join(output,'encounter.png')});
+  const battle=await save();
+  assert.equal(battle.chronicle.dungeon.run.encounter.kind,'beast');
+  await click('#load');
+  await page.waitForSelector('[data-exp=attack]');
+  await order('attack');
+  if (await page.locator('[data-exp=guard]').count()) await order('guard');
+  await explore(6);
+  await page.setViewportSize({width:390,height:844});
+  await page.screenshot({path:path.join(output,'expedition-mobile.png')});
+  assert.ok(await page.locator('.exp-body').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await explore(7);
+  for(let i=0;i<6 && await page.locator('[data-exp=attack]').count();i++) await order('attack');
+  await order('return');
+  const home=await save();
+  assert.equal(home.chronicle.dungeon.run,null);
+  assert.equal(home.chronicle.dungeon.cleared,1);
+  assert.deepEqual(home.chronicle.dungeon.relics,[1]);
+  const kingdom=s=>s.kingdoms['kingdom-1'];
+  for(const [account,key] of [['progress','science'],['progress','culture'],['stockpiles','gold'],['stockpiles','mana']])
+    assert.ok(kingdom(home)[account][key]>kingdom(battle)[account][key],key);
+  console.log('PASS • reinforce, march, survey, loot, combat save/load, mobile guardian, relic and four resource accounts');
   await page.selectOption('#game-mode','crown'); await click('#reset');
   await page.waitForSelector('#crown-score.active');
   assert.deepEqual(errors,[]);

@@ -128,7 +128,7 @@ export class MapView {
       const id = districtAt(state,tile.key);
       if (tile.key!==ruin && !id) continue;
       const p = project(tile), ready = id && state.cities[tile.territoryCityId].buildings.includes(id);
-      const title = id ? (ready ? '' : '◇ ') + id : '迷宮入口';
+      const title = id ? (ready ? '' : '◇ ') + id : state.chronicle.dungeon ? '蛍石の迷宮' : '未調査の洞口';
       label(ctx, title, p.x, p.y+12*scale, id ? ready ? ally : '#f3cf8c' : '#e3a8ff', Math.min(scale,0.9));
     }
     drawSites(ctx, crown, project, state, scale, playerId, hexPath);

@@ -1,3 +1,4 @@
+import { validateExpedition } from './expedition-validation.js';
 import { isChronicle, knowledge, plans, tracks, spent, itemId, allItems, chronicleLock,
   competingMajors, districtCap, siteError, route, stepsFor, unmet } from './chronicle.js';
 
@@ -7,6 +8,7 @@ export function validateChronicle(state) {
   const check = (ok, field) => { if (!ok) throw new Error('セーブデータが不正です: chronicle.'+field); };
   const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
   if (!isChronicle(state)) {
+    validateExpedition(state);
     check(!Object.hasOwn(state,'chronicle') && state.scenarioId !== 'chronicle','version');
     return;
   }
@@ -33,6 +35,7 @@ export function validateChronicle(state) {
   }
   check(spent(c,'T') <= k.progress.science+1e-9 && spent(c,'C') <= k.progress.culture+1e-9,'budget');
   check(Number.isFinite(c.manaSpent) && Math.abs(spent(c,'M')-c.manaSpent)<1e-9, 'mana');
+  validateExpedition(state);
   const used = new Set();
   let shrines=0;
   for (const [cityId,sites] of Object.entries(c.sites)) {

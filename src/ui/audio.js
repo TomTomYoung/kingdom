@@ -1,3 +1,4 @@
+import { expeditionBuffer } from '../audio/expedition.js';
 import { SCORE_BANK } from '../audio/scores.js';
 import { crownBoard, isCrown, LIMIT } from '../systems/crown.js';
 import { createSynthBuffer } from '../audio/synth.js';
@@ -44,6 +45,16 @@ export function soundForResult(result, command, listener = command.playerId) {
   const find = type => events.find(e=>e.type===type);
   const own = type => events.some(e => e.type===type && (!listener || e.kingdomId===listener));
   const ownCity = e => !listener || !result.state?.cities?.[e.cityId] || result.state.cities[e.cityId].ownerId===listener;
+  if (command.type==='Expedition') {
+    if (find('ExpeditionStranded')) return 'se-distress';
+    if (find('ExpeditionReturned')) return ['flee','evacuate','rescue'].includes(find('ExpeditionReturned').action) ? 'se-recovery' : 'se-homeward';
+    if (find('TrapDisarmed')&&!find('TrapDisarmed').success) return 'se-snare';
+    if (find('ExpeditionLoot')||find('LootSecured')) return 'se-treasure';
+    if (find('ExpeditionAttack')) return find('ExpeditionAttack').guard?'se-guard':'se-melee';
+    if (find('RoomExplored')?.kind==='well'||find('ExpeditionCamped')) return 'se-rest';
+    if (find('RoomExplored')) return 'se-party-move';
+    return 'se-cavern';
+  }
   const end=find('ScenarioFinished');
   if(end) return end.outcome==='draw'?'se-draw':end.winnerId===listener?'se-victory':'se-defeat';
   const fallen=find('PartyDefeated');
@@ -163,6 +174,8 @@ export class GameAudio {
     if (!this.buffers.has(id)) {
       const context = this.context, cacheVersion = this.cacheVersion;
       const task = (async () => {
+        const cue=expeditionBuffer(context,id);
+        if (cue) return cue;
         let reason;
         const entry = this.assets.entries.get(id);
         if (entry) {

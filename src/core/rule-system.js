@@ -1,3 +1,4 @@
+import { resolveExpedition } from '../systems/expedition.js';
 import { itemsFor, isChronicle, competingMajors, chooseStudy, startDistrict, releaseSites } from './chronicle.js';
 import { changePolicy } from '../systems/council.js';
 import { isCrown, issueEdict, settleCrown } from '../systems/crown.js';
@@ -47,7 +48,12 @@ export class RuleSystem {
     const city = command.payload?.cityId ? cityFor(state, command) : null;
     if (command.payload?.cityId && !city && ![COMMAND_TYPES.CAPTURE_CITY, COMMAND_TYPES.ATTACK_CITY].includes(command.type)) return reject('この都市を操作できません');
 
-    if (command.type === COMMAND_TYPES.START_TURN) {
+    if (state.chronicle?.dungeon?.run && command.type !== COMMAND_TYPES.EXPEDITION)
+      return reject('遠征中です。研究画面の「迷宮」で帰還か救助を選んでください');
+    if (command.type === COMMAND_TYPES.EXPEDITION) {
+      const reason = resolveExpedition(state,command.playerId,command.payload,events);
+      if (reason) return reject(reason);
+    } else if (command.type === COMMAND_TYPES.START_TURN) {
       if (state.lastProcessedTurn === state.currentTurn) return reject('このターンは開始処理済みです');
       processTurnStart(state, events);
     } else if ([COMMAND_TYPES.SKIP_TURN_ACTION, COMMAND_TYPES.RESUME_TURN_ACTION].includes(command.type)) {
@@ -175,11 +181,12 @@ export class RuleSystem {
       const combat = resolvePartyAttack(state, attacker, defender, command.payload.attackType, events, undefined, command.payload.targeting);
       if (!combat.ok) return reject(combat.reason);
     } else if (command.type === COMMAND_TYPES.ADVANCE_CHRONICLE) {
+      const single = command.payload.turns === 1;
       if (!isChronicle(state) || state.turnOrder.length !== 1 || !state.turnFlowVersion ||
-          command.payload.skipPending !== true || Object.keys(command.payload).length !== 1) return reject('年代記の一括進行を確認してください');
-      if (!Object.values(state.chronicle.goals).some(Boolean) && !Object.values(state.cities).some(c=>c.production.currentItemId)) return reject('研究か生産を選択してください');
+          command.payload.skipPending !== true || Object.keys(command.payload).length !== (single ? 2 : 1)) return reject('年代記の一括進行を確認してください');
+      if (!single && !Object.values(state.chronicle.goals).some(Boolean) && !Object.values(state.cities).some(c=>c.production.currentItemId)) return reject('研究か生産を選択してください');
       // Only the solo campaign can defer all outstanding orders. Never skip a discovery.
-      for (let i=0; i<12; i++) {
+      for (let i=0; i<(single ? 1 : 12); i++) {
         const turn=state.currentTurn;
         events.push({type:'PlayerTurnEnded',turn,playerId:command.playerId},{type:'TurnEnded',turn});
         state.phase='TURN_END'; state.currentTurn++;

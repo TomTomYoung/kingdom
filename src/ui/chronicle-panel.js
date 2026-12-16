@@ -1,3 +1,5 @@
+import { renderExpedition } from './expedition-panel.js';
+import { expeditionEffect } from '../systems/expedition-data.js';
 import { Hex } from '../world/hex.js';
 import { hexPosition } from './map-camera.js';
 import { stepsFor, tracks, resource, knowledge, plans, allItems, allUnits, active, available, route,
@@ -123,6 +125,7 @@ function itemInfo(p,state,city,selected) {
   return `<small>第${p.era}世代　／　${groups[p.kind]}</small><h2>${p.name}</h2>
     <div class="chron-line">必要生産 ${item.productionCost}　${queued?'生産中・予約済み':built?'建設済み':ready?'知識・施設条件を達成':'未解禁'}</div>
     ${u?`<p>近接 ${u.meleeStrength}　遠隔 ${u.rangedStrength}　防御 ${u.defenseStrength}</p>`:`<p>${yields||'都市防御'}</p>`}
+    ${expeditionEffect(p.name)?'<p>迷宮　'+expeditionEffect(p.name)+'</p>':''}
     ${ready&&!queued?controls:''}
     ${costs.length?`<p>未習得分　${costs.map(a=>a.join(' ')).join('・')}</p>`:''}
     ${path.length?btn('plan',p.name,planned?'必要な研究を進行中':fields.map(t=>tracks[t]).join('・')+'の前提を一括予約','primary',planned):''}
@@ -138,8 +141,18 @@ export class ChroniclePanel {
     this.root=root; this.send=send; this.selectCity=selectCity; this.reset();
     this.observer=new ResizeObserver(()=>{const board=root.querySelector('.chron-grid'); if(board)wireMap(board);});
   }
-  reset(){this.tab='T';this.chosen='文字';this.filter='';this.group='all';this.site=null;this.message='';}
+  reset(){this.party=null;this.tab='T';this.chosen='文字';this.filter='';this.group='all';this.site=null;this.message='';}
+  switchTab(state,city,tab) {
+    const c=state.chronicle;
+    this.message='';this.site=null;
+    this.tab=tab;
+    if (tab==='list') { this.chosen='農業区'; this.filter=''; this.group='all'; }
+    else if (tab!=='expedition') this.chosen=active(c,tab)??techs.find(n=>n.track===tab&&!c.completed.includes(n.name))?.name??techs.find(n=>n.track===tab).name;
+    this.render(state,city);
+    this.root.querySelector('.chron-grid .selected')?.scrollIntoView({block:'nearest'});
+  }
   render(state,city) {
+    if (state.chronicle.dungeon?.run) this.tab='expedition';
     const c=state.chronicle,k=state.kingdoms[city.ownerId],rate=income(state,k,c);
     const node=knowledge.get(this.chosen), t=this.tab,root=this.root;
     const old=root.querySelector('.chron-scroll')?.scrollTop??0;
@@ -148,7 +161,12 @@ export class ChroniclePanel {
       const caption=a?`${a} · ${eta(k,c,rate,knowledge.get(a))}`:techs.some(n=>n.track===key&&!c.completed.includes(n.name))?'行き先を選択':'全て習得';
       return btn('track',key,`<b style="color:${tone[key]}">${tracks[key]} <em>+${rate[key]}</em></b><small>${caption}</small>`,'branch '+(t===key?'selected':''));
     }).join('');
-    const town=btn('track','list','<b>総覧</b><small>建設と登用</small>','branch '+(t==='list'?'selected':''));
+    const town=btn('track','list','<b>総覧</b><small>建設と登用</small>','branch '+(t==='list'?'selected':''))+
+      btn('track','expedition','<b>迷宮</b><small>'+(c.dungeon?.run?'遠征中':'遠征隊')+'</small>','branch '+(t==='expedition'?'selected':''));
+    if (t==='expedition') {
+      this.observer.disconnect();
+      return renderExpedition(this,state,city,tabs+town);
+    }
     const shelf=t==='list';
     const stock=t==='M'?k.stockpiles.mana:available(k,c,t);
     const header=shelf?`<input type="search" id="chron-find" placeholder="兵種・区画・施設を検索" aria-label="名前で検索" value="${text(this.filter)}"><select id="chron-kind" aria-label="分類">${Object.entries({all:'全種類',open:'条件達成',...groups}).map(([key,label])=>`<option value="${key}" ${this.group===key?'selected':''}>${label}</option>`).join('')}</select>`:
@@ -228,9 +246,7 @@ export class ChroniclePanel {
       if(d.advance)return act('AdvanceChronicle',{skipPending:true},'一括進行');
       this.message=''; this.site=null;
       if(d.track) {
-        this.tab=d.track;
-        if(this.tab==='list'){this.chosen='農業区';this.filter='';this.group='all';}
-        else this.chosen=active(c,this.tab)??techs.find(n=>n.track===this.tab&&!c.completed.includes(n.name))?.name??techs.find(n=>n.track===this.tab).name;
+        return this.switchTab(state,city,d.track);
       } else {
         this.chosen=d.tech||d.pick;
         if(knowledge.has(this.chosen))this.tab=knowledge.get(this.chosen).track;
