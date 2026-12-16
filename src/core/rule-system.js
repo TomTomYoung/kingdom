@@ -1,3 +1,4 @@
+import { itemsFor, isChronicle, competingMajors, chooseStudy, startDistrict, releaseSites } from './chronicle.js';
 import { changePolicy } from '../systems/council.js';
 import { isCrown, issueEdict, settleCrown } from '../systems/crown.js';
 import { pendingTurnTasks, resolveTurnTask, resetTurnTasks, reopenActedTasks } from './turn-tasks.js';
@@ -9,7 +10,6 @@ import { hasCityDefense, cityEntryError } from '../models/city-defense.js';
 import { resolveCityAttack } from '../systems/city-siege.js';
 import { cloneGameState } from './game-state.js';
 import { COMMAND_TYPES } from './commands.js';
-import { RULESET } from './ruleset.js';
 import { processTurnStart, processTurnEnd } from './turn-engine.js';
 import { completeItem, validateProductionSelection } from '../systems/production-system.js';
 import { getTerritoryCandidates, tilePurchaseCost } from '../systems/territory-system.js';
@@ -62,26 +62,34 @@ export class RuleSystem {
     } else if (command.type === COMMAND_TYPES.USE_ABILITY) {
       const result = resolveAbility(state, command.playerId, command.payload, events);
       if (!result.ok) return reject(result.reason);
+    } else if (command.type === COMMAND_TYPES.STUDY) {
+      const reason = chooseStudy(state, command.payload, events);
+      if (reason) return reject(reason);
+    } else if (command.type === COMMAND_TYPES.START_DISTRICT) {
+      const reason = startDistrict(state, city, command.payload, events);
+      if (reason) return reject(reason);
     } else if (command.type === COMMAND_TYPES.SELECT_RESEARCH) {
       const reason = resolveSelectResearch(state, command.playerId, command.payload.technologyId, events);
       if (reason) return reject(reason);
     } else if (command.type === COMMAND_TYPES.SET_CITY_PRODUCTION) {
       if (state.phase !== 'PLAYER_ACTION') return reject('行動フェーズではありません');
-      if (command.payload.itemId !== null && !Object.hasOwn(RULESET.items, command.payload.itemId)) return reject('不明な生産対象です');
-      if (!command.payload.queue.every((id) => Object.hasOwn(RULESET.items, id))) return reject('キューに不明な生産対象があります');
+      if (command.payload.itemId !== null && !Object.hasOwn(itemsFor(state), command.payload.itemId)) return reject('不明な生産対象です');
+      if (!command.payload.queue.every((id) => Object.hasOwn(itemsFor(state), id))) return reject('キューに不明な生産対象があります');
       if (!hasCityDefense(state) && [command.payload.itemId, ...command.payload.queue].includes('walls')) return reject('城壁は新規の都市争奪戦で建設できます');
       for (const itemId of [command.payload.itemId, ...command.payload.queue]) {
-        const reason = itemResearchError(state, command.playerId, itemId); if (reason) return reject(reason);
+        const reason = itemResearchError(state, command.playerId, itemId, city); if (reason) return reject(reason);
       }
       const productionError = validateProductionSelection(city, command.payload.itemId, command.payload.queue);
       if (productionError) return reject(productionError);
       city.production.currentItemId = command.payload.itemId; city.production.queue = [...command.payload.queue];
+      releaseSites(state,city);
       events.push({ type: 'ProductionSet', cityId: city.id, itemId: command.payload.itemId, queue: [...command.payload.queue] });
     } else if (command.type === COMMAND_TYPES.PURCHASE_CITY_ITEM) {
-      const item = Object.hasOwn(RULESET.items, command.payload.itemId) && RULESET.items[command.payload.itemId]; if (!item) return reject('不明な購入対象です');
+      const item = Object.hasOwn(itemsFor(state), command.payload.itemId) && itemsFor(state)[command.payload.itemId]; if (!item) return reject('不明な購入対象です');
       if (item.itemId === 'walls' && !hasCityDefense(state)) return reject('城壁は新規の都市争奪戦で建設できます');
-      const researchError = itemResearchError(state, command.playerId, item.itemId); if (researchError) return reject(researchError);
+      const researchError = itemResearchError(state, command.playerId, item.itemId, city); if (researchError) return reject(researchError);
       const cost = Object.hasOwn(item.purchaseOptions ?? {}, command.payload.currency) ? item.purchaseOptions[command.payload.currency] : undefined; if (cost === undefined) return reject('この対象は指定通貨で購入できません');
+      if (competingMajors([...new Set([city.production.currentItemId,...city.production.queue,item.itemId])])) return reject('別の専門課程を予約中です');
       const kingdom = state.kingdoms[command.playerId]; if ((kingdom.stockpiles[command.payload.currency] ?? 0) < cost) return reject(`${command.payload.currency}が不足しています`);
       if (item.category === 'building' && city.buildings.includes(item.itemId)) return reject('建設済みです');
       kingdom.stockpiles[command.payload.currency] -= cost; completeItem(state, city, item.itemId, 'purchase', events); updateDerivedCapabilities(kingdom, state);
@@ -166,6 +174,20 @@ export class RuleSystem {
       if (!defender || defender.ownerId === command.playerId) return reject('敵Partyを指定してください');
       const combat = resolvePartyAttack(state, attacker, defender, command.payload.attackType, events, undefined, command.payload.targeting);
       if (!combat.ok) return reject(combat.reason);
+    } else if (command.type === COMMAND_TYPES.ADVANCE_CHRONICLE) {
+      if (!isChronicle(state) || state.turnOrder.length !== 1 || !state.turnFlowVersion ||
+          command.payload.skipPending !== true || Object.keys(command.payload).length !== 1) return reject('年代記の一括進行を確認してください');
+      if (!Object.values(state.chronicle.goals).some(Boolean) && !Object.values(state.cities).some(c=>c.production.currentItemId)) return reject('研究か生産を選択してください');
+      // Only the solo campaign can defer all outstanding orders. Never skip a discovery.
+      for (let i=0; i<12; i++) {
+        const turn=state.currentTurn;
+        events.push({type:'PlayerTurnEnded',turn,playerId:command.playerId},{type:'TurnEnded',turn});
+        state.phase='TURN_END'; state.currentTurn++;
+        processTurnEnd(state,events,turn);
+        processTurnStart(state,events);
+        resetTurnTasks(state);
+        if (events.some(e=>e.type==='DiscoveryCompleted'||e.type==='ItemCompleted')) break;
+      }
     } else if (command.type === COMMAND_TYPES.END_TURN) {
       if (state.phase !== 'PLAYER_ACTION') return reject('行動フェーズではありません');
       const pending = pendingTurnTasks(state, command.playerId);

@@ -1,7 +1,8 @@
+import { allUnits } from '../core/chronicle.js';
 import { RULESET } from '../core/ruleset.js';
 
 export function createUnit(id, ownerId, typeId, location) {
-  const definition = RULESET.unitTypes[typeId] ?? RULESET.unitTypes.warrior;
+  const definition = allUnits[typeId] ?? RULESET.unitTypes.warrior;
   return {
     id, ownerId, typeId, location, partyId: null,
     scaleClass: definition.scaleClass, maxHp: definition.maxHp, currentHp: definition.maxHp, hp: definition.maxHp,

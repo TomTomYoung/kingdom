@@ -1,11 +1,13 @@
+import { allItems, competingMajors } from '../core/chronicle.js';
 import { initializeUnitAbilities } from '../core/abilities.js';
 import { RULESET } from '../core/ruleset.js';
 import { createUnit } from '../models/unit.js';
 
 export function validateProductionSelection(city, itemId, queue) {
+  if (competingMajors([...city.buildings,itemId,...queue])) return '専門課程は一都市に一つです';
   const buildings = new Set(city.buildings);
   for (const id of [itemId, ...queue]) {
-    if (id === null || RULESET.items[id].category !== 'building') continue;
+    if (id === null || allItems[id].category !== 'building') continue;
     if (buildings.has(id)) return '建設済み、またはキュー内で重複している建物です';
     buildings.add(id);
   }
@@ -18,7 +20,7 @@ export function normalizeProduction(city) {
   for (const id of city.buildings) if (Object.hasOwn(production.progressByItem, id)) production.progressByItem[id] = 0;
   const remaining = [production.currentItemId, ...production.queue].filter((id) => {
     if (!id) return false;
-    if (RULESET.items[id].category !== 'building') return true;
+    if (allItems[id].category !== 'building') return true;
     if (seen.has(id)) return false;
     seen.add(id); return true;
   });
@@ -26,7 +28,7 @@ export function normalizeProduction(city) {
 }
 
 export function completeItem(state, city, itemId, source, events) {
-  const item = RULESET.items[itemId];
+  const item = allItems[itemId];
   if (item.category === 'unit') {
     const id = `unit-${state.nextIds.unit++}`;
     state.units[id] = createUnit(id, city.ownerId, itemId, city.centerHex);
@@ -47,7 +49,7 @@ export function applyProduction(state, city, amount, events) {
   normalizeProduction(city);
   let overflow = amount;
   while (city.production.currentItemId && overflow > 0) {
-    const itemId = city.production.currentItemId; const item = RULESET.items[itemId];
+    const itemId = city.production.currentItemId; const item = allItems[itemId];
     const old = city.production.progressByItem[itemId] ?? 0;
     const applied = Math.min(overflow, item.productionCost - old);
     const progress = old + applied; overflow -= applied;

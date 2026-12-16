@@ -1,3 +1,4 @@
+import { allItems, isChronicle, districtAt, neighbors } from '../core/chronicle.js';
 import { RULESET } from '../core/ruleset.js';
 import { getCityTerritoryTiles } from './city-territory.js';
 const YIELDS = ['food', 'production', 'gold', 'science', 'mana', 'religion', 'culture'];
@@ -5,7 +6,7 @@ export const emptyYields = () => Object.fromEntries(YIELDS.map((key) => [key, 0]
 
 export function assignWorkedTiles(state, city) {
   const owned = getCityTerritoryTiles(state, city)
-    .filter((tile) => tile.terrainId !== 'void')
+    .filter(tile => tile.terrainId !== 'void' && !districtAt(state,tile.key))
     .sort((a, b) => {
       const ay = RULESET.terrain[a.terrainId].yields; const by = RULESET.terrain[b.terrainId].yields;
       const score = (y) => y.food * 3 + y.production * 2 + y.gold + y.science + y.mana + y.religion + y.culture;
@@ -17,10 +18,20 @@ export function assignWorkedTiles(state, city) {
 // A freshly bought library or a new worker affects the very next collection.
 // The historical assignment and previous settlement in the save stay intact.
 export function forecastCity(state, city) {
-  if (!city || !state?.crown) return city;
+  if (!city || (!state?.crown && !isChronicle(state))) return city;
   const copy = { ...city };
   calculateCityYields(state, copy);
   return copy;
+}
+
+export function adjacency(state, id, key) {
+  const around = neighbors(state,key), has = name => around.some(t=>districtAt(state,t.key)===name && state.cities[t.territoryCityId]?.buildings.includes(name));
+  const land = terrain => around.some(t=>t.terrainId===terrain && !districtAt(state,t.key));
+  if (id==='学術区') return { science: Number(land('hills')) + 2*Number(has('魔法区')) };
+  if (id==='魔法区' && land('arcane')) return { mana:3 };
+  if (id==='商業区') return { gold:4*Number(has('港湾区')) + 3*Number(has('冒険者街')) };
+  if (id==='精霊区' && land('forest')) return { food:1,mana:1 };
+  return {};
 }
 
 export function calculateCityYields(state, city) {
@@ -32,7 +43,9 @@ export function calculateCityYields(state, city) {
     return { tileKey: key, terrainId: tile.terrainId, yields };
   });
   const buildings = city.buildings.map((buildingId) => {
-    const yields = buildingId === 'monument' ? { ...emptyYields(), culture: 2 } : { ...emptyYields(), ...RULESET.items[buildingId].yields };
+    const yields = buildingId === 'monument' ? { ...emptyYields(), culture: 2 } : { ...emptyYields(), ...allItems[buildingId].yields };
+    const key=state.chronicle?.sites[city.id]?.[buildingId];
+    if (key) for (const [stat,bonus] of Object.entries(adjacency(state,buildingId,key))) yields[stat]+=bonus;
     YIELDS.forEach((name) => { total[name] += yields[name]; });
     return { buildingId, yields };
   });

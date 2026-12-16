@@ -1,3 +1,4 @@
+import { allItems, isChronicle, tracks, active, knowledge } from './chronicle.js';
 import { RULESET } from './ruleset.js';
 import { ABILITIES, abilityAvailable } from './abilities.js';
 import { isActiveUnit, hasActiveUnits, occupiesMapTile } from '../models/party.js';
@@ -60,11 +61,16 @@ export function listTurnTasks(state, playerId = state.activePlayerId) {
   }
   for (const unit of units.filter(u => u.ownerId === playerId && !u.partyId && isActiveUnit(u))) {
     if (!parties.some(p => occupiesMapTile(p) && p.location === unit.location) && !cityEntryError(state, playerId, unit.location))
-      add('unit', unit.id, `待機 ${RULESET.items[unit.typeId].name} ${unit.id}`, ['部隊を編成']);
+      add('unit', unit.id, `待機 ${allItems[unit.typeId].name} ${unit.id}`, ['部隊を編成']);
   }
   for (const city of cities.filter(c => c.ownerId === playerId)) {
     if (!city.production.currentItemId) add('production', city.id, `${city.name}の生産`, ['生産対象を選択']);
     if (parties.some(p => validateCityBombardment(state, playerId, city.id, p.id).ok)) add('bombardment', city.id, `${city.name}の砲撃`, ['都市砲撃']);
+  }
+  if (isChronicle(state)) {
+    const c = state.chronicle;
+    const idle = Object.keys(tracks).filter(t=>!active(c,t) && [...knowledge.values()].some(n=>n.track===t && !c.completed.includes(n.name)));
+    if (idle.length) add('research', playerId, idle.map(t=>tracks[t]).join('・')+'を選択', ['発展図を開く']);
   }
   if (state.kingdoms[playerId].research?.currentTechnologyId === null && Object.keys(RULESET.technologies).some(id => !researchSelectionError(state, playerId, id)))
     add('research', playerId, '王国の研究', ['研究対象を選択']);
@@ -86,7 +92,7 @@ export function reopenActedTasks(state, command) {
   for (const key of ['partyId', 'attackerPartyId', 'sourcePartyId', 'targetPartyId']) if (p[key]) affected.add(`party:${p[key]}`);
   for (const id of p.unitIds ?? []) affected.add(`unit:${id}`);
   if (p.cityId) { affected.add(`production:${p.cityId}`); affected.add(`bombardment:${p.cityId}`); }
-  if (command.type === 'SelectResearch') affected.add(`research:${command.playerId}`);
+  if (command.type === 'SelectResearch' || command.type === 'Study') affected.add(`research:${command.playerId}`);
   const stillAvailable = new Set(listTurnTasks(state).map(task => task.id));
   state.turnTasks.skipped = state.turnTasks.skipped.filter(id => !affected.has(id) && stillAvailable.has(id));
 }

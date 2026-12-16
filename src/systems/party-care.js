@@ -1,3 +1,4 @@
+import { allUnits } from '../core/chronicle.js';
 import { RULESET } from '../core/ruleset.js';
 import { hasPartyRecovery, isActiveUnit, hasActiveUnits, occupiesMapTile } from '../models/party.js';
 import { isCityDefended } from '../models/city-defense.js';
@@ -13,7 +14,7 @@ export function partyCareSafetyError(state, party) {
   const tile = state.world.tiles[party.location];
   if (!tile || tile.terrainId === 'void' || tile.ownerId !== null && tile.ownerId !== party.ownerId) return '休養・離脱は自国領または未所有の土地で行えます';
   const near = key => Hex.fromKey(party.location).distance(Hex.fromKey(key)) <= RULESET.partyRecovery.threatRange;
-  if (Object.values(state.parties).some(other => other.ownerId !== party.ownerId && occupiesMapTile(other) && near(other.location) && other.unitIds.some(id => isActiveUnit(state.units[id]) && !RULESET.unitTypes[state.units[id].typeId].civilian))) return '敵軍が隣接しているため休養・離脱できません';
+  if (Object.values(state.parties).some(other => other.ownerId !== party.ownerId && occupiesMapTile(other) && near(other.location) && other.unitIds.some(id => isActiveUnit(state.units[id]) && !allUnits[state.units[id].typeId].civilian))) return '敵軍が隣接しているため休養・離脱できません';
   if (Object.values(state.cities).some(city => city.ownerId !== party.ownerId && isCityDefended(state, city) && near(city.centerHex))) return '防御が残る敵都市の隣では休養・離脱できません';
   return null;
 }

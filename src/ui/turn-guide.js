@@ -3,6 +3,7 @@ import { getCityTerritoryTiles } from '../systems/city-territory.js';
 import { productionForecast } from './production-queue.js';
 
 export const scenarios = {
+  chronicle: '一人用・年代記。研究／魔力／文化を並行して進め、都市に区画を置きます。Rで発展図。ターン制限なし。',
   crown: '名声36以上の単独首位、繁栄を2ターン維持、全都市制圧のいずれかで勝利。第30ターンは名声で決着します。',
   single: '自分のペースで都市を育てます。最初の目標はモニュメントの建設と、領土を8マスに広げることです。',
   settlement: '開拓者と護衛で、最初の都市から4マス以上離れた土地へ。移動力を1以上残して都市を建設します。',

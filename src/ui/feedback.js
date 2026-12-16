@@ -1,3 +1,4 @@
+import { allItems } from '../core/chronicle.js';
 import { SITES, FEATS, EDICTS } from '../systems/crown.js';
 import { RULESET } from '../core/ruleset.js';
 import { ally, hostile } from './atlas.js';
@@ -35,7 +36,7 @@ export class MapEffects {
       }
       if (e.type === 'CityDamaged') burst(city.centerHex, (e.remainingHp || e.remainingWallHp ? '城防' : '城門突破') + ' −' + (e.wallDamage + e.cityDamage), '#ffb469', party.location, 'hit');
       if (e.type === 'TerritoryExpanded' && city.ownerId === player) burst(e.tileKey, '領土 +1', '#fff3b0');
-      if (e.type === 'ItemCompleted' && city.ownerId === player) burst(city.centerHex, RULESET.items[e.itemId].name + ' 完成', '#ffe49b');
+      if (e.type === 'ItemCompleted' && city.ownerId === player) burst(city.centerHex, allItems[e.itemId].name + ' 完成', '#ffe49b');
       if (e.type === 'CityGrew' && city.ownerId === player) burst(city.centerHex, '人口 ' + e.population, '#c7ff9b');
       if (e.type === 'EdictRecovery' || e.type === 'AbilityUsed' && e.recoveredHp) burst(state.units[e.unitId ?? e.targetUnitId].location, '+' + (e.hp ?? e.recoveredHp), '#98ffb8');
       if (e.type === 'SiteHeld') burst(SITES[e.site].key, (e.points > 1 ? '大祭 ' : '') + '+' + e.points, e.kingdomId === player ? '#ffe187' : '#ff9786');
@@ -93,8 +94,9 @@ export function highlights(state, events, id) {
     if (!own) continue;
     if (e.type === 'CouncilSettled' && e.unrest) words.unshift('人心低下 · 生産 −2');
     if (e.type === 'Rallied') words.push('劣勢からの決起');
+    if (e.type === 'DiscoveryCompleted') words.push(e.name + ' を習得');
     if (e.type === 'TechnologyCompleted') words.push(RULESET.technologies[e.technologyId].name + ' を習得');
-    if (e.type === 'ItemCompleted') words.push(RULESET.items[e.itemId].name + ' 完成');
+    if (e.type === 'ItemCompleted') words.push(allItems[e.itemId].name + ' 完成');
     if (e.type === 'SiteHeld' && e.points > 1) words.push(SITES[e.site].name + 'の大祭 +' + e.points);
     if (e.type === 'CrownFeat') words.push(FEATS[e.feat].name + ' +3');
     if (e.type === 'SealEarned') words.unshift('王印 ×' + e.amount + ' を獲得');

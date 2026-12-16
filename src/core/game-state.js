@@ -1,3 +1,4 @@
+import { expandChronicle } from './chronicle-save.js';
 import { hasResearch, createResearch } from '../systems/research-system.js';
 import { RULESET, RULESET_VERSION } from './ruleset.js';
 import { createWorldMap } from '../world/world-map.js';
@@ -42,6 +43,7 @@ export function restoreGameState(json) {
   let value;
   try { value = JSON.parse(json); } catch { throw new Error('セーブデータが不正です: JSONを読み取れません'); }
   if (!value || value.schemaVersion !== 1 || value.rulesetVersion !== RULESET_VERSION) throw new Error('未対応のセーブ形式です');
+  expandChronicle(value);
   return migrateAndValidateSave(value);
 }
 

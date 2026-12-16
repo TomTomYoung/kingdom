@@ -1,0 +1,102 @@
+/* Chronicle's tree uses the map drawer and leaves End Turn accessible. */
+.chronicle #hud-drawer[data-view="research"] {width:min(1080px,calc(100% - 20px));inset:7px 0;margin:auto;box-shadow:0 0 0 100vmax #030d1699,0 12px 44px #000b;background:linear-gradient(125deg,#132f3c,#0b1a26 70%);border:1px solid #997d54;}
+.chronicle #hud-drawer[data-view="research"] .hud-drawer-body {display:flex;overflow:hidden;padding:0 14px 9px}
+.chronicle [data-hud-view="research"],.chronicle #research-panel {width:100%;min-width:0;height:100%;min-height:0}
+.chronicle #research-panel {display:block}
+.chron {display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%;color:#e1e6db;font-size:14px}
+.chron .chron-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding-top:9px}
+.chron button {width:auto;min-width:0;min-height:0;box-shadow:none;letter-spacing:0;padding:7px;border:1px solid #395365;border-radius:6px;background:#172d3d;color:#dce6e4;font-size:14px;line-height:1.4;font-weight:500;cursor:pointer;transition:background .12s}
+.chron button:hover:not(:disabled),.chron button:focus-visible {background:#274659;border-color:var(--hue);color:#fff}
+.chron button.selected {border-color:var(--hue);background:color-mix(in srgb,var(--hue) 13%,#0d2131);box-shadow:inset 0 0 0 1px var(--hue)}
+.chron button:disabled {opacity:.48;cursor:default}
+.chron .branch {display:flex;align-items:center;justify-content:space-between;gap:4px;padding:10px 12px;text-align:left}
+.chron b {font-weight:650}
+.chron .branch b {font-size:16px;white-space:nowrap}
+.chron em {font-size:12px;font-weight:500;font-style:normal}
+.chron small,.chron h3 span {display:block;font-size:12px;font-weight:400;color:#adc2ca;line-height:1.5}
+.chron .branch small {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chron-columns {display:grid;min-height:0;grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr);gap:14px}
+.chron-left {display:flex;flex-direction:column;min-height:0;min-width:0}
+.chron-scroll,.chron-info {overflow:auto;min-width:0;min-height:0;scrollbar-width:thin;scrollbar-color:#4c7481 #10202b;overscroll-behavior:contain}
+.chron-grid,.chron-results {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;gap:0 14px;padding:0 14px 18px}
+.chron-results {gap:6px;padding:8px 5px}
+.chron-grid svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#395969;stroke-width:1.6}
+.chron-grid svg .hot {stroke:var(--hue);stroke-width:2}
+.chron .tech {position:relative;min-height:61px;overflow:hidden}
+.chron .tech i {position:absolute;left:0;bottom:0;height:3px;background:var(--hue)}
+.chron .tech.locked:not(.selected){background:#11222f;color:#b6c6d0}
+.chron .open b,.chron .studying b,.chron .done b {color:var(--hue)}
+.chron .studying {border-color:var(--hue)}
+.chron-era {grid-column:1/-1;letter-spacing:.1em;color:#d4b780;line-height:34px;font-size:12px;pointer-events:none}
+.chron-info {padding:17px;border:1px solid #475662;border-top:2px solid var(--hue);background:#0a1823bd;border-radius:6px}
+.chron .chron-info h2 {font-size:24px;color:#ffe4ac;font-family:'Yu Mincho',serif;margin:7px 0 10px}
+.chron .chron-info h3 {margin:16px 0 5px;font-size:13px;color:#cfddd9}
+.chron .chron-info h3 span {display:inline}
+.chron p,.chron details {font-size:13px;line-height:1.6;color:#c3d2d8;margin:10px 0}
+.chron .chron-hint {font-size:12px;color:#8ca5b4}
+.chron .chron-line {padding:0 0 10px;color:var(--hue);font-size:14px}
+.chron .chip {font-size:13px;padding:6px 9px;margin:3px 5px 0 0}
+.chron .primary {background:#f2cd88;color:#182634;border:1px solid #ffdb97;font-weight:bold;padding:9px 14px}
+.chron button.primary:hover:not(:disabled) {background:#ffe4a7;color:#142633}
+.chron-info .primary,.chron-info .pause {width:100%;margin:4px 0}
+.chron-toolbar,.chron footer {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 2px;border-bottom:1px solid #395465;min-height:38px}
+.chron-toolbar {font-size:13px}
+.chron-toolbar label {display:flex;align-items:center;gap:5px;margin:0;font-size:13px;white-space:nowrap}
+.chron input,.chron select {background:#0c1c29;border:1px solid #466273;min-width:0;color:#e0f0ef;border-radius:5px;padding:7px;font-size:14px;width:100%}
+.chron #chron-reserve {width:76px}
+.chron #chron-kind {width:auto}
+.chron footer {border-bottom:none;border-top:1px solid #51616b;padding-top:9px}
+.chron footer button {flex:none}
+.chronicle #hud-drawer[data-view="research"] .hud-switch {display:none}
+.chron .chron-lot {display:flex;align-items:center;gap:6px}
+.chron .chron-lot button {width:auto;white-space:nowrap}
+@media(max-height:820px) and (min-width:681px) {
+ .chron .chron-info {padding:12px}
+ .chron .chron-info h2 {display:inline-block;margin:4px 10px 0 0;font-size:20px}
+ .chron .chron-info .chron-line {display:inline-block;padding:0}
+ .chron .chron-info h3,.chron p {margin:7px 0}
+ .chron .chron-info .chron-land {height:122px}
+}
+.chron #chron-budget {display:flex;gap:4px;align-items:center}
+.chron #chron-city {width:auto;padding:4px;max-width:125px}
+.chron .chron-land {width:100%;height:138px;display:block;margin-bottom:7px;background:#10202b;border-radius:6px}
+.chron-land g {fill:#1a303f;stroke:#425b67}
+.chron-land text {font-size:17px;fill:#acbec6;stroke:none;text-anchor:middle}
+.chron-land [data-land] {fill:#275465;cursor:pointer;stroke:#598d9a;stroke-width:2}
+.chron-land [data-land] text {fill:#fff}
+.chron-land [data-land]:hover {fill:#397387}
+.chron-land .chosen[data-land] {fill:#8d6530;stroke:#ffdd87;stroke-width:3}
+@media(max-width:860px) {
+ .chron .branch {display:block;text-align:center;padding:5px}
+ .chron-grid {padding-inline:10px;column-gap:6px}
+ .chron .tech {font-size:13px;padding:4px}
+}
+@media(max-width:680px) {
+ .chronicle #hud-drawer[data-view="research"] {width:100%;inset:0;border-radius:0}
+ .chronicle #hud-drawer[data-view="research"] .hud-drawer-body {padding:0 6px 5px}
+ .chron {gap:4px;font-size:12px}
+ .chron .chron-tabs {gap:3px;padding-top:3px}
+ .chron-columns {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:6px}
+ .chron .chron-info {padding:8px}
+ .chron .chron-info h3,.chron p {margin:5px 0}
+ .chron .chron-info h2 {font-size:18px;display:inline-block;margin:3px 12px 5px 0}
+ .chron .chron-info .chron-line {display:inline-block;padding:0}
+ .chron .branch b {font-size:14px}
+ .chron .chron-land {height:110px}
+ .chron-toolbar,.chron-toolbar label {font-size:12px}
+ .chron #chron-budget button {white-space:nowrap}
+ .chron #chron-reserve {width:58px}
+ .chron .tech {min-height:51px}
+ .chron small {font-size:11px}
+ .chron .chron-era {font-size:11px;line-height:27px}
+ .chron footer {padding:4px 0}
+ .chron footer .primary {font-size:12px;padding:8px}
+ .chron .chron-grid {padding-inline:6px}
+ .chron .chron-results {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:590px) {
+ .chronicle #hud-drawer[data-view="research"] {position:fixed;inset:0;width:100%;z-index:20}
+ .chron .branch {padding:4px}
+ .chron .chron-tabs {padding:0}
+ .chron {gap:4px}
+}

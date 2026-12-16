@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kingdom — 黎明王国</title><link rel="stylesheet" href="./src/ui/style.css"><link rel="stylesheet" href="./src/ui/hud.css"><link rel="stylesheet" href="./src/ui/kingdom.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kingdom — 黎明王国</title><link rel="stylesheet" href="./src/ui/style.css"><link rel="stylesheet" href="./src/ui/hud.css"><link rel="stylesheet" href="./src/ui/kingdom.css"><link rel="stylesheet" href="./src/ui/chronicle.css"></head>
 <body class="hud-app">
 <header class="hud-topbar">
   <div class="hud-brand"><span class="eyebrow">KINGDOM</span><h1>黎明王国</h1></div>
@@ -48,7 +48,7 @@
 <div class="hud-pane" data-hud-view="log" hidden><section id="scenario-status" class="scenario-status" role="status" hidden><h2 id="scenario-title"></h2><p id="scenario-detail"></p><p id="ai-infrastructure-status" class="hint" hidden></p>
           <p id="ai-expansion-status" class="hint" hidden></p><p id="ai-activity" hidden></p><button id="ai-resume" hidden>AIの手番を再開</button></section><h3>行動履歴</h3><ol id="hud-event-log" class="combat-log"></ol></div>
 <div class="hud-pane" data-hud-view="economy" hidden><h2>国力</h2><div id="derived" class="derived"><span>軍事力 <b id="military"></b></span><span>統治力 <b id="governance"></b> / 負荷 <b id="load-value"></b></span></div></div>
-<div class="hud-pane" data-hud-view="menu" hidden><section class="card game-setup"><label for="game-mode">新規ゲーム</label><select id="game-mode"><option value="crown">王冠戦 · 三聖域の覇権</option><option value="ai-conquest">AIとの都市争奪戦</option><option value="ai-reinforcements">AIとの増援戦</option><option value="ai-skirmish">AIとの遭遇戦</option><option value="single" selected>単独開拓</option><option value="settlement">開拓者と護衛</option><option value="two-cities">二都市運営</option><option value="duel">二国対戦（交互操作）</option><option value="ranged-duel">遠隔部隊の二国対戦</option></select><div id="crown-settings" hidden>
+<div class="hud-pane" data-hud-view="menu" hidden><section class="card game-setup"><label for="game-mode">新規ゲーム</label><select id="game-mode"><option value="chronicle">年代記 · 三つの発展ツリー</option><option value="crown">王冠戦 · 三聖域の覇権</option><option value="ai-conquest">AIとの都市争奪戦</option><option value="ai-reinforcements">AIとの増援戦</option><option value="ai-skirmish">AIとの遭遇戦</option><option value="single" selected>単独開拓</option><option value="settlement">開拓者と護衛</option><option value="two-cities">二都市運営</option><option value="duel">二国対戦（交互操作）</option><option value="ranged-duel">遠隔部隊の二国対戦</option></select><div id="crown-settings" hidden>
   <label>対局ルール<select id="crown-edition"><option value="2">改訂版 · 名声・繁栄・制圧</option><option value="1">初版 · 名声・制圧</option></select></label>
   <label>難易度<select id="difficulty"><option value="scout">騎士 · 都市への侵攻</option><option value="regent" selected>国王 · 二正面作戦</option><option value="sovereign">覇王 · 全聖域争奪と集中攻撃</option></select></label>
   <label>戦場番号（1〜999999）</label><div class="seed-row"><input aria-label="戦場番号" id="battle-seed" type="number" min="1" max="999999" step="1" value="117"><button id="reroll" class="secondary">別の戦場</button></div>

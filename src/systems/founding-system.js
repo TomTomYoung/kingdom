@@ -1,3 +1,4 @@
+import { districtAt, ruin } from '../core/chronicle.js';
 import { isCrown, SITES } from './crown.js';
 import { RULESET } from '../core/ruleset.js';
 import { Hex } from '../world/hex.js';
@@ -12,6 +13,7 @@ const reject = reason => ({ ok: false, reason });
 // Placement rules shared with the expansion planner; no actions or RNG are spent.
 export function validateCitySite(state, playerId, location, partyId = null) {
   if (isCrown(state) && SITES.some(site => site.key === location)) return reject('聖域の中心には都市を建設できません');
+  if (state.chronicle && (location === ruin || districtAt(state, location))) return reject('区画・迷宮入口には建設できません');
   const tile = Object.hasOwn(state.world.tiles, location) && state.world.tiles[location];
   if (!tile || !RULESET.founding.terrainIds.includes(tile.terrainId)) return reject('この地形には都市を建設できません');
   if (tile.ownerId !== null || tile.territoryCityId !== null || tile.cityId !== null) return reject('都市建設には未所有の土地が必要です');

@@ -1,3 +1,4 @@
+import { allItems } from '../core/chronicle.js';
 import { cityDefenseLabel } from '../models/city-defense.js';
 import { RULESET } from '../core/ruleset.js';
 import { isActiveUnit, occupiesMapTile } from '../models/party.js';
@@ -6,7 +7,7 @@ import { getTerritoryCandidates, tilePurchaseCost } from '../systems/territory-s
 
 const resourceLabels = { food: '食料', production: '生産', gold: 'Gold', science: '科学', mana: 'Mana', religion: '宗教', culture: '文化' };
 const stateLabels = { active: '活動中', downed: '戦闘不能', shattered: '壊滅', defeated: '敗北' };
-export const unitName = (unit) => RULESET.items[unit.typeId]?.name ?? unit.typeId;
+export const unitName = (unit) => allItems[unit.typeId]?.name ?? unit.typeId;
 export const partyName = (party) => `部隊 ${party.id.replace(/^party-/, '')}`;
 const node = (tag, text, className) => { const element = document.createElement(tag); if (text !== undefined) element.textContent = text; if (className) element.className = className; return element; };
 function facts(entries) {

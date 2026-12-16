@@ -6,6 +6,7 @@ const fields = {
   SetPolicy: ['choice'], IssueEdict: ['choice'],
   SkipTurnAction: ['taskId'], ResumeTurnAction: ['taskId'],
   UseAbility: ['partyId', 'casterUnitId', 'abilityId', 'targetUnitId'],
+  AdvanceChronicle: [], Study: ['track'], StartDistrict: ['cityId','itemId','tileKey'],
   SelectResearch: [],
   RestParty: ['partyId'], RemoveCasualties: ['partyId'],
   BombardParty: ['cityId', 'defenderPartyId'],
@@ -40,6 +41,8 @@ export function validateCommand(state, command) {
   for (const field of fields[command.type]) {
     if (!Object.hasOwn(payload, field) || !identifier(payload[field])) return `${field}が必要です`;
   }
+  if (command.type === COMMAND_TYPES.STUDY && (Object.keys(payload).length !== 2 || !Object.hasOwn(payload, 'goal'))) return '研究の指定が不正です';
+  if (command.type === COMMAND_TYPES.START_DISTRICT && Object.keys(payload).length !== 3) return '区画の指定が不正です';
   if (command.type === COMMAND_TYPES.SELECT_RESEARCH && (!Object.hasOwn(payload, 'technologyId') || (payload.technologyId !== null && !identifier(payload.technologyId)))) return 'technologyIdが必要です';
   if (command.type === COMMAND_TYPES.SET_CITY_PRODUCTION) {
     if (!Object.hasOwn(payload, 'itemId') || (payload.itemId !== null && !identifier(payload.itemId))) return 'itemIdが必要です';
