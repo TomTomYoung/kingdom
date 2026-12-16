@@ -249,6 +249,7 @@ export function migrateAndValidateSave(state) {
       check(['share', 'intercept'].includes(order.mode), `parties.${id}.guardOrders.${guardId}.mode`);
     }
     fields(party, ['movementMaximum', 'attacksMaximum', 'reactionCharges', 'morale', 'cohesion'], `parties.${id}`);
+    if (state.crown?.version === 2) number(party.morale, `parties.${id}.morale`, 0, 100);
     number(party.movementRemaining, `parties.${id}.movementRemaining`, 0, party.movementMaximum);
     integer(party.attacksRemaining, `parties.${id}.attacksRemaining`, 0, party.attacksMaximum);
     check(['active', 'defeated'].includes(party.status), `parties.${id}.status`);
@@ -263,7 +264,7 @@ export function migrateAndValidateSave(state) {
       check(order.location === party.location, `${path}.location`);
       check(party.status === 'active' && hasActiveUnits(state, party) && party.activationState === 'ended', path);
       check(!party.hasMoved && !party.hasAttacked && party.movementRemaining === 0 && party.attacksRemaining === 0 && party.reactionCharges === 0, `${path}.actions`);
-      check(party.unitIds.some(unitId => state.units[unitId].status === 'active' && state.units[unitId].currentHp > 0 && state.units[unitId].currentHp < state.units[unitId].maxHp), `${path}.wounded`);
+      check((state.crown?.version === 2 && party.morale < 100) || party.unitIds.some(unitId => state.units[unitId].status === 'active' && state.units[unitId].currentHp > 0 && state.units[unitId].currentHp < state.units[unitId].maxHp), `${path}.wounded`);
     }
   }
   for (const party of Object.values(state.parties)) if (party.restOrder) check(!partyCareSafetyError(state, party), `parties.${party.id}.restOrder.safety`);

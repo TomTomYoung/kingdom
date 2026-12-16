@@ -14,6 +14,15 @@ export function assignWorkedTiles(state, city) {
   city.workedTiles = owned.slice(0, city.population).map((tile) => tile.key);
 }
 
+// A freshly bought library or a new worker affects the very next collection.
+// The historical assignment and previous settlement in the save stay intact.
+export function forecastCity(state, city) {
+  if (!city || !state?.crown) return city;
+  const copy = { ...city };
+  calculateCityYields(state, copy);
+  return copy;
+}
+
 export function calculateCityYields(state, city) {
   assignWorkedTiles(state, city);
   const total = emptyYields();

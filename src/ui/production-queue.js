@@ -1,3 +1,5 @@
+import { forecastCity } from '../systems/yield-system.js';
+import { revised, council } from '../systems/council.js';
 import { hasResearch, itemResearchError } from '../systems/research-system.js';
 import { RULESET } from '../core/ruleset.js';
 import { hasCityDefense } from '../models/city-defense.js';
@@ -21,8 +23,9 @@ export function productionPlanError(state, city, items) {
 
 // Progress belongs to an item type, not each repeated Unit order. Use it once.
 // These estimates neither run a turn nor sample RNG or alter the saved city.
-export function productionForecast(city, items = productionPlan(city)) {
-  const used = new Set(), rate = city?.yieldSummary.production ?? 0;
+export function productionForecast(city, items = productionPlan(city), state) {
+  const bonus = state && city && revised(state) ? council(state,state.kingdoms[city.ownerId]).production : 0;
+  const used = new Set(), rate = Math.max(0,(forecastCity(state,city)?.yieldSummary.production ?? 0) + bonus);
   let work = 0;
   return items.map((itemId, index) => {
     const item = RULESET.items[itemId];
@@ -69,7 +72,7 @@ export class ProductionQueuePanel {
     if (!city) { this.root.append(node('p', '生産・購入できる都市がありません。', 'hint')); return; }
     const editing = this.draft !== null, plan = editing ? this.draft : productionPlan(city);
     const list = node('ol', undefined, 'production-plan'); list.id = 'production-queue-list';
-    for (const entry of productionForecast(city, plan)) {
+    for (const entry of productionForecast(city, plan, state)) {
       const item = RULESET.items[entry.itemId], row = node('li', undefined, 'production-plan-row');
       row.dataset.queueItem = entry.itemId; row.dataset.queueIndex = String(entry.index);
       row.append(node('strong', `${entry.index === 0 ? '生産対象' : `予約 ${entry.index}`} · ${item.name}`),

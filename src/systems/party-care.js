@@ -31,7 +31,7 @@ function ready(state, playerId, partyId) {
 export function previewPartyRest(state, playerId, partyId) {
   const check = ready(state, playerId, partyId); if (!check.ok) return check;
   const party = state.parties[partyId], units = wounded(state, party);
-  if (!units.length) return reject('回復できる負傷者がいません。HP0のUnitは回復しません');
+  if (!units.length && !(state.crown?.version === 2 && party.morale < 100)) return reject('回復できる負傷者がいません。HP0のUnitは回復しません');
   const city = state.cities[state.world.tiles[party.location].cityId];
   const amount = city?.ownerId === playerId ? RULESET.partyRecovery.cityHp : RULESET.partyRecovery.fieldHp;
   return { ok: true, amount, cityId: city?.ownerId === playerId ? city.id : null,
@@ -71,6 +71,7 @@ export function processPartyRest(state, party, events) {
   if (reason) { cancelPartyRest(party, events, reason); return; }
   const city = state.cities[state.world.tiles[party.location].cityId];
   const amount = city?.ownerId === party.ownerId ? RULESET.partyRecovery.cityHp : RULESET.partyRecovery.fieldHp;
+  if (state.crown?.version === 2) party.morale = Math.min(100, party.morale + 30);
   const recovery = wounded(state, party).map(unit => {
     const hp = Math.min(amount, unit.maxHp - unit.currentHp);
     unit.currentHp += hp; unit.hp = unit.currentHp;

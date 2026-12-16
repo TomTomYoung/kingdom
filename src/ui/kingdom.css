@@ -171,3 +171,36 @@
 #listen {background:#edc882;color:#122638;min-width:62px;font-weight:700}
 #listen[aria-pressed=true] {background:#a6dfe7}
 #audio-retry {grid-column:1/-1}
+
+#policy-grid,#prosperity-cards { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px }
+#prosperity-cards section { display:grid;gap:3px;padding:8px 10px;background:#142b3a;border-top:2px solid currentColor;font-size:12px }
+#prosperity-cards .dusk {background:#322732}
+#prosperity-cards button {color:inherit;font-size:12px;margin-top:4px;min-height:30px;padding:3px 6px;border-color:currentColor;background:#111d2999}
+#prosperity-cards button:hover {color:var(--pale)}
+#prosperity-cards strong {font-size:13px;margin-bottom:4px}
+#prosperity-cards span {color:#acb8be}
+#prosperity-cards .met {color:#fff5de}
+#coronation #mandate {font:normal 12px system-ui;color:#d5c8a8}
+#policy-grid button {display:grid;align-content:start;gap:5px;text-align:left;padding:8px 10px;color:#e9f3f6;background:#203749;border-color:#486274;font-size:12px;white-space:normal}
+#policy-grid strong {font-size:14px}
+#policy-grid button[aria-pressed=true],#policy-grid button:enabled:hover {opacity:1;color:#ffe2a2;border-color:#e7bf72;background:#423a2b}
+#policy-grid button:disabled:not([aria-pressed=true]) {opacity:.65}
+#new-rules summary {color:#efce8e;cursor:pointer;padding-block:8px;font-size:13px}
+#coronation .warning {color:#ffb598}
+#continue-marches:enabled {color:#a9f5ee;border-color:#72c3c0}
+@media(max-width:600px) {
+  .hud-topbar .hud-resources {gap:7px;justify-content:space-around}
+  .hud-topbar .hud-resources .stat {grid-template-columns:12px auto;gap:0 2px}
+  .hud-topbar .hud-resources .stat img {width:12px;height:12px}
+  .hud-app .hud-topbar .hud-turn small {display:none}
+  #crown-score strong {letter-spacing:0}
+  .hud-selection #party-status {gap:3px}
+  .hud-selection {gap:6px}
+  #coronation {padding-top:5px}
+  #coronation h2 {font-size:17px;margin-block:3px}
+  #coronation h3 {padding-top:8px;margin-block:8px}
+  #coronation p {margin-block:6px;line-height:1.5;font-size:12px}
+  #coronation>small {display:none}
+  #prosperity-cards section {gap:1px;padding:6px}
+  #policy-grid button {padding:6px}
+}

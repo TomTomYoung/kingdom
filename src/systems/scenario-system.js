@@ -45,8 +45,8 @@ export function validateScenarioSave(state) {
     return;
   }
   const result = state.gameResult;
-  if (!record(result) || state.phase !== 'GAME_OVER' || !['elimination', 'cities-controlled', 'turn-limit', 'renown'].includes(result.reason)) invalid('result');
-  if (['turn-limit', 'renown'].includes(result.reason) && state.activePlayerIndex !== state.turnOrder.length - 1) invalid('incomplete round');
+  if (!record(result) || state.phase !== 'GAME_OVER' || !['elimination', 'cities-controlled', 'turn-limit', 'renown', 'prosperity'].includes(result.reason)) invalid('result');
+  if (['turn-limit', 'renown', 'prosperity'].includes(result.reason) && state.activePlayerIndex !== state.turnOrder.length - 1) invalid('incomplete round');
   const expected = scenarioOutcome(state, { roundComplete: result.reason === 'turn-limit' });
   if (!expected || Object.keys(expected).some(key => result[key] !== expected[key])) invalid('result mismatch');
 }

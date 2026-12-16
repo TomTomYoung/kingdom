@@ -22,7 +22,7 @@ function execute(s, cmd) {
   return result.state;
 }
 function start(seed = 117, level = 'regent') {
-  const s = createCrownGameState(seed, level);
+  const s = createCrownGameState(seed, level, 1);
   return execute(s, new HumanController(a).startTurn(s));
 }
 function moveFixture(s, n, location) {

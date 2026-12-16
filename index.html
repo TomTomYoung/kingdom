@@ -5,7 +5,7 @@
 <header class="hud-topbar">
   <div class="hud-brand"><span class="eyebrow">KINGDOM</span><h1>黎明王国</h1></div>
   <div id="resources" class="hud-resources" aria-label="国庫と進捗"></div>
-  <button data-hud-open="crown" id="crown-score" aria-label="王冠戦と王令">
+  <button data-hud-open="crown" id="crown-score" aria-label="王冠戦・国是・王令">
     <span id="dawn-score"></span><strong id="crown-center">王冠戦</strong><span id="dusk-score"></span>
   </button>
   <div class="hud-turn"><span>ターン <strong id="turn">1</strong></span><small id="active-kingdom"></small></div>
@@ -29,7 +29,7 @@
   </section>
   <aside id="hud-drawer" class="hud-drawer" role="dialog" aria-modal="false" aria-labelledby="hud-drawer-title" hidden>
     <div class="hud-drawer-heading"><h2 id="hud-drawer-title">詳細</h2><button id="hud-close" aria-label="詳細パネルを閉じる">×</button></div>
-    <label class="hud-switch">表示内容<select id="hud-view-select"><option value="city">都市</option><option value="production">生産・購入</option><option value="research">研究</option><option value="roster">部隊一覧</option><option value="unit">ユニット詳細</option><option value="formation">配置</option><option value="abilities">能力</option><option value="care">休養・離脱</option><option value="reorganization">部隊再編</option><option value="combat">戦闘・護衛</option><option value="siege">攻城・占領</option><option value="bombardment">都市砲撃</option><option value="founding">都市建設</option><option value="cell">セル詳細</option><option value="tasks">このターンの行動</option><option value="log">状況・履歴</option><option value="economy">国力</option><option value="menu">メニュー</option><option value="crown">王冠戦・王令</option><option value="plan">開拓目標</option><option value="help">操作ガイド</option></select></label>
+    <label class="hud-switch">表示内容<select id="hud-view-select"><option value="city">都市</option><option value="production">生産・購入</option><option value="research">研究</option><option value="roster">部隊一覧</option><option value="unit">ユニット詳細</option><option value="formation">配置</option><option value="abilities">能力</option><option value="care">休養・離脱</option><option value="reorganization">部隊再編</option><option value="combat">戦闘・護衛</option><option value="siege">攻城・占領</option><option value="bombardment">都市砲撃</option><option value="founding">都市建設</option><option value="cell">セル詳細</option><option value="tasks">このターンの行動</option><option value="log">状況・履歴</option><option value="economy">国力</option><option value="menu">メニュー</option><option value="crown">王冠戦・国是・王令</option><option value="plan">開拓目標</option><option value="help">操作ガイド</option></select></label>
     <div id="hud-drawer-body" class="hud-drawer-body"><div class="hud-pane" data-hud-view="city" hidden><section class="card city-card" id="city-panel"><label for="city-select">操作する都市</label><select id="city-select"></select><div class="city-heading"><div id="city-art"></div><div><small>選択都市</small><h2 id="city-name"></h2></div><span id="population"></span></div><p id="city-defense" class="hint"></p><p id="city-territory" class="hint"></p><div id="buildings" class="building-row"></div><h3 class="city-section-label">ターン精算時の産出</h3><div id="yields" class="yield-row"></div><details id="city-work-panel"><summary>作業タイルと産出内訳</summary><div id="city-yield-details"></div></details><div class="progress-label"><span>食料</span><span id="food-label"></span></div><div class="bar"><i id="food-bar"></i></div><div class="progress-label"><span>領土文化</span><span id="culture-label"></span></div><div class="bar culture"><i id="culture-bar"></i></div></section></div>
 <div class="hud-pane" data-hud-view="production" hidden><section class="card" id="production-panel"><h2>都市生産</h2><p id="production-city" class="hint"></p><div id="production-status" class="production-status"></div><div id="production-queue" class="production-queue"></div><div class="actions"><button data-produce="warrior">戦士を生産</button><button data-buy="warrior" class="secondary">戦士を購入 · 48</button><button data-produce="archer">弓兵を生産</button><button data-buy="archer" class="secondary">弓兵を購入 · 72</button><button data-produce="ballista">弩砲を生産</button><button data-buy="ballista" class="secondary">弩砲を購入 · 112</button><button data-produce="settler">開拓者を生産</button><button data-buy="settler" class="secondary">開拓者を購入 · 120</button><button data-produce="walls" hidden>城壁を生産</button><button data-buy="walls" class="secondary" hidden>城壁を購入 · 120</button><button data-produce="library">図書館を生産</button><button data-buy="library" class="secondary">図書館を購入</button><button data-produce="granary">穀物庫を生産</button><button data-buy="granary" class="secondary">穀物庫を購入</button><button data-produce="workshop">工房を生産</button><button data-buy="workshop" class="secondary">工房を購入</button><button data-produce="monument">モニュメントを生産</button><button data-buy="monument" class="secondary">建物を購入 · 80</button></div></section></div>
 <div class="hud-pane" data-hud-view="research" hidden><section class="card research-panel" id="research-panel" aria-label="王国の研究"></section></div>
@@ -49,6 +49,7 @@
           <p id="ai-expansion-status" class="hint" hidden></p><p id="ai-activity" hidden></p><button id="ai-resume" hidden>AIの手番を再開</button></section><h3>行動履歴</h3><ol id="hud-event-log" class="combat-log"></ol></div>
 <div class="hud-pane" data-hud-view="economy" hidden><h2>国力</h2><div id="derived" class="derived"><span>軍事力 <b id="military"></b></span><span>統治力 <b id="governance"></b> / 負荷 <b id="load-value"></b></span></div></div>
 <div class="hud-pane" data-hud-view="menu" hidden><section class="card game-setup"><label for="game-mode">新規ゲーム</label><select id="game-mode"><option value="crown">王冠戦 · 三聖域の覇権</option><option value="ai-conquest">AIとの都市争奪戦</option><option value="ai-reinforcements">AIとの増援戦</option><option value="ai-skirmish">AIとの遭遇戦</option><option value="single" selected>単独開拓</option><option value="settlement">開拓者と護衛</option><option value="two-cities">二都市運営</option><option value="duel">二国対戦（交互操作）</option><option value="ranged-duel">遠隔部隊の二国対戦</option></select><div id="crown-settings" hidden>
+  <label>対局ルール<select id="crown-edition"><option value="2">改訂版 · 名声・繁栄・制圧</option><option value="1">初版 · 名声・制圧</option></select></label>
   <label>難易度<select id="difficulty"><option value="scout">騎士 · 都市への侵攻</option><option value="regent" selected>国王 · 二正面作戦</option><option value="sovereign">覇王 · 全聖域争奪と集中攻撃</option></select></label>
   <label>戦場番号（1〜999999）</label><div class="seed-row"><input aria-label="戦場番号" id="battle-seed" type="number" min="1" max="999999" step="1" value="117"><button id="reroll" class="secondary">別の戦場</button></div>
   </div><p id="mode-description" class="hint"></p><p class="hint">新規開始で今のプレイをやり直します。保存した記録は残ります。</p></section><div class="save-actions"><button id="save">セーブ</button><button id="load">ロード</button><button id="reset">新規開始</button></div><button id="continue-crown" hidden>王冠戦の自動保存から再開</button><section class="audio-controls" aria-label="音声設定"><button id="audio-toggle" class="secondary" aria-pressed="false">音声をオン</button><label for="volume">全体 <output id="volume-value">50%</output></label><input id="volume" type="range" min="0" max="100" step="5" value="50"><label for="music-volume">BGM <output id="music-percent"></output></label>
@@ -64,6 +65,22 @@
   <section id="coronation">
     <small>KINGDOM　/　王冠戦</small><h2>三聖域の覇権</h2>
     <div id="crown-result"></div>
+    <section id="council" hidden>
+      <div id="prosperity-cards"></div>
+      <p id="prosperity-hint"></p>
+      <section id="policy-panel">
+        <h3>国是　<small id="mandate"></small></h3>
+        <div id="policy-grid" role="group" aria-label="国是を選択"></div>
+        <p id="council-forecast" aria-live="polite"></p>
+      </section>
+      <details id="new-rules"><summary>勝利条件と戦闘のしくみ</summary>
+        <p>全都市を制圧すれば即勝利。両軍の手番が終わったとき、繁栄の条件を2回連続で満たせば勝利です。両国同時なら名声を比較し、同点なら引き分けます。</p>
+        <p>繁栄が成立しなければ名声36以上の単独首位が勝利。第30ターンは名声で決着し、同点なら引き分けです。研究・建設の完成と人心の変化は次の判定から有効です。</p>
+        <p>聖域の中心に兵を置き、中心と隣接6マスの兵の合計HPで敵を上回れば名声 +1。連続3回ごとに大祭でその回は +2。敵が同等以上なら連続記録が途切れ、敵が80以上上回ると包囲されて敵の得点になります。中心が空なら両軍とも得点できません。</p>
+        <p>攻撃に参加できる兵の人数・残りHP・士気・結束が威力を左右します。森は防御 +3、丘は防御 +4 と遠隔攻撃の威力 +10%。休養の精算で士気 +30。</p>
+        <p>統治負荷が統治力を8超えた後は、さらに8ごとに人心 −1。兵が8人を超えると3人ごとに −1。どちらも端数は切り上げです。精算後の人心が15未満なら各都市の生産 −2、全軍の士気 −5。15以上で士気 +4、40以上で +10。自領ではさらに +8。</p>
+      </details>
+    </section>
     <div id="after-battle" hidden>
       <div class="play-again"><button id="rematch">同じ戦場で再戦</button><button id="new-front">別の戦場へ</button></div>
       <div id="point-sources" aria-label="名声の内訳"></div>
@@ -75,7 +92,7 @@
     </div>
     <div id="crown-live">
       <h3>王令　<span id="seal-count"></span></h3>
-      <p>名声が6・12・18に達するごとに王印を1個獲得。好きな時に1個ずつ使えます。</p>
+      <p id="seal-rule">名声が6・12・18に達するごとに王印を1個獲得。好きな時に1個ずつ使えます。</p>
       <div id="decrees"></div>
       <h3>聖域を確認</h3><div id="site-links"></div>
       <h3>国家の偉業　各 +3</h3><div id="feat-list"></div>
@@ -101,7 +118,7 @@
   <button data-hud-open="tasks" class="secondary">このターンの行動を確認</button>
 </div>
 <div class="hud-pane" data-hud-view="help" hidden>
-<h2>ショートカット</h2><p>王冠戦では離れたマスを選ぶと、障害物を避けた経路と到着目安が出ます。「進軍」で今の手番分だけ進みます。次の手番で再確認してから進めます。</p><p>地図上で N は次の行動、S は先頭のスキップ、Shift + S は残りをまとめて保留します。未処理がなくなったら Enter で終了します。P で生産、R で研究、D で敵の射程を切り替え、Esc で閉じます。</p><p>赤い範囲は敵の現在地から届く通常攻撃と城壁の砲撃です。次の移動や魔法、攻撃回数は考慮しません。赤く縁取った敵は選択部隊で攻撃可能です。</p><h2>ターンの進め方</h2>
+<h2>ショートカット</h2><p>王冠戦では離れたマスを選ぶと、障害物を避けた経路と到着目安が出ます。「進軍」で今の手番分だけ進みます。次の手番は「一括進軍」か M で、現在地と経路が敵の射程外にある部隊をまとめて動かせます。射程内や経路が塞がった部隊は個別に指示してください。目的地はセーブに残りません。</p><p>地図上で N は次の行動、S は先頭のスキップ、Shift + S は残りをまとめて保留します。未処理がなくなったら Enter で終了します。C で王冠戦・国是、P で生産、R で研究、D で敵の射程を切り替え、Esc で閉じます。</p><p>赤い範囲は敵の現在地から届く通常攻撃と城壁の砲撃です。次の移動や魔法、攻撃回数は考慮しません。赤く縁取った敵は選択部隊で攻撃可能です。</p><h2>ターンの進め方</h2>
 <p>下の未処理一覧で、部隊・生産・研究の指示を確認できます。部隊を動かしたあとも移動力や使える行動が残っていると、一覧に残ります。</p>
 <p>今回は何もしない項目は「スキップ」で保留できます。一覧から取り消せます。すべて決めたら「ターンを終了」を押します。</p>
 <button id="show-guide">手番の案内を表示</button>
@@ -113,7 +130,7 @@
     <div class="hud-selection"><div id="party-status"></div><div id="hud-city-status" hidden></div><p id="party-detail"></p><p id="hud-context-hint"></p><div id="outlook"><button id="work-outlook" data-hud-open="production"></button><button id="study-outlook" data-hud-open="research"></button></div></div>
     <div class="hud-selection-location"><span id="map-mode"></span><span id="map-selection-name"></span></div>
     <div id="hud-context-actions" class="hud-context-actions">
-      <button id="march" hidden></button><button id="quick-form" hidden></button><button id="map-move" data-context="party">ここへ移動</button>
+      <button id="continue-marches" hidden></button><button id="march" hidden></button><button id="cancel-march" hidden>進軍を解除</button><button id="quick-form" hidden></button><button id="map-move" data-context="party">ここへ移動</button>
       <button data-hud-open="combat" data-context="party" data-needs-action>攻撃</button><button data-hud-open="abilities" data-context="party" data-needs-action>能力</button><button data-hud-open="care" data-context="party" data-needs-action>休養</button><button data-hud-open="formation" data-context="party">配置</button><button data-hud-open="reorganization" data-context="party" data-needs-action>再編</button>
       <button data-hud-open="siege" data-context="party" data-needs-action>攻城・占領</button><button data-hud-open="founding" data-context="party" data-needs-action>都市建設</button>
       <button data-hud-open="unit" data-context="party unit">ユニット詳細</button>

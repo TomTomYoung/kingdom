@@ -16,12 +16,15 @@ export class HudShell {
     const option = [...this.selector.options].find(option => option.value === view);
     if (!option) return;
     if (this.drawer.hidden && opener?.isConnected) this.opener = opener;
-    if (this.view !== view) { this.onLeave?.(this.view); this.body.scrollTop = 0; }
+    const changing = this.view !== view;
+    if (changing) this.onLeave?.(this.view);
     this.view = view; this.drawer.hidden = false; this.drawer.dataset.view = view;
     this.selector.value = view; document.querySelector('#hud-drawer-title').textContent = option.textContent;
     document.querySelectorAll('[data-hud-view]').forEach(pane => { pane.hidden = pane.dataset.hudView !== view; });
     document.querySelectorAll('[data-hud-open]').forEach(button => button.setAttribute('aria-expanded', String(button.dataset.hudOpen === view)));
     this.onView?.(view);
+    // Hidden drawers have no scrolling box. Reset after the new pane is visible.
+    if (changing) this.body.scrollTop = 0;
     if (focus) document.querySelector('#hud-close').focus({ preventScroll: true });
   }
   openFor(selector) {

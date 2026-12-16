@@ -10,7 +10,7 @@ const a='kingdom-1', b='kingdom-2';
 const sound=(...events)=>soundForResult({ok:true,events,state:{parties:{foe:{ownerId:b},ally:{ownerId:a}}}}, {playerId:b,type:'EndTurn'},a);
 
 test('each crown music phase persists through selection and follows scores, combat, deadline and outcome',()=>{
-  const s=createCrownGameState();
+  const s=createCrownGameState(117, 'regent', 1);
   assert.equal(musicForState(s,true),'bgm-crown-dawn');
   s.eventLog.push({type:'CombatDamage'});
   assert.equal(musicForState(s),'bgm-crown-front');

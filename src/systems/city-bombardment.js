@@ -62,7 +62,7 @@ export function previewCityBombardment(state, playerId, cityId, defenderPartyId)
   // Enumerate the bounded integer range: rounding, Guard capacity and HP caps
   // can introduce breakpoints. No RNG field is even read for a prediction.
   for (let raw = minimum; raw <= maximum; raw++) {
-    const clone = { currentTurn: state.currentTurn, units: Object.fromEntries(party.unitIds.map(id => [id, structuredClone(state.units[id])])) };
+    const clone = { crown: state.crown, world: state.world, currentTurn: state.currentTurn, units: Object.fromEntries(party.unitIds.map(id => [id, structuredClone(state.units[id])])) };
     const copy = structuredClone(party), events = [];
     fire(clone, structuredClone(city), copy, events, () => raw);
     if (copy.status === 'defeated') defeats++;
