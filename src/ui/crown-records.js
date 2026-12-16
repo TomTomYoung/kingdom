@@ -1,6 +1,6 @@
 import { LEVELS, LIMIT, FEATS, crownHistory, isCrown } from '../systems/crown.js';
 
-const KEY = 'kingdom-crown-honours-v1';
+const keyFor = version => version === 2 ? 'kingdom-crown-honours-v2' : 'kingdom-crown-honours-v1';
 export const HONOURS = {
   speed: ['疾風', '12ターン以内に勝利'],
   rally: ['大逆転', '名声で6点以上離されてから勝利'],
@@ -12,10 +12,10 @@ export const HONOURS = {
 
 // Only a completed live match can advance local records. These cosmetic
 // unlocks never enter the simulation, replay stream or game save.
-export function readHonours(storage) {
+export function readHonours(storage, version = 1) {
   const best = {}, medals = [];
   try {
-    const data = JSON.parse(storage?.getItem(KEY) ?? '{}');
+    const data = JSON.parse(storage?.getItem(keyFor(version)) ?? '{}');
     for (const level of Object.keys(LEVELS)) {
       const record = data?.best?.[level];
       if (Number.isInteger(record?.turn) && record.turn >= 1 && record.turn <= LIMIT &&
@@ -46,7 +46,7 @@ export function recordVictory(state, records, storage) {
   if (fastest) updated.best[level] = { turn, seed: state.seed };
   let saved = false;
   try {
-    if (storage) { storage.setItem(KEY, JSON.stringify(updated)); saved = true; }
+    if (storage) { storage.setItem(keyFor(state.crown.version), JSON.stringify(updated)); saved = true; }
   } catch { /* Keep the records for this session. */ }
   return { records: updated, gained, fastest, saved };
 }

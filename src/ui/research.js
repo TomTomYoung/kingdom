@@ -1,3 +1,4 @@
+import { scienceSources } from '../systems/research-system.js';
 import { RULESET } from '../core/ruleset.js';
 import { hasResearch, unassignedScience, researchSelectionError, researchForecast } from '../systems/research-system.js';
 
@@ -23,6 +24,11 @@ export class ResearchPanel {
     if (this.state !== state || this.playerId !== playerId) this.choice = current;
     this.state = state; this.playerId = playerId;
     const budget = node('p', `科学累計 ${kingdom.progress.science} · 未配分 ${unassignedScience(kingdom)}`, 'research-budget'); budget.id = 'research-budget';
+    if (state.crown) {
+      const {rate, cities, fromTower, fromPolicy} = scienceSources(kingdom,state);
+      budget.append(node('br'), '次回 +' + rate + '（都市 ' + cities + '、白銀の塔 ' + fromTower +
+        (state.crown.version === 2 ? '、国是 ' + fromPolicy : '') + '）');
+    }
     const status = node('p', '', 'research-status'); status.id = 'research-status'; status.setAttribute('role', 'status');
     const forecast = researchForecast(kingdom, state);
     status.textContent = tech ? `${tech.name}: ${forecast.progress} / ${forecast.cost} · ${forecast.turns === null ? '科学産出0のため完了見込みなし' : `ターン精算 ${forecast.turns}回後が目安`}` : '研究対象なし。途中進捗と未配分の科学は保持しています。';

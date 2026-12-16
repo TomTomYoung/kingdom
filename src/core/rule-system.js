@@ -1,3 +1,4 @@
+import { changePolicy } from '../systems/council.js';
 import { isCrown, issueEdict, settleCrown } from '../systems/crown.js';
 import { pendingTurnTasks, resolveTurnTask, resetTurnTasks, reopenActedTasks } from './turn-tasks.js';
 import { resolveAbility } from '../systems/ability-system.js';
@@ -51,6 +52,9 @@ export class RuleSystem {
       processTurnStart(state, events);
     } else if ([COMMAND_TYPES.SKIP_TURN_ACTION, COMMAND_TYPES.RESUME_TURN_ACTION].includes(command.type)) {
       const reason = resolveTurnTask(state, command.playerId, command.payload.taskId, command.type === COMMAND_TYPES.SKIP_TURN_ACTION, events);
+      if (reason) return reject(reason);
+    } else if (command.type === COMMAND_TYPES.SET_POLICY) {
+      const reason = changePolicy(state, command.playerId, command.payload.choice, events);
       if (reason) return reject(reason);
     } else if (command.type === COMMAND_TYPES.ISSUE_EDICT) {
       const reason = issueEdict(state, command.playerId, command.payload.choice, events);

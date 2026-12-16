@@ -1,3 +1,4 @@
+import { revised } from './council.js';
 import { physicalDamage } from './damage-mitigation.js';
 import { cancelPartyRest } from './party-care.js';
 import { RULESET } from '../core/ruleset.js';
@@ -12,7 +13,21 @@ export function partyCombatStrength(state, party, kind = 'melee', distance = 1, 
   if (!units.length) return 0;
   const property = kind === 'defense' ? 'defenseStrength' : `${kind}Strength`;
   const base = units.reduce((sum, unit) => sum + (unit[property] ?? 0), 0) / units.length;
-  return base * (0.5 + party.cohesion / 200);
+  const strength = base * (0.5 + party.cohesion / 200);
+  if (!revised(state)) return strength;
+  const terrain = state.world.tiles[party.location].terrainId;
+  const morale = Math.max(0, Math.min(100,party.morale)) / 100;
+  if (kind === 'defense') {
+    const cover = terrain === 'forest' ? 3 : terrain === 'hills' ? 4 : 0;
+    return strength + cover + Math.min(3,units.length - 1) - 3 * (1 - morale);
+  }
+  // Damage uses an exponential curve. Apply group size and readiness as
+  // damage factors, not a linear addition to the exponent.
+  const ranks = units.reduce((n,u) => n + .65 + .35 * u.currentHp / u.maxHp, 0);
+  const formation = .06 + .41 * ranks;
+  const readiness = .65 + .35 * morale;
+  const highGround = kind === 'ranged' && terrain === 'hills' ? 1.1 : 1;
+  return strength + Math.log(formation * readiness * highGround) / RULESET.combat.strengthExponent;
 }
 
 export function selectPrimaryTarget(state, party) { return automaticTarget(state, party); }
@@ -122,12 +137,20 @@ export function previewPartyAttack(state, attackerId, defenderId, attackType = '
   const guards = new Set(), intercepts = new Set(); let counters = 0, simulations = 0;
   const hits = targeting.hitChance <= 0 ? [false] : targeting.hitChance >= 1 ? [true] : [false, true];
   for (let raw = minimum; raw <= maximum; raw++) for (const hit of hits) for (const factor of [RULESET.combat.randomMinimum, RULESET.combat.randomMaximum]) {
-    const clone = { phase: state.phase, activePlayerId: state.activePlayerId, units: structuredClone(state.units), parties: structuredClone(state.parties), rng: {} }, events = [];
+    const clone = { crown: state.crown, world: state.world, phase: state.phase, activePlayerId: state.activePlayerId, units: structuredClone(state.units), parties: structuredClone(state.parties), rng: {} }, events = [];
     let first = true;
     resolvePartyAttack(clone, clone.parties[attackerId], clone.parties[defenderId], attackType, events, (_state, a, d) => { if (first) { first = false; return raw; } return boundedDamage(a, d, factor); }, options, () => hit);
     simulations++; if (events.some(event => event.counter)) counters++;
     for (const event of events) { if (event.type === 'CombatGuard') guards.add(event.guardUnitId); if (event.type === 'CombatIntercept') intercepts.add(event.guardUnitId); }
     for (const id of ids) { const amount = state.units[id].currentHp - clone.units[id].currentHp; damage[id].min = Math.min(damage[id].min, amount); damage[id].max = Math.max(damage[id].max, amount); }
   }
-  return { ok: true, damage, guards: [...guards], intercepts: [...intercepts], counter: counters === 0 ? 'none' : counters === simulations ? 'certain' : 'possible', targetSlots: targeting.slots, primaryTargetId: targeting.primary.id, hitChance: targeting.hitChance, covers: targeting.cover ? [targeting.cover.id] : [], taunts: targeting.taunts.map(unit => unit.id), attackName: targeting.definition.name };
+  const participants = participatingUnits(state,attacker,attackType,validity.distance,targeting.definition);
+  const factors = revised(state) ? {
+    count: participants.length,
+    hp: participants.reduce((n,u)=>n+u.currentHp,0),
+    max: participants.reduce((n,u)=>n+u.maxHp,0),
+    high: attackType === 'ranged' && state.world.tiles[attacker.location].terrainId === 'hills',
+    terrain: state.world.tiles[defender.location].terrainId,
+  } : null;
+  return { ok: true, ...(factors && {factors}), damage, guards: [...guards], intercepts: [...intercepts], counter: counters === 0 ? 'none' : counters === simulations ? 'certain' : 'possible', targetSlots: targeting.slots, primaryTargetId: targeting.primary.id, hitChance: targeting.hitChance, covers: targeting.cover ? [targeting.cover.id] : [], taunts: targeting.taunts.map(unit => unit.id), attackName: targeting.definition.name };
 }

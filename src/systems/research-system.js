@@ -1,3 +1,6 @@
+import { forecastCity } from '../systems/yield-system.js';
+import { revised, policies } from './council.js';
+import { SITES, isCrown, siteControl } from './crown.js';
 import { RULESET } from '../core/ruleset.js';
 import { selectResearch } from '../core/commands.js';
 
@@ -68,6 +71,13 @@ export function applyResearch(state, kingdom, events) {
 
 export function chooseResearchCommand(state, playerId, commandId) {
   if (!hasResearch(state) || state.kingdoms[playerId]?.research.currentTechnologyId !== null) return null;
+  if (revised(state)) {
+    const k = state.kingdoms[playerId];
+    const order = k.stockpiles.popularSupport < 23 || k.cityIds.length > 1
+      ? ['agriculture','writing','engineering'] : ['writing','engineering','agriculture'];
+    const key = order.find(t => !researchSelectionError(state, playerId, t));
+    return key ? selectResearch(playerId, state.currentTurn, key, commandId) : null;
+  }
   // Fixed order, no future RNG inspection, never replaces a pending research.
   const technologyId = Object.keys(RULESET.technologies).find(id => !researchSelectionError(state, playerId, id));
   return technologyId ? selectResearch(playerId, state.currentTurn, technologyId, commandId) : null;
@@ -78,9 +88,17 @@ export function researchForecast(kingdom, state, technologyId = kingdom.research
   const tech = definition(technologyId);
   if (!tech || !hasResearch(state)) return null;
   const progress = kingdom.research.progressByTechnology[technologyId] ?? 0;
-  const rate = kingdom.cityIds.reduce((n, id) => n + state.cities[id].yieldSummary.science, 0);
+  const {rate} = scienceSources(kingdom,state);
   const remaining = Math.max(0, tech.scienceCost - progress - unassignedScience(kingdom));
   return { progress, cost: tech.scienceCost, rate, turns: remaining === 0 ? 1 : rate > 0 ? Math.max(1, Math.ceil(remaining / rate)) : null };
+}
+
+export function scienceSources(kingdom,state) {
+  const tower = SITES[0];
+  const fromTower = isCrown(state) && siteControl(state, tower).owner === kingdom.id ? tower.amount : 0;
+  const fromPolicy = revised(state) ? policies[kingdom.policy].science ?? 0 : 0;
+  const cities = kingdom.cityIds.reduce((n, id) => n + forecastCity(state,state.cities[id]).yieldSummary.science, 0);
+  return {cities, fromTower, fromPolicy, rate:cities + fromTower + fromPolicy};
 }
 
 export function validateResearchSave(state) {

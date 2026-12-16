@@ -1,3 +1,4 @@
+import { RULESET } from '../core/ruleset.js';
 import { previewPartyAttack } from '../systems/combat-system.js';
 import { ATTACK_DEFINITIONS } from '../systems/combat-attacks.js';
 import { validateGuardOrder } from '../systems/damage-grid.js';
@@ -86,6 +87,12 @@ export class CombatPanel {
         const forecast = node('div', undefined, 'combat-forecast'); forecast.id = 'combat-forecast'; forecast.setAttribute('aria-live', 'polite');
         if (preview.ok) {
           forecast.append(node('p', `予測HP損失 · 反撃${{ none: 'なし', certain: 'あり', possible: 'の可能性あり' }[preview.counter]}`));
+          if (preview.factors) {
+            const {count,hp,max,high,terrain} = preview.factors;
+            const cover = terrain === 'forest' ? 3 : terrain === 'hills' ? 4 : 0;
+            forecast.append(node('p', `参戦 ${count}人 · HP ${hp}/${max} · 士気 ${party.morale}${high ? ' · 高所射撃 +10%' : ''}`),
+              node('p', `敵の士気 ${target.morale} · ${RULESET.terrain[terrain].name}の防御 +${cover}`));
+          }
           if (['aimed', 'precise'].includes(this.attackId)) forecast.append(node('p', `狙った対象への命中率 ${Math.round(preview.hitChance * 100)}%`));
           if (preview.primaryTargetId) forecast.append(node('p', `主対象: ${unitName(state.units[preview.primaryTargetId])} ${preview.primaryTargetId}`));
           if (preview.covers?.length) forecast.append(node('p', `遮蔽: ${preview.covers.join('、')}。前にいるUnitが狙い撃ちに影響します。`));

@@ -38,7 +38,7 @@ export class MapEffects {
       if (e.type === 'ItemCompleted' && city.ownerId === player) burst(city.centerHex, RULESET.items[e.itemId].name + ' 完成', '#ffe49b');
       if (e.type === 'CityGrew' && city.ownerId === player) burst(city.centerHex, '人口 ' + e.population, '#c7ff9b');
       if (e.type === 'EdictRecovery' || e.type === 'AbilityUsed' && e.recoveredHp) burst(state.units[e.unitId ?? e.targetUnitId].location, '+' + (e.hp ?? e.recoveredHp), '#98ffb8');
-      if (e.type === 'SiteHeld') burst(SITES[e.site].key, (e.points === 3 ? '大祭 ' : '') + '+' + e.points, e.kingdomId === player ? '#ffe187' : '#ff9786');
+      if (e.type === 'SiteHeld') burst(SITES[e.site].key, (e.points > 1 ? '大祭 ' : '') + '+' + e.points, e.kingdomId === player ? '#ffe187' : '#ff9786');
     }
     for (const [key, hit] of damage) burst(key, (hit.fell ? '撃破 ' : '') + '−' + hit.amount, hit.fell ? '#ffcb74' : '#ff9872', hit.source, 'hit');
     if (this.items.length) { cancelAnimationFrame(this.frame); this.paint(start); }
@@ -89,10 +89,13 @@ export function highlights(state, events, id) {
     if (e.type === 'ScenarioFinished') return [e.outcome === 'draw' ? '引き分け' : e.winnerId === id ? '勝利' : '敗北', '第' + e.turn + 'ターン'];
     if (e.type === 'PartyDefeated') words.push(state.parties[e.partyId].ownerId === id ? '味方部隊が全滅' : '敵部隊を撃破');
     if (e.type === 'CityCaptured') words.push(state.cities[e.cityId].name + (own ? ' を占領' : ' を喪失'));
+    if (e.type === 'ProsperityReady') words.unshift(own ? '繁栄まであと1回' : '敵が繁栄目前');
     if (!own) continue;
+    if (e.type === 'CouncilSettled' && e.unrest) words.unshift('人心低下 · 生産 −2');
+    if (e.type === 'Rallied') words.push('劣勢からの決起');
     if (e.type === 'TechnologyCompleted') words.push(RULESET.technologies[e.technologyId].name + ' を習得');
     if (e.type === 'ItemCompleted') words.push(RULESET.items[e.itemId].name + ' 完成');
-    if (e.type === 'SiteHeld' && e.points === 3) words.push(SITES[e.site].name + 'の大祭 +3');
+    if (e.type === 'SiteHeld' && e.points > 1) words.push(SITES[e.site].name + 'の大祭 +' + e.points);
     if (e.type === 'CrownFeat') words.push(FEATS[e.feat].name + ' +3');
     if (e.type === 'SealEarned') words.unshift('王印 ×' + e.amount + ' を獲得');
     if (e.type === 'EdictIssued') words.push(EDICTS[e.choice].name);

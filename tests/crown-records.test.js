@@ -5,7 +5,7 @@ import { crownBoard, crownBreakdown } from '../src/systems/crown.js';
 import { readHonours, recordVictory } from '../src/ui/crown-records.js';
 
 function fixture() {
-  const state = createCrownGameState(774, 'sovereign');
+  const state = createCrownGameState(774, 'sovereign', 1);
   const [a,b] = state.turnOrder;
   const held = (owner, feats = []) => ({ owners: [owner,owner,owner], feats: { [a]: feats, [b]: [] } });
   state.crown.rounds = [held(b), held(b), held(a), held(a,[0]), held(a,[1,2])];

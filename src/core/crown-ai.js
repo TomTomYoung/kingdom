@@ -1,3 +1,5 @@
+import { revised } from '../systems/council.js';
+import { govern, campaign } from './crown-strategy.js';
 import { SITES, crownBoard, garrison, reliefAmount, siteControl } from '../systems/crown.js';
 import { attackParty, issueEdict, moveParty, setCityProduction, purchaseCityItem } from './commands.js';
 import { validatePartyAttack } from '../systems/combat-system.js';
@@ -17,9 +19,16 @@ export function crownTactics(state, playerId, commandId) {
   const smart = level === 'sovereign';
   const board = crownBoard(state);
   const k = state.kingdoms[playerId], enemy = state.turnOrder.find(id => id !== playerId);
+  if (revised(state) && level !== 'scout') {
+    const command = govern(state,k,enemy,commandId);
+    if (command) return command;
+  }
   if (board.sides[playerId].seals) {
     const healing = reliefAmount(state, playerId);
-    const choice = smart && healing >= 48 ? 'relief' :
+    const choice = revised(state) && level !== 'scout' ?
+      healing >= (smart ? 60 : 100) ? 'relief' :
+      k.research.completedTechnologyIds.length < 3 && (k.stockpiles.mana < 8 || k.stockpiles.gold >= 60) ? 'academy' : 'treasury'
+      : smart && healing >= 48 ? 'relief' :
       smart && !board.sides[playerId].feats.includes(1) && k.research.completedTechnologyIds.length < 2 ? 'academy' : 'treasury';
     return issueEdict(playerId, state.currentTurn, choice, commandId);
   }
@@ -29,7 +38,7 @@ export function crownTactics(state, playerId, commandId) {
   const available = armies.filter(p => p.ownerId === playerId && p.activationState === 'ready'
     && p.attacksRemaining > 0 && participatingUnits(state, p).length && !p.unitIds.some(id => state.units[id].typeId === 'settler'));
   const critical = new Set();
-  if (smart) for (const site of SITES) {
+  if (smart || revised(state)) for (const site of SITES) {
     const { holder, force } = siteControl(state, site);
     if (!holder || !force[enemy]) continue;
     for (const p of available) {
@@ -49,6 +58,10 @@ export function crownTactics(state, playerId, commandId) {
   for (const city of Object.values(state.cities)) {
     if (city.ownerId !== enemy || isCityDefended(state, city)) continue;
     for (const [party, routes] of paths) if (routes.has(city.centerHex)) return advance(party, routes.get(city.centerHex));
+  }
+  if (revised(state)) {
+    const order = campaign(state,k,board,enemy,paths,commandId);
+    if (order) return order;
   }
   if (held.length < (smart ? 3 : 2)) {
     const choices = [];

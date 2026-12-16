@@ -29,8 +29,9 @@ const level=(n,defaultValue=1)=>Number.isFinite(n)?Math.max(0,Math.min(1,n)):def
 export function musicForState(state, enemySelected=false) {
   if (state.gameResult) return null;
   if (!isCrown(state)) return enemySelected ? 'bgm-battle' : 'bgm-overworld';
-  const score=Math.max(...Object.values(crownBoard(state).sides).map(side=>side.score));
-  if (score>=18 || state.currentTurn>=LIMIT-2) return 'bgm-crown-finale';
+  const sides=Object.values(crownBoard(state).sides);
+  const score=Math.max(...sides.map(side=>side.score));
+  if (sides.some(side=>side.prosperity) || score>=(state.crown.version===2 ? 28 : 18) || state.currentTurn>=LIMIT-2) return 'bgm-crown-finale';
   if (score>=6 || state.currentTurn>=6 || state.eventLog.some(e=>['CombatDamage','CityDamaged'].includes(e.type))) return 'bgm-crown-front';
   return 'bgm-crown-dawn';
 }
@@ -65,8 +66,8 @@ export function soundForResult(result, command, listener = command.playerId) {
     return 'se-combat-hit';
   }
   if (own('SealEarned')) return 'se-seal';
-  if (events.some(e=>e.type==='SiteHeld' && e.points===3 && e.kingdomId===listener)) return 'se-festival';
-  if (own('CrownFeat')) return 'se-feat';
+  if (events.some(e=>e.type==='SiteHeld' && e.points>1 && e.kingdomId===listener)) return 'se-festival';
+  if (own('ProsperityReady') || own('CrownFeat')) return 'se-feat';
   if (own('TechnologyCompleted')) return 'se-research';
   if (events.some(e=>e.type==='SiteHeld' && e.streak===1 && e.kingdomId===listener)) return 'se-site';
   if (find('PartyRestStarted')) return 'se-rest';

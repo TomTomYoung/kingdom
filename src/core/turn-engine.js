@@ -1,3 +1,4 @@
+import { revised, settleCouncil } from '../systems/council.js';
 import { hasTurnTasks } from './turn-tasks.js';
 import { rechargeAbilities } from './abilities.js';
 import { applyResearch } from '../systems/research-system.js';
@@ -16,17 +17,20 @@ function collectRound(state, events) {
   // expands territory; kingdom iteration order must not decide recovery.
   for (const party of Object.values(state.parties)) processPartyRest(state, party, events);
   for (const kingdom of Object.values(state.kingdoms)) {
-    const paid = Math.min(kingdom.stockpiles.popularSupport, kingdom.supportUpkeep);
-    kingdom.stockpiles.popularSupport = Math.min(RULESET.popularSupportCap, kingdom.stockpiles.popularSupport - paid + kingdom.supportIncome);
-    events.push({ type: 'PopularSupportResolved', kingdomId: kingdom.id, income: kingdom.supportIncome, upkeepPaid: paid });
+    const rates = revised(state) ? settleCouncil(state, kingdom, events) : null;
+    if (!rates) {
+      const paid = Math.min(kingdom.stockpiles.popularSupport, kingdom.supportUpkeep);
+      kingdom.stockpiles.popularSupport = Math.min(RULESET.popularSupportCap, kingdom.stockpiles.popularSupport - paid + kingdom.supportIncome);
+      events.push({ type: 'PopularSupportResolved', kingdomId: kingdom.id, income: kingdom.supportIncome, upkeepPaid: paid });
+    }
     for (const cityId of kingdom.cityIds) {
       const city = state.cities[cityId]; const breakdown = calculateCityYields(state, city);
       events.push({ type: 'YieldCollected', cityId, breakdown });
-      city.foodStorage += city.yieldSummary.food;
+      city.foodStorage += city.yieldSummary.food + (rates?.food ?? 0);
       const foodCost = RULESET.growthFoodBase + city.population * RULESET.growthFoodPerPopulation;
       if (city.foodStorage >= foodCost) { city.foodStorage -= foodCost; city.population += 1; kingdom.humanResources.native += 1; events.push({ type: 'CityGrew', cityId, population: city.population }); }
       recoverCityDefense(state, city, events);
-      applyProduction(state, city, city.yieldSummary.production, events);
+      applyProduction(state, city, Math.max(0, city.yieldSummary.production + (rates?.production ?? 0)), events);
       kingdom.stockpiles.gold += city.yieldSummary.gold; kingdom.stockpiles.mana += city.yieldSummary.mana;
       kingdom.progress.science += city.yieldSummary.science; kingdom.progress.culture += city.yieldSummary.culture;
       city.localCultureProgress += city.yieldSummary.culture;

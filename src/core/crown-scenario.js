@@ -23,7 +23,7 @@ function layOutFrontier(state) {
     const id = previous && previous.terrainId !== 'void' && rng.next() < .37 ? previous.terrainId : rng.pick(terrain);
     tile.terrainId = mirror(tile).terrainId = id;
   }
-  for (let q = -5; q <= 5; q++) tiles[new Hex(q, 0).key].terrainId = 'plains';
+  if (state.crown.version === 1 || state.seed === 117) for (let q = -5; q <= 5; q++) tiles[new Hex(q, 0).key].terrainId = 'plains';
   for (const { key } of SITES) tiles[key].terrainId = 'arcane';
   for (const [index, city] of Object.values(state.cities).entries()) {
     const center = new Hex(index ? 5 : -5, 0);
@@ -38,20 +38,26 @@ function layOutFrontier(state) {
   }
 }
 
-export function createCrownGameState(seed = 117, level = 'regent') {
-  if (!Number.isSafeInteger(seed) || seed < 1 || seed > 999999 || !Object.hasOwn(LEVELS, level)) throw new Error('戦場または難易度が不正です');
+export function createCrownGameState(seed = 117, level = 'regent', version = 2) {
+  if (![1,2].includes(version) || !Number.isSafeInteger(seed) || seed < 1 || seed > 999999 || !Object.hasOwn(LEVELS, level)) throw new Error('戦場または難易度が不正です');
   const state = enableTurnFlow(createAiConquestGameState(seed));
   state.scenarioId = 'crown';
   state.scenarioObjective.turnLimit = LIMIT;
-  state.crown = { version: 1, level, rounds: [] };
+  state.crown = { version, level, rounds: [] };
   layOutFrontier(state);
+  // Opposite deployments remain equidistant from the gate. Preserve the tutorial front.
+  const formation = version === 1 || seed === 117 ? 0 : new SeededRng(Math.imul(seed, 2654435761)).integer(6);
+  const vanguard = [[3,0],[4,-1],[3,1],[4,0],[3,-1],[4,1]][formation];
+  const wing = formation === 0 ? (seed % 2 ? [4,-2] : [2,2]) :
+    [[4,-2],[3,2],[5,-2],[3,-2],[3,2],[4,-3]][formation];
   for (const [index, ownerId] of state.turnOrder.entries()) {
     const dir = index ? 1 : -1;
     const army = state.parties['party-' + (index + 1)];
-    army.location = new Hex(3 * dir, 0).key;
+    army.location = new Hex(vanguard[0] * dir, vanguard[1] * dir).key;
     army.unitIds.forEach(id => { state.units[id].location = army.location; });
-    const id = 'party-' + state.nextIds.party++, location = (seed % 2 ? new Hex(4 * dir, -2 * dir) : new Hex(2 * dir, 2 * dir)).key;
+    const id = 'party-' + state.nextIds.party++, location = new Hex(wing[0] * dir, wing[1] * dir).key;
     const k = state.kingdoms[ownerId];
+    if (version === 2) { k.policy = 'commons'; k.policyTurn = 0; }
     k.stockpiles.mana = 10;
     const ids = ['warrior', 'archer'].map(type => {
       const uid = 'unit-' + state.nextIds.unit++, unit = createUnit(uid, ownerId, type, location);

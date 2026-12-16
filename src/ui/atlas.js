@@ -154,6 +154,6 @@ export function drawSites(ctx, crown, project, state, scale, playerId, path) {
       ctx.moveTo(0,-10); ctx.lineTo(5,0); ctx.lineTo(0,10); ctx.lineTo(-5,0); ctx.fill();
     }
     ctx.restore();
-    label(ctx, site.name + (crown.controls[i].contested ? ' ±0' : owner && !state.gameResult ? ' +' + points : ''), x, y-34*scale, color, scale);
+    label(ctx, site.name + (crown.controls[i].encircled && !state.gameResult ? ' 包囲' : '') + (crown.controls[i].contested ? ' ±0' : owner && !state.gameResult ? ' +' + points : ''), x, y-34*scale, color, scale);
   });
 }
