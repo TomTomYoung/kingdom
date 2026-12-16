@@ -1,3 +1,4 @@
+import { packChronicle } from '../src/core/chronicle-save.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createChronicleGameState, createSettlementGameState } from '../src/core/scenarios.js';
@@ -180,4 +181,26 @@ test('one unlock plan follows every prerequisite fork and leaves unrelated work 
   assert.equal(spent(s.chronicle,'C'),10);
   assert.ok(!town(s).buildings.includes('迷宮開発区'));
   roundTrip(play(s,'StartDistrict',{...place,itemId:'迷宮開発区'}));
+});
+
+test('browser saves share repeated yield rows without losing history or changing replay state', () => {
+  const short=start();
+  assert.equal(packChronicle(short),short);
+  let s=study(short,'reserve',9999);
+  s=study(s,'M','魔力感知');
+  for(let i=0;i<7;i++) s=advance(s);
+  assert.ok(serializeGameState(packChronicle(s)).length<serializeGameState(s).length);
+  for(let i=0;i<7;i++) s=advance(s);
+  const original=serializeGameState(s);
+  const packed=packChronicle(s);
+  assert.ok(packed.chronicleYieldRows.length>0);
+  assert.equal(serializeGameState(s),original);
+  const stored=serializeGameState(packed);
+  assert.ok(stored.length<original.length/2);
+  const restored=restoreGameState(stored);
+  assert.deepEqual(restored,s);
+  assert.deepEqual(advance(restored),advance(s));
+  const bad=JSON.parse(stored);
+  bad.eventLog.find(e=>e.type==='YieldCollected').breakdown.tiles[0]=-1;
+  assert.throws(()=>restoreGameState(JSON.stringify(bad)),/産出記録/);
 });

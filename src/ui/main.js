@@ -1,3 +1,4 @@
+import { packChronicle } from '../core/chronicle-save.js';
 import { ChroniclePanel } from './chronicle-panel.js';
 import { allItems } from '../core/chronicle.js';
 import { forecastCity } from '../systems/yield-system.js';
@@ -751,7 +752,7 @@ $('#next-party').onclick = () => {
 };
 $('#end-turn').onclick = () => run(controller.endTurn(state), () => `${state.kingdoms[state.activePlayerId].name}の手番です（ターン ${state.currentTurn}）`);
 $('#save').onclick = () => {
-  try { if (!storage) throw new Error(); storage.setItem(state.chronicle ? 'kingdom-chronicle-v1' : 'kingdom-m1-save', serializeGameState(state)); show('ブラウザへセーブしました'); void audio.play('se-save'); }
+  try { if (!storage) throw new Error(); storage.setItem(state.chronicle ? 'kingdom-chronicle-v1' : 'kingdom-m1-save', serializeGameState(packChronicle(state))); show('ブラウザへセーブしました'); void audio.play('se-save'); }
   catch { reject('セーブできませんでした。ブラウザの保存設定を確認してください。'); }
 };
 try { $('#continue-crown').hidden = !storage?.getItem('kingdom-crown-auto'); } catch { /* storage disabled */ }
