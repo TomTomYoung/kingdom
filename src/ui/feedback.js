@@ -52,7 +52,9 @@ export class MapEffects {
     ctx.setTransform(ratio,0,0,ratio,0,0); ctx.clearRect(0,0,w,h);
     this.items = this.items.filter(item => now - item.start < item.ms);
     for (const { at, from, start, ms, type, lane, color, text } of this.items) {
-      const time = (now-start)/ms, duration = from ? (type === 'move' ? .68 : .16) : 0;
+      // A queued RAF timestamp can precede performance.now() sampled during
+      // this frame's command. Start at zero so arc radii stay nonnegative.
+      const time = Math.max(0, now-start)/ms, duration = from ? (type === 'move' ? .68 : .16) : 0;
       const { x,y } = camera.project(at,w,h), zoom = Math.sqrt(camera.zoom);
       ctx.save();
       if (from && time < duration) {

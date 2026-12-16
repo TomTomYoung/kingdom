@@ -1,0 +1,79 @@
+.chron .chron-tabs {grid-template-columns:repeat(5,minmax(0,1fr))}
+.chronicle #hud-drawer[data-view="research"]:has(.exp) {position:fixed;inset:78px 0 12px;z-index:10;max-height:760px}
+.exp-body {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:16px;min-height:0}
+.exp-body section {min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#4c7481 transparent}
+.exp .exp-orders {background:#091a26b5;padding:14px;border:1px solid #345063;border-top:2px solid var(--hue);border-radius:6px}
+.exp .exp-orders>button {width:100%;margin:5px 0;padding:9px}
+.exp .exp-orders .exp-add {border-color:#478c84;color:#9aead1}
+.exp .exp-orders .risk {color:#ffb19c;border-color:#894c43;background:#351f24}
+.exp .exp-orders .exp-turn {background:#1c4048;color:#cafff4}
+.exp .exp-steps {display:flex;flex-wrap:wrap;gap:6px}
+.exp .earned {color:#8edbc3}
+.exp .cave-sprite {width:30px;height:30px;vertical-align:middle;filter:drop-shadow(0 2px 2px #0007)}
+.exp h2,.exp h3 {margin:0;line-height:1.5;color:#ffe2aa}
+.exp h2 {font:600 23px/1.55 'Yu Mincho',serif}
+.exp h3 {margin:10px 0;font-size:16px}
+.exp h3:first-child {margin-top:0}
+.exp h3 small {display:inline;color:#afc8d0;font-weight:400}
+.exp details summary {padding:7px 0;cursor:pointer;color:#97c8d3}
+.exp details p {font-size:13px}
+.exp .exp-banner,.exp .exp-map {position:relative;overflow:hidden;border:1px solid #376279;border-radius:6px;isolation:isolate;background:#0c202a}
+.exp .exp-banner {display:flex;align-items:center;gap:6%;justify-content:center;min-height:150px;padding:14px;color:#b6e4de}
+.exp .exp-banner h2 {font-size:30px;margin:5px 0}
+.exp .exp-banner .cave-sprite {width:88px;height:88px;filter:drop-shadow(0 0 19px #63fdd054)}
+.exp canvas,.exp-paths {position:absolute;inset:0;min-width:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:-1}
+.exp .exp-units {display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.exp .exp-units div {flex:1 1 86px;max-width:188px;background:#102533;padding:7px 9px;font-size:12px;border:1px solid #2f505b;border-radius:4px}
+.exp .exp-units b {float:right;color:#aff3da}
+.exp .exp-units i {display:block;clear:both;background:#3f4b51;margin-top:5px;height:4px;border-radius:2px}
+.exp .exp-units em {display:block;background:#56c2a2;height:100%;border-radius:2px}
+.exp .exp-report {margin:12px 0;padding:12px;background:#103039;border-left:3px solid #7fd9b7}
+.exp .exp-heading {display:flex;justify-content:space-between;align-items:center;gap:6px;margin:2px 0 10px}
+.exp .exp-heading b {color:#96e2cf;font-size:14px;white-space:nowrap}
+.exp .exp-map {height:clamp(246px,39vh,370px)}
+.exp-paths path {fill:none;stroke:#355466;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:5 4}
+.exp-paths .edge {stroke:#b49960}
+.exp-paths .lit {stroke:#7fcebe;stroke-dasharray:none}
+.exp .exp-room {width:clamp(46px,6vw,68px);height:60px;position:absolute;translate:-50% -50%;padding:4px 0;border-radius:7px;background:#112739;display:grid;place-items:center}
+.exp .exp-room span {font-size:12px;color:inherit;line-height:1.2}
+.exp .exp-room.seen {opacity:1;color:#8fccbb;background:#133338;border-color:#37786f}
+.exp .exp-room.seen svg {width:20px;height:20px}
+.exp .exp-room.next {color:#ffdea1;border-color:#d8aa65;background:#3b332d;box-shadow:0 0 12px #ffcb6f25}
+.exp .exp-room.next:hover:not(:disabled) {background:#584639}
+.exp .exp-room.here {box-shadow:0 0 24px #5dffdb59;border-color:#aaf3d5;color:white}
+.exp .exp-room.here svg {width:34px;height:34px}
+.exp .exp-log {font-size:13px;line-height:1.6;color:#efd49d;padding:7px 0}
+.exp .exp-bag {border-top:1px solid #375060;margin-top:10px}
+.exp .exp-funds {display:flex;justify-content:space-between;flex-wrap:wrap;font-size:13px;gap:5px;color:#b7cbd0;margin:6px 0}
+.exp .exp-funds b {color:#9de5cc}
+.exp .exp-loot {display:flex;align-items:center;gap:8px;min-height:36px;font-size:13px;border-bottom:1px solid #233b49}
+.exp .exp-loot svg {width:22px;height:22px}
+.exp .exp-loot button {margin-left:auto;padding:4px 12px;font-size:12px}
+.exp .exp-note {padding:8px 0 2px;color:#adc7cc;border-top:1px solid #3f5e69;font-size:13px}
+@media(max-width:1100px) {
+  .chronicle #hud-drawer[data-view="research"]:has(.exp) {top:92px}
+  .chron .branch {padding:7px}
+  .chron .branch b {font-size:14px}
+}
+@media(max-width:780px) {
+  .chronicle #hud-drawer[data-view="research"]:has(.exp) {inset:96px 0 0;width:100%}
+  .exp-body {display:block;overflow:auto;overscroll-behavior:contain}
+  .exp-body section {overflow:visible}
+  .exp .exp-banner {min-height:105px}
+  .exp .exp-banner h2 {font-size:22px}
+  .exp .exp-banner .cave-sprite {width:60px;height:60px}
+  .exp .exp-heading h2 {font-size:16px}
+  .exp .exp-heading {flex-wrap:wrap;margin:0 0 5px}
+  .exp .exp-heading b,.exp .exp-log,.exp .exp-note {font-size:12px}
+  .exp .exp-units {margin:4px 0 9px}
+  .exp .exp-map {height:236px}
+  .exp .exp-room {height:54px}
+  .exp .exp-room svg,.exp .exp-room.here svg {height:26px}
+  .exp .exp-orders {padding:10px}
+  .chron .branch {padding:5px 2px}
+  .chron .branch em {display:none}
+  .exp .exp-steps button {font-size:12px;padding:6px}
+}
+@media(max-height:590px) {
+  .chronicle #hud-drawer[data-view="research"]:has(.exp) {inset:0}
+}

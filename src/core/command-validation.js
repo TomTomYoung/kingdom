@@ -6,7 +6,7 @@ const fields = {
   SetPolicy: ['choice'], IssueEdict: ['choice'],
   SkipTurnAction: ['taskId'], ResumeTurnAction: ['taskId'],
   UseAbility: ['partyId', 'casterUnitId', 'abilityId', 'targetUnitId'],
-  AdvanceChronicle: [], Study: ['track'], StartDistrict: ['cityId','itemId','tileKey'],
+  Expedition: ['partyId','action'], AdvanceChronicle: [], Study: ['track'], StartDistrict: ['cityId','itemId','tileKey'],
   SelectResearch: [],
   RestParty: ['partyId'], RemoveCasualties: ['partyId'],
   BombardParty: ['cityId', 'defenderPartyId'],
