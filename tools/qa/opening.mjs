@@ -28,7 +28,7 @@ export async function verifyOpening(browser, base, checks) {
     assert.equal(await page.textContent('#mode-description'), scenarios[expected]);
     assert.equal(await page.isVisible('#turn-guide'), expected === 'single');
   }
-  checks.push('all eight mode links open the requested scenario and unknown links fall back to single');
+  checks.push('all mode links open the requested scenario and unknown links fall back to single');
 
   await tap('#guide-hide');
   assert.ok(await page.isHidden('#turn-guide'));

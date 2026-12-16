@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "bgm-crown-front",
+  "renderer": "pcm-synth/1",
+  "mode": "loop",
+  "frames": 2565818,
+  "bodyFrames": 2565818,
+  "seconds": 58.18181405895692,
+  "scoreSeconds": 58.18181818181818,
+  "audibleTracks": 8,
+  "notes": 1079,
+  "peak": 0.24419549107551575,
+  "rms": 0.057394444546104526,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": 0.0001308904029428959,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 10263316,
+      "sha256": "65855c7517b2504acebc6ba6795717dd157b7606a8ba3aff7a4a9c3b48623ebb"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 10074,
+      "sha256": "9f10f5a5e7fe06682f7048c7255927afaff7310a76426e8b7a88c8468ad03820"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 163369,
+      "sha256": "eab9e2fa582da2712288e72c00febd9b552b9b07a805752a421a1421e9600248"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

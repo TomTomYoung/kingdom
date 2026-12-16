@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "bgm-crown-dawn",
+  "renderer": "pcm-synth/1",
+  "mode": "loop",
+  "frames": 2646000,
+  "bodyFrames": 2646000,
+  "seconds": 60,
+  "scoreSeconds": 60,
+  "audibleTracks": 8,
+  "notes": 546,
+  "peak": 0.21782194077968597,
+  "rms": 0.051248165186861185,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": 0.0001609602477401495,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 10584044,
+      "sha256": "be81f27b93aee78c00205ef4d8a6312a9e5f4af861601b5fb4adf9a58deef341"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 5299,
+      "sha256": "095a6d0050d9f8e03ba24797c9c4636ff96ba092ada86ae5312cfa741376410f"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 83596,
+      "sha256": "7904bd3870a4fecf0f032650ef65c823365816e0749cfb79b6b9c971bc9dc3de"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

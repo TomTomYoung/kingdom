@@ -1,0 +1,35 @@
+{
+  "assetId": "bgm-crown-dawn",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 60,
+  "derivation": {
+    "operation": "WAV to Ogg Vorbis",
+    "encoder": "ffmpeg libvorbis q3",
+    "ffmpegVersion": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "loopStartFrame": 0,
+    "loopEndFrame": 2646000,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 10584044,
+      "sha256": "a754b2947c7277b05394d9fe3c758d6210d50e613ff81d80ec2acf7ba9fd274c"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 10584044,
+        "sha256": "be81f27b93aee78c00205ef4d8a6312a9e5f4af861601b5fb4adf9a58deef341"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/bgm-crown-dawn/v001/audio.ogg",
+    "bytes": 422058,
+    "sha256": "e482051e4d9d0208d4effdf801714de803e02ceda4f47484592f308f3e3df03e"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "assetId": "se-relief",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 1.2739909297052154,
+  "derivation": {
+    "operation": "trim trailing silence only",
+    "startFrame": 0,
+    "endFrame": 56183,
+    "thresholdPCM16": 1,
+    "tailPaddingFrames": 882,
+    "pcmSamplesUnchanged": true,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 441044,
+      "sha256": "438a150369cff626ac1459bda82676a9f8e85888a54c4c1ea9a57684f4231dd9"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 441044,
+        "sha256": "d0a6cbd69039b7888aa402509dca5c94a390a72d2e16736cc5df9e2fe6860a75"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/se-relief/v001/audio.wav",
+    "bytes": 224776,
+    "sha256": "2cc0b72a7eba8bbeb09b6bda6a1c06e6ca8076b6782156bee7eced03e3227fb9"
+  }
+}

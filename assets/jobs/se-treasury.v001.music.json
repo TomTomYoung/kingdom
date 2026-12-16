@@ -1,0 +1,131 @@
+{
+  "format": "aimusic-job",
+  "version": 1,
+  "project": {
+    "format": "aimusic-project",
+    "version": 1,
+    "id": "se-treasury",
+    "title": "金貨の雨",
+    "tempo": 240,
+    "bars": 2,
+    "beatsPerBar": 4,
+    "master": 0.88,
+    "tracks": [
+      {
+        "id": "part0",
+        "name": "bell",
+        "instrument": "bell",
+        "volume": 0.69,
+        "pan": 0.16,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part0-0",
+            "pitch": 88,
+            "start": 0,
+            "duration": 100,
+            "velocity": 88
+          },
+          {
+            "id": "part0-1",
+            "pitch": 93,
+            "start": 108,
+            "duration": 100,
+            "velocity": 88
+          },
+          {
+            "id": "part0-2",
+            "pitch": 95,
+            "start": 216,
+            "duration": 100,
+            "velocity": 88
+          },
+          {
+            "id": "part0-3",
+            "pitch": 90,
+            "start": 324,
+            "duration": 100,
+            "velocity": 88
+          },
+          {
+            "id": "part0-4",
+            "pitch": 97,
+            "start": 432,
+            "duration": 100,
+            "velocity": 88
+          },
+          {
+            "id": "part0-5",
+            "pitch": 100,
+            "start": 540,
+            "duration": 100,
+            "velocity": 109
+          }
+        ]
+      },
+      {
+        "id": "part1",
+        "name": "pluck",
+        "instrument": "pluck",
+        "volume": 0.61,
+        "pan": -0.28,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part1-0",
+            "pitch": 64,
+            "start": 0,
+            "duration": 312,
+            "velocity": 99
+          },
+          {
+            "id": "part1-1",
+            "pitch": 71,
+            "start": 151,
+            "duration": 298,
+            "velocity": 81
+          },
+          {
+            "id": "part1-2",
+            "pitch": 76,
+            "start": 556,
+            "duration": 422,
+            "velocity": 88
+          }
+        ]
+      },
+      {
+        "id": "part2",
+        "name": "pad",
+        "instrument": "pad",
+        "volume": 0.32,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part2-0",
+            "pitch": 76,
+            "start": 48,
+            "duration": 648,
+            "velocity": 70
+          },
+          {
+            "id": "part2-1",
+            "pitch": 83,
+            "start": 101,
+            "duration": 648,
+            "velocity": 69
+          }
+        ]
+      }
+    ]
+  },
+  "batches": [],
+  "render": {
+    "sampleRate": 44100,
+    "mode": "tail"
+  }
+}

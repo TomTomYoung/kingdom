@@ -1,10 +1,10 @@
 // Presentation only: no GameState mutation or camera movement belongs here.
 export class HudShell {
-  constructor({ onView } = {}) {
+  constructor({ onView, onLeave } = {}) {
     this.drawer = document.querySelector('#hud-drawer');
     this.body = document.querySelector('#hud-drawer-body');
     this.selector = document.querySelector('#hud-view-select');
-    this.view = null; this.opener = null; this.onView = onView;
+    this.view = null; this.opener = null; this.onView = onView; this.onLeave = onLeave;
     document.querySelectorAll('[data-hud-open]').forEach(button => {
       button.setAttribute('aria-controls', 'hud-drawer'); button.setAttribute('aria-expanded', 'false');
       button.onclick = () => this.open(button.dataset.hudOpen, button);
@@ -16,7 +16,7 @@ export class HudShell {
     const option = [...this.selector.options].find(option => option.value === view);
     if (!option) return;
     if (this.drawer.hidden && opener?.isConnected) this.opener = opener;
-    if (this.view !== view) this.body.scrollTop = 0;
+    if (this.view !== view) { this.onLeave?.(this.view); this.body.scrollTop = 0; }
     this.view = view; this.drawer.hidden = false; this.drawer.dataset.view = view;
     this.selector.value = view; document.querySelector('#hud-drawer-title').textContent = option.textContent;
     document.querySelectorAll('[data-hud-view]').forEach(pane => { pane.hidden = pane.dataset.hudView !== view; });
@@ -31,6 +31,7 @@ export class HudShell {
     target?.querySelector('button:not(:disabled),select:not(:disabled),input:not(:disabled)')?.focus({ preventScroll: true });
   }
   close(restoreFocus = true) {
+    this.onLeave?.(this.view);
     if (this.drawer.hidden) return false;
     this.drawer.hidden = true; this.view = null; delete this.drawer.dataset.view;
     document.querySelectorAll('[data-hud-open]').forEach(button => button.setAttribute('aria-expanded', 'false'));

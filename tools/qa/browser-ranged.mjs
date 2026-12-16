@@ -77,7 +77,10 @@ try {
   await page.selectOption('#attack-profile', 'area'); await page.click('[data-enemy-slot="middle-left"]'); assert.equal(await page.locator('#attack-target-slot').inputValue(), 'middle-left');
   assert.equal(await page.locator('#attack-party').isDisabled(), false, 'empty cross center with live neighboring targets allowed');
   assert.deepEqual(await save(), targetBefore);
-  assert.ok(await page.locator('.unit-type-badge').count() > 0, 'new units use readable badges');
+  for (const id of ['unit-archer','unit-ballista']) {
+    await page.waitForFunction(id => [...document.querySelectorAll('[data-asset="'+id+'"] img')].some(img=>img.naturalWidth===48),id);
+  }
+  assert.equal(await page.locator('.unit-type-badge').count(),0,'dedicated unit sprites replace the text fallback');
   await page.locator('#combat-panel').screenshot({ path: path.join(output, 'targeting-desktop.png') });
   await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: path.join(output, 'desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });

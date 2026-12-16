@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-growth",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 3,
+  "notes": 8,
+  "peak": 0.1616603136062622,
+  "rms": 0.017512167443964426,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "07d1c71b073557df0aced80b6ed4cbace41475006e1be2185860e2a135769c3b"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 229,
+      "sha256": "07ef5e7b944a47397a17fa3e4093d9be42bf59ccce29ae0634c20054af1d8012"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 1931,
+      "sha256": "383e18976290f57cdd81b67da66ddd5bd153c502960f7c64a061ecdd32df1812"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

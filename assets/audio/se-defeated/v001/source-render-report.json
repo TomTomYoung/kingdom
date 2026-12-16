@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-defeated",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 3,
+  "notes": 7,
+  "peak": 0.2568672001361847,
+  "rms": 0.023319993924763093,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "fc5b353c8b9a4c249bec5556efb14d4c66c80576376f3e7387e560c7828da32a"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 197,
+      "sha256": "a1f1ff441b0fe0c9a730a2d455aa801fb56c72b7e33c890771e3f15d3f0908e1"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 1779,
+      "sha256": "d689c77aa764c506e5fd339df6ee885be466a5edb84cec44291b64b46c0b164f"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

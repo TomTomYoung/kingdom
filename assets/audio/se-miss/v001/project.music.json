@@ -1,0 +1,62 @@
+{
+  "format": "aimusic-project",
+  "version": 1,
+  "id": "se-miss",
+  "title": "回避",
+  "tempo": 240,
+  "bars": 2,
+  "beatsPerBar": 4,
+  "master": 0.88,
+  "tracks": [
+    {
+      "id": "part0",
+      "name": "hat",
+      "instrument": "hat",
+      "volume": 0.28,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part0-0",
+          "pitch": 42,
+          "start": 0,
+          "duration": 58,
+          "velocity": 86
+        },
+        {
+          "id": "part0-1",
+          "pitch": 42,
+          "start": 120,
+          "duration": 53,
+          "velocity": 86
+        }
+      ]
+    },
+    {
+      "id": "part1",
+      "name": "pluck",
+      "instrument": "pluck",
+      "volume": 0.3,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part1-0",
+          "pitch": 80,
+          "start": 0,
+          "duration": 58,
+          "velocity": 86
+        },
+        {
+          "id": "part1-1",
+          "pitch": 72,
+          "start": 110,
+          "duration": 62,
+          "velocity": 86
+        }
+      ]
+    }
+  ]
+}

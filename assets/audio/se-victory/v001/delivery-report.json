@@ -1,0 +1,36 @@
+{
+  "assetId": "se-victory",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 5.5,
+  "derivation": {
+    "operation": "trim trailing silence only",
+    "startFrame": 0,
+    "endFrame": 242550,
+    "thresholdPCM16": 1,
+    "tailPaddingFrames": 882,
+    "pcmSamplesUnchanged": true,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 970244,
+      "sha256": "49f76252fba535191b54fff7ff04fa3f62052c6679ebdb062c7b1da66e57f6ed"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 970244,
+        "sha256": "72a335c4280f357bd8dcdd4a603c96a920f693383a7107b865e61e7da0e59e7f"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/se-victory/v001/audio.wav",
+    "bytes": 970244,
+    "sha256": "49f76252fba535191b54fff7ff04fa3f62052c6679ebdb062c7b1da66e57f6ed"
+  }
+}

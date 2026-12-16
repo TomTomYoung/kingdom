@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-seal",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 3,
+  "notes": 9,
+  "peak": 0.27046728134155273,
+  "rms": 0.03276800182257699,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "457752a52c6bd2d22d865b6f8c3a6b2dfd25f5a93ca82d9aaa2ec51f9afa1969"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 240,
+      "sha256": "a49cadd455212d5e70eb58df2282ccb557cbe9ae3cae81c50fb6f008014dd081"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 2077,
+      "sha256": "37e17ce0932ca67a20fe98b695918e5fbd5507e96d5153d5fac9137941a1992a"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

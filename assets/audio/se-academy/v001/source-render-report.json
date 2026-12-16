@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-academy",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 3,
+  "notes": 12,
+  "peak": 0.2950678765773773,
+  "rms": 0.03993803874769141,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "1f232c816856bdf9dd6218861b11826d58707b6bbd68db0605af6f9e80df23de"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 265,
+      "sha256": "1bda1b73685372d8e8294971e7b340814e253ebff30d6d1cf6bd0a1d262d5fbf"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 2521,
+      "sha256": "e89ec7c8c8eaea585f2e3dddae09fe4a379d4debf2638a28102de150530b546a"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

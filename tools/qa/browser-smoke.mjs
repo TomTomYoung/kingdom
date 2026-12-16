@@ -1,3 +1,4 @@
+import { SCORE_BANK } from '../../src/audio/scores.js';
 import { installHudNavigation } from './hud-navigation.mjs';
 import { finishTurn, prepareTurnFixture } from './turn-flow-helpers.mjs';
 // Optional real Chromium QA. Install Playwright separately, then set
@@ -186,7 +187,10 @@ try {
     // Return to a fresh battle for the desktop/mobile layout screenshots.
     await page.click('#reset'); await page.selectOption('#combat-target', 'party-2');
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForFunction(() => [0.1910430839, 0.5576643991].every(duration => window.qaAudioSources.some(source => source.qaStarted && Math.abs(source.buffer?.duration - duration) < .001)));
+    // The old generic hit has been replaced by a bespoke melee cue.
+    const expected = ['se-melee','se-guard'].map(id => SCORE_BANK[id].frames / SCORE_BANK[id].sampleRate);
+    await page.waitForFunction(durations => durations.every(duration =>
+      window.qaAudioSources.some(source => source.qaStarted && Math.abs(source.buffer?.duration - duration) < .001)), expected);
     await page.screenshot({ path: path.join(output, missingAudio ? 'desktop-audio-fallback.png' : 'desktop.png'), fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => window.scrollTo(0, 0));

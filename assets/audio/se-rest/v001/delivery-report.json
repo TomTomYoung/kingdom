@@ -1,0 +1,36 @@
+{
+  "assetId": "se-rest",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 1.1386621315192744,
+  "derivation": {
+    "operation": "trim trailing silence only",
+    "startFrame": 0,
+    "endFrame": 50215,
+    "thresholdPCM16": 1,
+    "tailPaddingFrames": 882,
+    "pcmSamplesUnchanged": true,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 441044,
+      "sha256": "d2677a7b57bf6308302ff896280ad2a379a564f9672a31fafd257cec6384b48c"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 441044,
+        "sha256": "01a9dd082b35ec905a1b1893444e313438369c2fe02ac4cd6ac59b57ee7eb80c"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/se-rest/v001/audio.wav",
+    "bytes": 200904,
+    "sha256": "037b82e2b8f6725c44248401a41bf4ee612c69076a2e87207c250673389f2c0c"
+  }
+}

@@ -17,7 +17,7 @@ const records = Object.fromEntries(manifest.assets.filter((asset) => ['se', 'bgm
   const source = asset.files.find((file) => file.path.endsWith('project.music.json'));
   const bytes = fs.readFileSync(source.path);
   if (createHash('sha256').update(bytes).digest('hex') !== source.sha256) throw Error(`Score hash differs: ${asset.id}`);
-  return [asset.id, { title: asset.title, mode: asset.loop ? 'loop' : 'tail', sampleRate: asset.sampleRate, frames: Math.round(asset.seconds * asset.sampleRate), source: source.path, sourceSHA256: source.sha256, project: JSON.parse(bytes) }];
+  return [asset.id, { title: asset.title, ...(asset.mix ? { mix: asset.mix } : {}), mode: asset.loop ? 'loop' : 'tail', sampleRate: asset.sampleRate, frames: Math.round(asset.seconds * asset.sampleRate), source: source.path, sourceSHA256: source.sha256, project: JSON.parse(bytes) }];
 }));
 fs.writeFileSync('src/audio/scores.js', '// Generated from the adopted AIMusic scores; run build-audio-fallback.mjs to update.\nexport const SCORE_BANK = ' + JSON.stringify(records) + ';\n');
 console.log(`Bundled ${Object.keys(records).length} scores; pinned AIMusic ${lock.commit}`);

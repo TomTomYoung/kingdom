@@ -1,0 +1,96 @@
+{
+  "format": "aimusic-job",
+  "version": 1,
+  "project": {
+    "format": "aimusic-project",
+    "version": 1,
+    "id": "se-bolt",
+    "title": "魔弾",
+    "tempo": 240,
+    "bars": 2,
+    "beatsPerBar": 4,
+    "master": 0.88,
+    "tracks": [
+      {
+        "id": "part0",
+        "name": "bell",
+        "instrument": "bell",
+        "volume": 0.42,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part0-0",
+            "pitch": 76,
+            "start": 0,
+            "duration": 91,
+            "velocity": 86
+          },
+          {
+            "id": "part0-1",
+            "pitch": 88,
+            "start": 101,
+            "duration": 115,
+            "velocity": 86
+          }
+        ]
+      },
+      {
+        "id": "part1",
+        "name": "kick",
+        "instrument": "kick",
+        "volume": 0.66,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part1-0",
+            "pitch": 36,
+            "start": 307,
+            "duration": 96,
+            "velocity": 103
+          }
+        ]
+      },
+      {
+        "id": "part2",
+        "name": "pluck",
+        "instrument": "pluck",
+        "volume": 0.59,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part2-0",
+            "pitch": 81,
+            "start": 0,
+            "duration": 106,
+            "velocity": 86
+          },
+          {
+            "id": "part2-1",
+            "pitch": 86,
+            "start": 77,
+            "duration": 62,
+            "velocity": 86
+          },
+          {
+            "id": "part2-2",
+            "pitch": 93,
+            "start": 158,
+            "duration": 106,
+            "velocity": 86
+          }
+        ]
+      }
+    ]
+  },
+  "batches": [],
+  "render": {
+    "sampleRate": 44100,
+    "mode": "tail"
+  }
+}

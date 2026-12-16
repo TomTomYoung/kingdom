@@ -1,0 +1,35 @@
+{
+  "assetId": "bgm-crown-finale",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 50.526326530612245,
+  "derivation": {
+    "operation": "WAV to Ogg Vorbis",
+    "encoder": "ffmpeg libvorbis q3",
+    "ffmpegVersion": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "loopStartFrame": 0,
+    "loopEndFrame": 2228211,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 8912888,
+      "sha256": "dafe668aa498ddaaa8881a7a7d31ff1322c586958edee75db83729a1966594d3"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 8912888,
+        "sha256": "ad312ed2050371bab16e32ec5faf2390cae1de69e53782a3359a24b3d9a53f24"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/bgm-crown-finale/v001/audio.ogg",
+    "bytes": 579681,
+    "sha256": "6f8c5004db1946cd3a59b674d01d0ef3feb8bd0d04686dadf3c8766f0d59b39b"
+  }
+}

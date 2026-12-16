@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "width": 48,
+  "height": 48,
+  "hasTransparency": true,
+  "visibleRGBColors": 14,
+  "rgbaSHA256": "b3a3a4bb223ae4d67edafb58646b3565b8ff6ea630f1dffdade3cd81f2a0bcd8",
+  "projectRoundtrip": true,
+  "alphaValues": [
+    0,
+    255
+  ],
+  "renderer": "AIPaint executeJob / PaintCore",
+  "toolCommit": "be94fc261c1ce926a5d63bf0720feb4b6bb2fd0d",
+  "pngAdapter": "kingdom-node-png/1"
+}

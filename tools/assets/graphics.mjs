@@ -1,6 +1,6 @@
 // Authoring instructions executed by AIPaint, never an alternate raster engine.
 const ink = '#1c292d', stone = '#8a9b98', pale = '#d9d9b5', gold = '#d5b363';
-class Drawing {
+export class Drawing {
   constructor(id, title, size, category) { Object.assign(this, { id, title, size, category }); this.commands = []; this.layer('base', '地面・下地'); }
   layer(id, name) { this.active = id; this.commands.push({type:'layer.add', id, name}); }
   color(c) { return c.length === 7 ? c + 'ff' : c; }

@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-loss",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 4,
+  "notes": 9,
+  "peak": 0.14450763165950775,
+  "rms": 0.020666834640765394,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "f9284b1209754e614e85e1b5b2060c5dc39f9f3c9eacbbc6ca703157c2f8ce11"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 257,
+      "sha256": "de3136917e924ffc7b6ef39217833580912a57375f1d9c79b2e7c23f4d78c80b"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 2263,
+      "sha256": "4f222b2934e0ceebd262be5bec337860ecdba50827dea0074f02659dcf89d589"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

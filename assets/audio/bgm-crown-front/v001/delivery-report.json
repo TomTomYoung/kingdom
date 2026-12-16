@@ -1,0 +1,35 @@
+{
+  "assetId": "bgm-crown-front",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 58.18181405895692,
+  "derivation": {
+    "operation": "WAV to Ogg Vorbis",
+    "encoder": "ffmpeg libvorbis q3",
+    "ffmpegVersion": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+    "loopStartFrame": 0,
+    "loopEndFrame": 2565818,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 10263316,
+      "sha256": "d861e4f7ad893e171bd42daa3f89cb78fd692e5bfb19d27b342a1563fb7c1462"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 10263316,
+        "sha256": "65855c7517b2504acebc6ba6795717dd157b7606a8ba3aff7a4a9c3b48623ebb"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/bgm-crown-front/v001/audio.ogg",
+    "bytes": 665054,
+    "sha256": "a1ecdbb292ee96283b46a0d25c57b644b0f57eae7436a46dc2aeec93e038bebf"
+  }
+}

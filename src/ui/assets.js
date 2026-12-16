@@ -48,7 +48,7 @@ export class AssetStore {
 
   icon(id, className = 'asset-icon') {
     const node = document.createElement('span');
-    node.className = className;
+    node.className = className; node.dataset.asset = id;
     node.setAttribute('aria-hidden', 'true');
     if (this.images.has(id)) node.append(this.images.get(id).cloneNode());
     else if (['unit-archer', 'unit-ballista', 'unit-settler'].includes(id)) { node.classList.add('unit-type-badge'); node.textContent = { 'unit-archer': '弓', 'unit-ballista': '弩', 'unit-settler': '拓' }[id]; }

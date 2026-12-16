@@ -1,0 +1,131 @@
+{
+  "format": "aimusic-job",
+  "version": 1,
+  "project": {
+    "format": "aimusic-project",
+    "version": 1,
+    "id": "se-relief",
+    "title": "救護の光",
+    "tempo": 240,
+    "bars": 2,
+    "beatsPerBar": 4,
+    "master": 0.88,
+    "tracks": [
+      {
+        "id": "part0",
+        "name": "flute",
+        "instrument": "flute",
+        "volume": 0.69,
+        "pan": 0.16,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part0-0",
+            "pitch": 74,
+            "start": 0,
+            "duration": 201,
+            "velocity": 88
+          },
+          {
+            "id": "part0-1",
+            "pitch": 78,
+            "start": 216,
+            "duration": 201,
+            "velocity": 88
+          },
+          {
+            "id": "part0-2",
+            "pitch": 81,
+            "start": 432,
+            "duration": 201,
+            "velocity": 88
+          },
+          {
+            "id": "part0-3",
+            "pitch": 86,
+            "start": 648,
+            "duration": 201,
+            "velocity": 88
+          },
+          {
+            "id": "part0-4",
+            "pitch": 81,
+            "start": 864,
+            "duration": 201,
+            "velocity": 88
+          },
+          {
+            "id": "part0-5",
+            "pitch": 90,
+            "start": 1080,
+            "duration": 201,
+            "velocity": 109
+          }
+        ]
+      },
+      {
+        "id": "part1",
+        "name": "pluck",
+        "instrument": "pluck",
+        "volume": 0.61,
+        "pan": -0.28,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part1-0",
+            "pitch": 50,
+            "start": 0,
+            "duration": 312,
+            "velocity": 99
+          },
+          {
+            "id": "part1-1",
+            "pitch": 57,
+            "start": 302,
+            "duration": 298,
+            "velocity": 81
+          },
+          {
+            "id": "part1-2",
+            "pitch": 62,
+            "start": 1112,
+            "duration": 422,
+            "velocity": 88
+          }
+        ]
+      },
+      {
+        "id": "part2",
+        "name": "pad",
+        "instrument": "pad",
+        "volume": 0.32,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part2-0",
+            "pitch": 62,
+            "start": 48,
+            "duration": 1296,
+            "velocity": 70
+          },
+          {
+            "id": "part2-1",
+            "pitch": 69,
+            "start": 101,
+            "duration": 1296,
+            "velocity": 69
+          }
+        ]
+      }
+    ]
+  },
+  "batches": [],
+  "render": {
+    "sampleRate": 44100,
+    "mode": "tail"
+  }
+}

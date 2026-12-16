@@ -1,0 +1,103 @@
+{
+  "format": "aimusic-job",
+  "version": 1,
+  "project": {
+    "format": "aimusic-project",
+    "version": 1,
+    "id": "se-siege",
+    "title": "城壁への衝突",
+    "tempo": 240,
+    "bars": 2,
+    "beatsPerBar": 4,
+    "master": 0.88,
+    "tracks": [
+      {
+        "id": "part0",
+        "name": "kick",
+        "instrument": "kick",
+        "volume": 0.95,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part0-0",
+            "pitch": 36,
+            "start": 211,
+            "duration": 144,
+            "velocity": 125
+          },
+          {
+            "id": "part0-1",
+            "pitch": 36,
+            "start": 504,
+            "duration": 77,
+            "velocity": 91
+          }
+        ]
+      },
+      {
+        "id": "part1",
+        "name": "bass",
+        "instrument": "bass",
+        "volume": 0.56,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part1-0",
+            "pitch": 33,
+            "start": 221,
+            "duration": 365,
+            "velocity": 86
+          },
+          {
+            "id": "part1-1",
+            "pitch": 28,
+            "start": 614,
+            "duration": 206,
+            "velocity": 86
+          }
+        ]
+      },
+      {
+        "id": "part2",
+        "name": "snare",
+        "instrument": "snare",
+        "volume": 0.63,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part2-0",
+            "pitch": 38,
+            "start": 211,
+            "duration": 62,
+            "velocity": 114
+          },
+          {
+            "id": "part2-1",
+            "pitch": 38,
+            "start": 398,
+            "duration": 38,
+            "velocity": 86
+          },
+          {
+            "id": "part2-2",
+            "pitch": 38,
+            "start": 581,
+            "duration": 62,
+            "velocity": 64
+          }
+        ]
+      }
+    ]
+  },
+  "batches": [],
+  "render": {
+    "sampleRate": 44100,
+    "mode": "tail"
+  }
+}

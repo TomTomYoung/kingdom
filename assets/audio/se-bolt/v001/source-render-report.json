@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-bolt",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 3,
+  "notes": 6,
+  "peak": 0.17145533859729767,
+  "rms": 0.015200652436453448,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "3786027d7485ee9ed5a02869a0547ab10d44142792975d0a5c2f7e7069a9dc1f"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 187,
+      "sha256": "3cd8789e80847ef52bffb0690e04d80b1a65210aacb44fb02ec93bee2ff5a291"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 1616,
+      "sha256": "13e4500d6565187849127313775b547e8346b7e9aad30c3a9b0b85e9676aeb4b"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

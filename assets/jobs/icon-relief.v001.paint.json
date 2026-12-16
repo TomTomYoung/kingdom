@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "paint-job/1",
+  "jobId": "icon-relief-v001",
+  "idempotencyKey": "icon-relief-v001",
+  "rendererProfile": "pixel-v0.1",
+  "source": {
+    "kind": "blank",
+    "documentId": "icon-relief-v001",
+    "width": 24,
+    "height": 24,
+    "mode": "pixel",
+    "background": "transparent",
+    "colorSpace": "srgb"
+  },
+  "batches": [
+    {
+      "batchId": "draw-0",
+      "expectedRevision": 0,
+      "commands": [
+        {
+          "type": "layer.add",
+          "id": "base",
+          "name": "地面・下地"
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 2,
+          "y": 5,
+          "x2": 9,
+          "y2": 10,
+          "color": "#fff1c0ff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 3,
+          "y": 9,
+          "x2": 9,
+          "y2": 13,
+          "color": "#9be6f2ff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 4,
+          "y": 13,
+          "x2": 9,
+          "y2": 16,
+          "color": "#fff1c0ff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 21,
+          "y": 5,
+          "x2": 14,
+          "y2": 10,
+          "color": "#fff1c0ff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 20,
+          "y": 9,
+          "x2": 14,
+          "y2": 13,
+          "color": "#9be6f2ff",
+          "size": 3
+        },
+        {
+          "type": "shape.line",
+          "layerId": "base",
+          "x": 19,
+          "y": 13,
+          "x2": 14,
+          "y2": 16,
+          "color": "#fff1c0ff",
+          "size": 3
+        },
+        {
+          "type": "shape.ellipse",
+          "layerId": "base",
+          "x": 6,
+          "y": 6,
+          "width": 12,
+          "height": 14,
+          "fill": "#237066ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "base",
+          "x": 10,
+          "y": 8,
+          "width": 4,
+          "height": 10,
+          "fill": "#fff1c0ff"
+        },
+        {
+          "type": "shape.rect",
+          "layerId": "base",
+          "x": 8,
+          "y": 11,
+          "width": 8,
+          "height": 4,
+          "fill": "#fff1c0ff"
+        }
+      ]
+    }
+  ],
+  "output": {
+    "assetId": "icon-relief",
+    "revisionId": "v001",
+    "publishMode": "pull_request",
+    "reviewStatus": "candidate"
+  },
+  "checks": {
+    "width": 24,
+    "height": 24,
+    "requireTransparency": true,
+    "maxOpaqueColors": 24
+  }
+}

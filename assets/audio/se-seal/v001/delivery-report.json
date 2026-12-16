@@ -1,0 +1,36 @@
+{
+  "assetId": "se-seal",
+  "sourceTool": "AIMusic",
+  "toolCommit": "399fe1351368755f116512a459c95ecf555c5cba",
+  "sampleRate": 44100,
+  "channels": 2,
+  "seconds": 1.0748752834467121,
+  "derivation": {
+    "operation": "trim trailing silence only",
+    "startFrame": 0,
+    "endFrame": 47402,
+    "thresholdPCM16": 1,
+    "tailPaddingFrames": 882,
+    "pcmSamplesUnchanged": true,
+    "originalWAV": {
+      "file": "mix.wav",
+      "bytes": 441044,
+      "sha256": "02802e051dfa995b322499da7e29a80450ff08851c5d50bb6447b64b450a28d0"
+    },
+    "mix": {
+      "renderer": "kingdom-crown/1",
+      "source": {
+        "file": "song.wav",
+        "bytes": 441044,
+        "sha256": "457752a52c6bd2d22d865b6f8c3a6b2dfd25f5a93ca82d9aaa2ec51f9afa1969"
+      }
+    }
+  },
+  "listeningReviewed": false,
+  "integrated": false,
+  "delivery": {
+    "path": "assets/audio/se-seal/v001/audio.wav",
+    "bytes": 189652,
+    "sha256": "2ce8df30e74f86d46f3659ec11ef4f050b8452186afe5cf1e03473936061faf0"
+  }
+}

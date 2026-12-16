@@ -1,0 +1,322 @@
+{
+  "format": "aimusic-project",
+  "version": 1,
+  "id": "se-defeat",
+  "title": "落日の城",
+  "tempo": 105,
+  "bars": 3,
+  "beatsPerBar": 4,
+  "master": 0.88,
+  "tracks": [
+    {
+      "id": "part0",
+      "name": "独奏",
+      "instrument": "flute",
+      "volume": 0.61,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part0-0",
+          "pitch": 74,
+          "start": 0,
+          "duration": 665,
+          "velocity": 88
+        },
+        {
+          "id": "part0-1",
+          "pitch": 72,
+          "start": 720,
+          "duration": 199,
+          "velocity": 78
+        },
+        {
+          "id": "part0-2",
+          "pitch": 69,
+          "start": 960,
+          "duration": 425,
+          "velocity": 88
+        },
+        {
+          "id": "part0-3",
+          "pitch": 65,
+          "start": 1440,
+          "duration": 425,
+          "velocity": 83
+        },
+        {
+          "id": "part0-4",
+          "pitch": 67,
+          "start": 1920,
+          "duration": 905,
+          "velocity": 88
+        },
+        {
+          "id": "part0-5",
+          "pitch": 64,
+          "start": 2880,
+          "duration": 425,
+          "velocity": 88
+        },
+        {
+          "id": "part0-6",
+          "pitch": 61,
+          "start": 3360,
+          "duration": 425,
+          "velocity": 83
+        },
+        {
+          "id": "part0-7",
+          "pitch": 62,
+          "start": 3840,
+          "duration": 1865,
+          "velocity": 88
+        }
+      ]
+    },
+    {
+      "id": "part1",
+      "name": "合唱",
+      "instrument": "pad",
+      "volume": 0.49,
+      "pan": -0.23,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part1-0",
+          "pitch": 57,
+          "start": 0,
+          "duration": 1603,
+          "velocity": 75
+        },
+        {
+          "id": "part1-1",
+          "pitch": 62,
+          "start": 0,
+          "duration": 1603,
+          "velocity": 75
+        },
+        {
+          "id": "part1-2",
+          "pitch": 65,
+          "start": 0,
+          "duration": 1603,
+          "velocity": 75
+        },
+        {
+          "id": "part1-3",
+          "pitch": 52,
+          "start": 1920,
+          "duration": 1603,
+          "velocity": 75
+        },
+        {
+          "id": "part1-4",
+          "pitch": 55,
+          "start": 1920,
+          "duration": 1603,
+          "velocity": 75
+        },
+        {
+          "id": "part1-5",
+          "pitch": 61,
+          "start": 1920,
+          "duration": 1603,
+          "velocity": 75
+        },
+        {
+          "id": "part1-6",
+          "pitch": 57,
+          "start": 3840,
+          "duration": 1296,
+          "velocity": 75
+        },
+        {
+          "id": "part1-7",
+          "pitch": 62,
+          "start": 3840,
+          "duration": 1296,
+          "velocity": 75
+        },
+        {
+          "id": "part1-8",
+          "pitch": 65,
+          "start": 3840,
+          "duration": 1296,
+          "velocity": 75
+        }
+      ]
+    },
+    {
+      "id": "part2",
+      "name": "祝鐘",
+      "instrument": "bell",
+      "volume": 0.46,
+      "pan": 0.18,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part2-0",
+          "pitch": 50,
+          "start": 0,
+          "duration": 422,
+          "velocity": 82
+        },
+        {
+          "id": "part2-1",
+          "pitch": 57,
+          "start": 86,
+          "duration": 422,
+          "velocity": 78
+        },
+        {
+          "id": "part2-2",
+          "pitch": 62,
+          "start": 173,
+          "duration": 422,
+          "velocity": 74
+        },
+        {
+          "id": "part2-3",
+          "pitch": 65,
+          "start": 259,
+          "duration": 422,
+          "velocity": 70
+        },
+        {
+          "id": "part2-4",
+          "pitch": 45,
+          "start": 1920,
+          "duration": 422,
+          "velocity": 82
+        },
+        {
+          "id": "part2-5",
+          "pitch": 52,
+          "start": 2006,
+          "duration": 422,
+          "velocity": 78
+        },
+        {
+          "id": "part2-6",
+          "pitch": 55,
+          "start": 2093,
+          "duration": 422,
+          "velocity": 74
+        },
+        {
+          "id": "part2-7",
+          "pitch": 61,
+          "start": 2179,
+          "duration": 422,
+          "velocity": 70
+        },
+        {
+          "id": "part2-8",
+          "pitch": 50,
+          "start": 3840,
+          "duration": 422,
+          "velocity": 82
+        },
+        {
+          "id": "part2-9",
+          "pitch": 57,
+          "start": 3926,
+          "duration": 422,
+          "velocity": 78
+        },
+        {
+          "id": "part2-10",
+          "pitch": 62,
+          "start": 4013,
+          "duration": 422,
+          "velocity": 74
+        },
+        {
+          "id": "part2-11",
+          "pitch": 65,
+          "start": 4099,
+          "duration": 422,
+          "velocity": 70
+        }
+      ]
+    },
+    {
+      "id": "part3",
+      "name": "低音",
+      "instrument": "bass",
+      "volume": 0.46,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part3-0",
+          "pitch": 38,
+          "start": 0,
+          "duration": 1162,
+          "velocity": 90
+        },
+        {
+          "id": "part3-1",
+          "pitch": 33,
+          "start": 1920,
+          "duration": 1162,
+          "velocity": 90
+        },
+        {
+          "id": "part3-2",
+          "pitch": 38,
+          "start": 3840,
+          "duration": 1162,
+          "velocity": 90
+        }
+      ]
+    },
+    {
+      "id": "part4",
+      "name": "太鼓",
+      "instrument": "kick",
+      "volume": 0.52,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part4-0",
+          "pitch": 36,
+          "start": 0,
+          "duration": 101,
+          "velocity": 91
+        },
+        {
+          "id": "part4-1",
+          "pitch": 36,
+          "start": 1920,
+          "duration": 101,
+          "velocity": 91
+        },
+        {
+          "id": "part4-2",
+          "pitch": 36,
+          "start": 3840,
+          "duration": 101,
+          "velocity": 91
+        }
+      ]
+    },
+    {
+      "id": "part5",
+      "name": "軍鼓",
+      "instrument": "snare",
+      "volume": 0.29,
+      "pan": 0.23,
+      "mute": false,
+      "solo": false,
+      "notes": []
+    }
+  ]
+}

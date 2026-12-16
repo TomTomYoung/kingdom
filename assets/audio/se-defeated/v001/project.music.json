@@ -1,0 +1,94 @@
+{
+  "format": "aimusic-project",
+  "version": 1,
+  "id": "se-defeated",
+  "title": "敵軍崩壊",
+  "tempo": 240,
+  "bars": 2,
+  "beatsPerBar": 4,
+  "master": 0.88,
+  "tracks": [
+    {
+      "id": "part0",
+      "name": "kick",
+      "instrument": "kick",
+      "volume": 0.89,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part0-0",
+          "pitch": 36,
+          "start": 163,
+          "duration": 67,
+          "velocity": 117
+        },
+        {
+          "id": "part0-1",
+          "pitch": 36,
+          "start": 451,
+          "duration": 106,
+          "velocity": 110
+        }
+      ]
+    },
+    {
+      "id": "part1",
+      "name": "snare",
+      "instrument": "snare",
+      "volume": 0.55,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part1-0",
+          "pitch": 38,
+          "start": 173,
+          "duration": 58,
+          "velocity": 86
+        },
+        {
+          "id": "part1-1",
+          "pitch": 38,
+          "start": 456,
+          "duration": 62,
+          "velocity": 86
+        }
+      ]
+    },
+    {
+      "id": "part2",
+      "name": "bell",
+      "instrument": "bell",
+      "volume": 0.53,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "notes": [
+        {
+          "id": "part2-0",
+          "pitch": 62,
+          "start": 178,
+          "duration": 269,
+          "velocity": 86
+        },
+        {
+          "id": "part2-1",
+          "pitch": 69,
+          "start": 451,
+          "duration": 245,
+          "velocity": 86
+        },
+        {
+          "id": "part2-2",
+          "pitch": 74,
+          "start": 710,
+          "duration": 326,
+          "velocity": 86
+        }
+      ]
+    }
+  ]
+}

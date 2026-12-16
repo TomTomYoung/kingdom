@@ -1,0 +1,128 @@
+{
+  "format": "aimusic-job",
+  "version": 1,
+  "project": {
+    "format": "aimusic-project",
+    "version": 1,
+    "id": "se-loss",
+    "title": "味方部隊の喪失",
+    "tempo": 240,
+    "bars": 2,
+    "beatsPerBar": 4,
+    "master": 0.88,
+    "tracks": [
+      {
+        "id": "part0",
+        "name": "kick",
+        "instrument": "kick",
+        "volume": 0.8,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part0-0",
+            "pitch": 36,
+            "start": 134,
+            "duration": 48,
+            "velocity": 86
+          },
+          {
+            "id": "part0-1",
+            "pitch": 36,
+            "start": 408,
+            "duration": 58,
+            "velocity": 86
+          }
+        ]
+      },
+      {
+        "id": "part1",
+        "name": "snare",
+        "instrument": "snare",
+        "volume": 0.38,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part1-0",
+            "pitch": 38,
+            "start": 134,
+            "duration": 48,
+            "velocity": 86
+          }
+        ]
+      },
+      {
+        "id": "part2",
+        "name": "bass",
+        "instrument": "bass",
+        "volume": 0.57,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part2-0",
+            "pitch": 50,
+            "start": 149,
+            "duration": 197,
+            "velocity": 86
+          },
+          {
+            "id": "part2-1",
+            "pitch": 45,
+            "start": 413,
+            "duration": 206,
+            "velocity": 86
+          },
+          {
+            "id": "part2-2",
+            "pitch": 38,
+            "start": 686,
+            "duration": 374,
+            "velocity": 86
+          }
+        ]
+      },
+      {
+        "id": "part3",
+        "name": "bell",
+        "instrument": "bell",
+        "volume": 0.26,
+        "pan": 0,
+        "mute": false,
+        "solo": false,
+        "notes": [
+          {
+            "id": "part3-0",
+            "pitch": 62,
+            "start": 154,
+            "duration": 197,
+            "velocity": 86
+          },
+          {
+            "id": "part3-1",
+            "pitch": 57,
+            "start": 442,
+            "duration": 187,
+            "velocity": 86
+          },
+          {
+            "id": "part3-2",
+            "pitch": 50,
+            "start": 730,
+            "duration": 365,
+            "velocity": 86
+          }
+        ]
+      }
+    ]
+  },
+  "batches": [],
+  "render": {
+    "sampleRate": 44100,
+    "mode": "tail"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-research",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 3,
+  "notes": 10,
+  "peak": 0.28425827622413635,
+  "rms": 0.03561436552226642,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "ab85a57d2517a12c855d91f578386f2ea4a90a004f4a4b5365d49640dc2b4fbd"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 252,
+      "sha256": "d947db5795081fc51f21ee127a2ed84c4c30b83d5b78693b299effe84808e09a"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 2231,
+      "sha256": "61d22784f81495b69836c5d644eea20e27ba03d46f5989967f9adedac13b0e83"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}

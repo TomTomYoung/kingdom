@@ -1,0 +1,37 @@
+{
+  "format": "aimusic-render-report",
+  "version": 1,
+  "projectId": "se-pierce",
+  "renderer": "pcm-synth/1",
+  "mode": "tail",
+  "frames": 110250,
+  "bodyFrames": 88200,
+  "seconds": 2.5,
+  "scoreSeconds": 2,
+  "audibleTracks": 4,
+  "notes": 6,
+  "peak": 0.16299916803836823,
+  "rms": 0.014637718627774484,
+  "limiterGain": 1,
+  "silent": false,
+  "loopBoundaryJump": null,
+  "files": [
+    {
+      "file": "song.wav",
+      "bytes": 441044,
+      "sha256": "2a123492704e3b02e98547e71be6d9dd636ef9a59f4ace5a3773c4c61b35faaa"
+    },
+    {
+      "file": "song.mid",
+      "bytes": 218,
+      "sha256": "fb4a61c10744a0328daf784fe60e2904f54190b30552d48d5b3f77eb02b4148e"
+    },
+    {
+      "file": "project.music.json",
+      "bytes": 1813,
+      "sha256": "1de3dbd0bd9fc8238159c7a4879d5b8f9b4801100e298b5bb195eb215df9c601"
+    }
+  ],
+  "githubStored": false,
+  "reviewStatus": "candidate"
+}
