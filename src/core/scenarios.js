@@ -1,3 +1,4 @@
+import { initialChronicle, ruin } from './chronicle.js';
 import { initializeUnitAbilities } from './abilities.js';
 import { initializeCityDefense } from '../models/city-defense.js';
 import { addCity, addKingdom, createInitialGameState } from './game-state.js';
@@ -25,6 +26,19 @@ export function createSettlementGameState(seed = 117) {
   party.formation['rear-center'] = id; state.kingdoms[party.ownerId].unitIds.push(id);
   for (let q = 1; q <= 4; q++) state.world.tiles[`${q},0,${-q}`].terrainId = 'plains';
   updateDerivedCapabilities(state.kingdoms[party.ownerId], state);
+  return state;
+}
+
+// Independent, untimed single-player campaign. Never upgrade an existing save.
+export function createChronicleGameState(seed = 117) {
+  const state = createSettlementGameState(seed);
+  state.scenarioId = 'chronicle';
+  delete state.researchVersion;
+  delete state.kingdoms['kingdom-1'].research;
+  state.chronicle = initialChronicle();
+  state.world.tiles[ruin].terrainId = 'arcane';
+  state.cityDefenseVersion = 1;
+  initializeCityDefense(state, state.cities['city-1']);
   return state;
 }
 

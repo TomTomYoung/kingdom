@@ -1,3 +1,4 @@
+import { isChronicle, settleStudies } from './chronicle.js';
 import { revised, settleCouncil } from '../systems/council.js';
 import { hasTurnTasks } from './turn-tasks.js';
 import { rechargeAbilities } from './abilities.js';
@@ -40,7 +41,8 @@ function collectRound(state, events) {
       }
     }
     // Science has already been collected once above. Allocate its unassigned portion.
-    applyResearch(state, kingdom, events);
+    if (isChronicle(state)) settleStudies(state,kingdom,events);
+    else applyResearch(state, kingdom, events);
     updateDerivedCapabilities(kingdom, state);
   }
 }

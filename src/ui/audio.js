@@ -68,7 +68,7 @@ export function soundForResult(result, command, listener = command.playerId) {
   if (own('SealEarned')) return 'se-seal';
   if (events.some(e=>e.type==='SiteHeld' && e.points>1 && e.kingdomId===listener)) return 'se-festival';
   if (own('ProsperityReady') || own('CrownFeat')) return 'se-feat';
-  if (own('TechnologyCompleted')) return 'se-research';
+  if (own('TechnologyCompleted') || own('DiscoveryCompleted')) return 'se-research';
   if (events.some(e=>e.type==='SiteHeld' && e.streak===1 && e.kingdomId===listener)) return 'se-site';
   if (find('PartyRestStarted')) return 'se-rest';
   if (['PartyCreated','PartyReinforced','PartiesMerged','PartySplit'].some(find)) return 'se-muster';

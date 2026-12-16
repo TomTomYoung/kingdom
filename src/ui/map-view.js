@@ -1,3 +1,4 @@
+import { districtAt, ruin, allItems } from '../core/chronicle.js';
 import { SITES } from '../systems/crown.js';
 import { drawGround, drawSites, drawTerritory, label, ally, hostile } from './atlas.js';
 import { hasCityDefense } from '../models/city-defense.js';
@@ -123,6 +124,13 @@ export class MapView {
       hexPath(ctx, p.x, p.y, size - 2);
       if (tile.key === selectedTileKey || tile.key === hoveredKey) { ctx.strokeStyle = tile.key === selectedTileKey ? '#ffffff' : '#fff1be'; ctx.lineWidth = tile.key === selectedTileKey ? 3 : 2; ctx.stroke(); }
     }
+    if (state.chronicle) for (const tile of tiles) {
+      const id = districtAt(state,tile.key);
+      if (tile.key!==ruin && !id) continue;
+      const p = project(tile), ready = id && state.cities[tile.territoryCityId].buildings.includes(id);
+      const title = id ? (ready ? '' : '◇ ') + id : '迷宮入口';
+      label(ctx, title, p.x, p.y+12*scale, id ? ready ? ally : '#f3cf8c' : '#e3a8ff', Math.min(scale,0.9));
+    }
     drawSites(ctx, crown, project, state, scale, playerId, hexPath);
     for (const tile of tiles) {
       if (tile.cityId) {
@@ -191,7 +199,7 @@ export class MapView {
       const typeId = (marker.kind === 'party' ? state.units[state.parties[marker.id]?.leaderUnitId]?.typeId : units[0]?.typeId) ?? 'warrior';
       if (!assets.draw(ctx, `unit-${typeId}`, x, y, scale)) {
         ctx.fillStyle = '#527561'; ctx.fillRect(x - 12 * scale, y - 12 * scale, 24 * scale, 24 * scale);
-        const symbol = { archer: '弓', ballista: '弩', settler: '拓' }[typeId];
+        const symbol = { archer: '弓', ballista: '弩', settler: '拓' }[typeId] ?? (state.chronicle ? allItems[typeId]?.name[0] : null);
         if (symbol) { ctx.fillStyle = '#fff0c9'; ctx.font = `700 ${18 * scale}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(symbol, x, y); }
       }
       ctx.globalAlpha = 1; ctx.fillStyle = '#101d1b'; ctx.fillRect(x + 4 * scale, y + 8 * scale, 27 * scale, 17 * scale);

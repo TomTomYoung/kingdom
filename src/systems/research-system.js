@@ -1,3 +1,4 @@
+import { isChronicle, chronicleLock } from '../core/chronicle.js';
 import { forecastCity } from '../systems/yield-system.js';
 import { revised, policies } from './council.js';
 import { SITES, isCrown, siteControl } from './crown.js';
@@ -31,7 +32,8 @@ export function researchSelectionError(state, playerId, technologyId) {
   return missing.length ? `前提研究が必要です: ${missing.map(id => RULESET.technologies[id].name).join('、')}` : null;
 }
 
-export function itemResearchError(state, playerId, itemId) {
+export function itemResearchError(state, playerId, itemId, city) {
+  if (isChronicle(state)) return itemId === null ? null : chronicleLock(state,city,itemId);
   const required = own(RULESET.items, itemId) && RULESET.items[itemId].requiredTechnology;
   if (!required) return null;
   if (!hasResearch(state)) return 'この施設は研究対応の新規対局で利用できます。';

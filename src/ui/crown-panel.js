@@ -90,7 +90,9 @@ export function renderCrown(state, playerId, canAct, focus, issue, records, awar
   $('race').hidden = $('crown-live').hidden = !active;
   $('crown-score').classList.toggle('active', active);
   $('dawn-score').textContent = $('dusk-score').textContent = '';
-  $('crown-center').textContent = '王冠戦';
+  $('crown-center').textContent = state.chronicle ? '年代記' : '王冠戦';
+  $('crown-score').dataset.hudOpen = state.chronicle ? 'research' : 'crown';
+  $('crown-score').setAttribute('aria-label',state.chronicle ? '年代記の発展図' : '王冠戦・国是・王令');
   $('crown-result').textContent = active ? '' : '三つの聖域で名声36を狙うか、都市を育てて繁栄を2回維持するか、すべての都市を制圧するか。難易度と戦場を選び、夕映王国に挑みます。';
   $('after-battle').hidden = !active || !state.gameResult;
   $('victory-rules').hidden = !active || modern || !!state.gameResult;

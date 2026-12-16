@@ -1,3 +1,5 @@
+import { isChronicle, itemsFor, typesFor } from './chronicle.js';
+import { validateChronicle } from './chronicle-validation.js';
 import { validateTurnFlowSave } from './turn-tasks.js';
 import { validateAbilitySave } from '../systems/ability-system.js';
 import { validateResearchSave } from '../systems/research-system.js';
@@ -52,7 +54,7 @@ export function migrateAndValidateSave(state) {
   }
   for (const [id, unit] of Object.entries(state.units)) {
     object(unit, `units.${id}`);
-    const definition = reference(RULESET.unitTypes, unit.typeId, `units.${id}.typeId`);
+    const definition = reference(typesFor(state), unit.typeId, `units.${id}.typeId`);
     defaultMissing(unit, 'partyId', null);
     defaultMissing(unit, 'currentHp', unit.hp ?? definition.maxHp);
     defaultMissing(unit, 'maxHp', definition.maxHp);
@@ -146,7 +148,7 @@ export function migrateAndValidateSave(state) {
     fields(kingdom, ['institutions', 'supportIncome', 'supportUpkeep'], `kingdoms.${id}`);
   }
   const defended = Object.hasOwn(state, 'cityDefenseVersion');
-  if (defended) check([1, 2, 3].includes(state.cityDefenseVersion) && state.scenarioObjective?.type === 'control-cities', 'cityDefenseVersion');
+  if (defended) check([1, 2, 3].includes(state.cityDefenseVersion) && (state.scenarioObjective?.type === 'control-cities' || isChronicle(state)), 'cityDefenseVersion');
   const worked = new Set();
   for (const [id, city] of Object.entries(state.cities)) {
     object(city, `cities.${id}`); check(city.id === id, `cities.${id}.id`); text(city.name, `cities.${id}.name`);
@@ -178,7 +180,7 @@ export function migrateAndValidateSave(state) {
       }
       if (Object.hasOwn(breakdown, 'buildings')) for (const entry of array(breakdown.buildings, `${path}.buildings`)) {
         object(entry, `${path}.buildings`);
-        check(reference(RULESET.items, entry.buildingId, `${path}.buildings.buildingId`).category === 'building', `${path}.buildings.buildingId`);
+        check(reference(itemsFor(state), entry.buildingId, `${path}.buildings.buildingId`).category === 'building', `${path}.buildings.buildingId`);
         yieldRecord(entry.yields, `${path}.buildings.yields`);
       }
       for (const key of ['center', 'total', 'modifiers']) if (Object.hasOwn(breakdown, key)) yieldRecord(breakdown[key], `${path}.${key}`, key === 'modifiers');
@@ -186,7 +188,7 @@ export function migrateAndValidateSave(state) {
     object(city.yieldModifiers, `cities.${id}.yieldModifiers`);
     for (const [key, value] of Object.entries(city.yieldModifiers)) { check(yields.includes(key), `cities.${id}.yieldModifiers`); number(value, `cities.${id}.yieldModifiers.${key}`, -Number.MAX_SAFE_INTEGER); }
     ids(city.buildings, `cities.${id}.buildings`);
-    city.buildings.forEach((item) => check(reference(RULESET.items, item, `cities.${id}.buildings`).category === 'building', `cities.${id}.buildings`));
+    city.buildings.forEach((item) => check(reference(itemsFor(state), item, `cities.${id}.buildings`).category === 'building', `cities.${id}.buildings`));
     if (defended) {
       const path = `cities.${id}.defense`, defense = object(city.defense, path);
       integer(defense.hp, `${path}.hp`, 0, RULESET.cityDefense.maximumHp);
@@ -198,11 +200,11 @@ export function migrateAndValidateSave(state) {
       if (defense.lastDamagedTurn !== null) integer(defense.lastDamagedTurn, `${path}.lastDamagedTurn`, 1, state.currentTurn);
     } else check(!Object.hasOwn(city, 'defense') && !city.buildings.includes('walls'), `cities.${id}.defense: 都市防御の版がありません`);
     const production = object(city.production, `cities.${id}.production`);
-    if (production.currentItemId !== null) reference(RULESET.items, production.currentItemId, `cities.${id}.production.currentItemId`);
-    array(production.queue, `cities.${id}.production.queue`).forEach((item) => reference(RULESET.items, item, `cities.${id}.production.queue`));
+    if (production.currentItemId !== null) reference(itemsFor(state), production.currentItemId, `cities.${id}.production.currentItemId`);
+    array(production.queue, `cities.${id}.production.queue`).forEach((item) => reference(itemsFor(state), item, `cities.${id}.production.queue`));
     if (!defended) check(![production.currentItemId, ...production.queue, ...Object.keys(production.progressByItem ?? {})].includes('walls'), `cities.${id}.production: 城壁は都市防御の版が必要です`);
     object(production.progressByItem, `cities.${id}.production.progressByItem`);
-    for (const [item, progress] of Object.entries(production.progressByItem)) number(progress, `cities.${id}.production.progressByItem.${item}`, 0, reference(RULESET.items, item, `cities.${id}.production.progressByItem`).productionCost);
+    for (const [item, progress] of Object.entries(production.progressByItem)) number(progress, `cities.${id}.production.progressByItem.${item}`, 0, reference(itemsFor(state), item, `cities.${id}.production.progressByItem`).productionCost);
   }
   for (const [id, unit] of Object.entries(state.units)) {
     check(unit.id === id, `units.${id}.id`);
@@ -288,7 +290,8 @@ export function migrateAndValidateSave(state) {
     }
   }
   if (['ai-reinforcements', 'ai-conquest'].includes(state.scenarioId)) check(Object.values(state.kingdoms).some(kingdom => kingdom.controllerType === 'ai' && kingdom.aiPolicy === 'reinforcements'), 'scenario.aiPolicy');
-  validateResearchSave(state);
+  validateChronicle(state);
+  if (!isChronicle(state)) validateResearchSave(state);
   validateScenarioSave(state);
   validateTurnFlowSave(state);
   return state;

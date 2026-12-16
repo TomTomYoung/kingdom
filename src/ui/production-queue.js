@@ -1,7 +1,7 @@
+import { allItems, itemsFor, isChronicle, plans } from '../core/chronicle.js';
 import { forecastCity } from '../systems/yield-system.js';
 import { revised, council } from '../systems/council.js';
 import { hasResearch, itemResearchError } from '../systems/research-system.js';
-import { RULESET } from '../core/ruleset.js';
 import { hasCityDefense } from '../models/city-defense.js';
 import { validateProductionSelection } from '../systems/production-system.js';
 
@@ -10,14 +10,14 @@ export const productionPlan = city => city ? [city.production.currentItemId, ...
 // The quick production buttons switch only the active item, not future orders.
 // A queued building promoted to the front must not remain queued a second time.
 export function queueForSelection(city, itemId) {
-  return (city?.production.queue ?? []).filter(id => id !== itemId || RULESET.items[itemId]?.category !== 'building');
+  return (city?.production.queue ?? []).filter(id => id !== itemId || allItems[itemId]?.category !== 'building');
 }
 
 export function productionPlanError(state, city, items) {
   if (!city) return '所有都市がありません。';
-  if (!Array.isArray(items) || !items.every(id => typeof id === 'string' && Object.hasOwn(RULESET.items, id))) return '不明な生産対象です。';
+  if (!Array.isArray(items) || !items.every(id => typeof id === 'string' && Object.hasOwn(itemsFor(state), id))) return '不明な生産対象です。';
   if (!hasCityDefense(state) && items.includes('walls')) return '城壁は新規の都市争奪戦で建設できます。';
-  for (const id of items) { const reason = itemResearchError(state, city.ownerId, id); if (reason) return reason; }
+  for (const id of items) { const reason = itemResearchError(state, city.ownerId, id,city); if (reason) return reason; }
   return validateProductionSelection(city, items[0] ?? null, items.slice(1));
 }
 
@@ -28,7 +28,7 @@ export function productionForecast(city, items = productionPlan(city), state) {
   const used = new Set(), rate = Math.max(0,(forecastCity(state,city)?.yieldSummary.production ?? 0) + bonus);
   let work = 0;
   return items.map((itemId, index) => {
-    const item = RULESET.items[itemId];
+    const item = allItems[itemId];
     const progress = used.has(itemId) ? 0 : city.production.progressByItem[itemId] ?? 0;
     used.add(itemId); work += Math.max(0, item.productionCost - progress);
     return { index, itemId, progress, cost: item.productionCost, turns: rate > 0 ? Math.max(1, Math.ceil(work / rate)) : null };
@@ -73,7 +73,7 @@ export class ProductionQueuePanel {
     const editing = this.draft !== null, plan = editing ? this.draft : productionPlan(city);
     const list = node('ol', undefined, 'production-plan'); list.id = 'production-queue-list';
     for (const entry of productionForecast(city, plan, state)) {
-      const item = RULESET.items[entry.itemId], row = node('li', undefined, 'production-plan-row');
+      const item = allItems[entry.itemId], row = node('li', undefined, 'production-plan-row');
       row.dataset.queueItem = entry.itemId; row.dataset.queueIndex = String(entry.index);
       row.append(node('strong', `${entry.index === 0 ? '生産対象' : `予約 ${entry.index}`} · ${item.name}`),
         node('span', `${entry.progress} / ${entry.cost} · ${entry.turns === null ? '生産量0のため完了見込みなし' : `ターン精算 ${entry.turns}回後が目安`}`, 'hint'));
@@ -95,15 +95,16 @@ export class ProductionQueuePanel {
     this.root.append(list);
     if (!plan.length) this.root.append(node('p', editing ? '確定すると生産を停止します。途中の進捗は保持します。' : '生産対象・予約はありません。', 'hint'));
     const paused = Object.entries(city.production.progressByItem).filter(([id, progress]) => progress > 0 && !plan.includes(id));
-    if (paused.length) this.root.append(node('p', `保持中の進捗: ${paused.map(([id, progress]) => `${RULESET.items[id].name} ${progress}/${RULESET.items[id].productionCost}`).join(' · ')}`, 'hint'));
+    if (paused.length) this.root.append(node('p', `保持中の進捗: ${paused.map(([id, progress]) => `${allItems[id].name} ${progress}/${allItems[id].productionCost}`).join(' · ')}`, 'hint'));
     this.root.append(node('p', '完了時期は現在の生産量が続く場合の目安です。同種Unitの途中進捗は最初の1件だけに使います。', 'hint'));
     if (editing) {
       const label = node('label', '末尾に追加する対象'); label.htmlFor = 'production-queue-item';
       const select = node('select'); select.id = 'production-queue-item';
-      for (const item of Object.values(RULESET.items)) {
-        if (item.requiredTechnology && !hasResearch(state)) continue;
+      for (const item of Object.values(itemsFor(state))) {
+        if (isChronicle(state) && (plans.get(item.name)?.kind === 'district' || itemResearchError(state,playerId,item.itemId,city))) continue;
+        if (item.requiredTechnology && !hasResearch(state) && !isChronicle(state)) continue;
         if (item.itemId === 'walls' && !hasCityDefense(state)) continue;
-        const locked = itemResearchError(state, playerId, item.itemId);
+        const locked = itemResearchError(state, playerId, item.itemId,city);
         const option = node('option', `${item.name} · 生産 ${item.productionCost}${locked ? ` · ${locked}` : ''}`); option.value = item.itemId;
         option.disabled = !!productionPlanError(state, city, [...plan, item.itemId]); select.append(option);
       }
