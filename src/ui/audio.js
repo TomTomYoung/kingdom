@@ -7,8 +7,8 @@ const SETTINGS_KEY = 'kingdom-audio-v1';
 export function readAudioSettings(storage) {
   try {
     const saved = JSON.parse(storage?.getItem(SETTINGS_KEY) ?? '{}');
-    return { muted: saved?.muted !== false, volume: Number.isFinite(saved?.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.5 };
-  } catch { return { muted: true, volume: 0.5 }; }
+    return { muted: saved?.muted === true, volume: Number.isFinite(saved?.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.5 };
+  } catch { return { muted: false, volume: 0.5 }; }
 }
 
 // Some Web Audio Vorbis decoders expose the padding of the last packet.
@@ -134,12 +134,20 @@ export class GameAudio {
     try {this.storage?.setItem(MIX_KEY,JSON.stringify({music:this.musicVolume,effects:this.effectVolume}));} catch { /* optional */ }
   }
 
-  // Must be called synchronously from a pointer/keyboard action; no autoplay.
+  // An enabled preference can outlive the browser's playback permission.
+  get waiting() { return !this.muted && this.context?.state !== 'running'; }
+
+  // Try at startup, then retry synchronously on input if autoplay was blocked.
+  // Do not reuse a pending resume promise: a fresh gesture may be required.
   async unlock(forPreview=false) {
     if ((!forPreview && this.muted) || this.hidden) return false;
     try {
       if (!this.context) {
         this.context = this.contextFactory();
+        this.context.addEventListener?.('statechange', () => {
+          this.onPlaybackChange?.();
+          if (this.context.state==='running' && !this.previewing) void this.startMusic();
+        });
         this.master = this.context.createGain();
         this.master.connect(this.context.destination);
         this.musicBus=this.context.createGain(); this.musicBus.connect(this.master);
@@ -148,10 +156,14 @@ export class GameAudio {
         this.gain();
       }
       if (this.context.state !== 'running') await this.context.resume();
-      if ((!forPreview && this.muted) || this.hidden) return false;
+      if ((!forPreview && this.muted) || this.hidden || this.context.state!=='running') return false;
+      this.onPlaybackChange?.();
       if (!forPreview) void this.startMusic();
       return true;
-    } catch { this.onStatus('この環境では音声を再生できません'); return false; }
+    } catch (error) {
+      this.onStatus(error?.name==='NotAllowedError' ? '画面を操作すると音声を再生します。' : 'この環境では音声を再生できません');
+      return false;
+    }
   }
 
   async setMuted(muted) {
@@ -315,6 +327,6 @@ export class GameAudio {
   setHidden(hidden) {
     this.hidden = hidden; this.gain();
     if (hidden) this.stop();
-    else void this.startMusic();
+    else void this.unlock();
   }
 }

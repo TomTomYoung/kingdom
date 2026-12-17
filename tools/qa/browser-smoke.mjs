@@ -77,10 +77,9 @@ try {
     let state = await save();
     assert.equal(Object.keys(state.world.tiles).length, 331);
     assert.equal(state.units['unit-1'].partyId, 'party-1');
-    assert.equal(await page.evaluate(() => window.qaAudioSources.length), 0, 'no autoplay');
+    await page.waitForSelector('#quick-sound[aria-pressed=true]');
     assert.equal(await page.locator('.formation-slot').count(), 9);
     assert.equal(await page.locator('#asset-status').innerText(), '');
-    await page.click('#audio-toggle');
     const musicReady = () => page.waitForFunction(() => window.qaAudioSources.filter((s) => s.loop && s.qaStarted && !s.qaStopped && !s.qaEnded && s.buffer?.duration > 0 && s.context.state === 'running').length === 1);
     await musicReady();
     await page.click('#audio-retry'); await musicReady();

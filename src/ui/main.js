@@ -758,9 +758,15 @@ for (const button of document.querySelectorAll('[data-produce]')) {
   button.before(row); row.append(name, button); if (buy) row.append(buy);
 }
 
-const gesture = () => { void audio.unlock(); };
-document.addEventListener('pointerdown', gesture, { capture: true });
-document.addEventListener('keydown', (event) => { gesture(); if (event.key === 'Escape') { event.preventDefault(); if (!hud.close()) deselect(); } });
+// On touch devices the first permitted activation can be the release.
+// Let the sound button handle its own click so it never unlocks then mutes.
+function gesture(event) {
+  if (audio.waiting && !event.target.closest?.('#quick-sound,#audio-toggle')) void audio.unlock();
+}
+for (const type of ['pointerdown','pointerup','touchend','click','keydown']) {
+  document.addEventListener(type,gesture,{capture:true,passive:true});
+}
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); if (!hud.close()) deselect(); } });
 document.querySelectorAll('[data-produce]').forEach((button) => { button.onclick = () => run(controller.setProduction(state, currentCity()?.id, button.dataset.produce, queueForSelection(currentCity(), button.dataset.produce)), `${allItems[button.dataset.produce].name}の生産を開始しました`); });
 document.querySelectorAll('[data-buy]').forEach((button) => { const item = allItems[button.dataset.buy]; button.textContent = `購入 ${item.purchaseOptions.gold}`; button.setAttribute('aria-label', `${item.name}を購入 · Gold ${item.purchaseOptions.gold}`); button.onclick = () => run(controller.purchaseItem(state, currentCity()?.id, button.dataset.buy), item.category === 'unit' ? `${item.name}を購入しました。${currentCity()?.name ?? ''}の待機Unitに追加しました` : `${item.name}を建設しました。生産キューを更新しました`); });
 $('#founding-settler').onchange = event => { selectedUnitId = event.target.value; renderInspection(); renderFounding(); };
@@ -848,24 +854,41 @@ $('#listen').onclick = () => {
   void audio.preview(library.value);
   updateAudioControls();
 };
+function updateSoundButtons() {
+  const ready=!audio.muted && !audio.waiting;
+  $('#quick-sound').textContent = audio.muted ? '音 OFF' : ready ? '音 ON' : '音を再生';
+  $('#quick-sound').setAttribute('aria-pressed',String(ready));
+  $('#audio-toggle').textContent = audio.muted ? '音声をオン' : ready ? '音声をオフ' : '音声を再生';
+  $('#audio-toggle').setAttribute('aria-pressed',String(ready));
+}
+audio.onPlaybackChange=updateSoundButtons;
 function updateAudioControls() {
   for(const [id,value] of [['music',audio.musicVolume],['effect',audio.effectVolume]]) {
     $('#'+id+'-volume').value=Math.round(value*100);
     $('#'+id+'-percent').textContent=Math.round(value*100)+'%';
   }
 
-  $('#quick-sound').textContent = audio.muted ? '音 OFF' : '音 ON';
-  $('#quick-sound').setAttribute('aria-pressed', String(!audio.muted));
-  $('#audio-toggle').textContent = audio.muted ? '音声をオン' : '音声をオフ'; $('#audio-toggle').setAttribute('aria-pressed', String(!audio.muted));
+  updateSoundButtons();
   $('#volume').value = Math.round(audio.volume * 100); $('#volume-value').textContent = `${Math.round(audio.volume * 100)}%`;
 }
-$('#audio-toggle').onclick = () => { void audio.setMuted(!audio.muted); updateAudioControls(); };
+$('#audio-toggle').onclick = () => {
+  if (audio.waiting) void audio.unlock();
+  else void audio.setMuted(!audio.muted);
+  updateAudioControls();
+};
 $('#audio-retry').onclick = () => { void audio.retry(); };
 $('#music-volume').oninput = $('#effect-volume').oninput = () => {
   audio.setMix(Number($('#music-volume').value)/100,Number($('#effect-volume').value)/100);updateAudioControls();
 };
 $('#volume').oninput = (event) => { audio.setVolume(Number(event.target.value) / 100); updateAudioControls(); };
-document.addEventListener('visibilitychange', () => audio.setHidden(document.hidden)); window.addEventListener('pagehide', () => { cancelAi(); audio.stop(); }); window.addEventListener('pageshow', scheduleAi); window.addEventListener('resize', () => map.draw());
+audio.hidden=document.hidden;
+document.addEventListener('visibilitychange', () => audio.setHidden(document.hidden));
+window.addEventListener('pagehide', () => { cancelAi(); audio.setHidden(true); });
+window.addEventListener('pageshow', event => {
+  if (event.persisted) audio.setHidden(document.hidden);
+  scheduleAi();
+});
+window.addEventListener('resize', () => map.draw());
 $('#quick-sound').onclick = () => $('#audio-toggle').click();
 $('#danger').onclick = () => {
   danger = !danger; intel = null;
@@ -942,5 +965,5 @@ if (isCrown(state)) {
 }
 let repaint;
 void assets.load({ onProgress: () => { cancelAnimationFrame(repaint); repaint = requestAnimationFrame(render); } }).then(() => {
-  render(); $('#asset-status').textContent = assets.failed.size ? '一部の画像を読み込めませんでした。簡易表示で続行します。' : ''; void audio.startMusic();
+  render(); $('#asset-status').textContent = assets.failed.size ? '一部の画像を読み込めませんでした。簡易表示で続行します。' : ''; void audio.unlock();
 });
