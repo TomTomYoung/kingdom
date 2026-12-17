@@ -70,6 +70,26 @@ try {
   await click('[data-inspect-land="0,0,0"]');
   for (const word of ['花崗岩','針葉樹林','生産 +3']) assert.match(await page.locator('#cell-content').textContent(),new RegExp(word.replace('+','\\+')));
   await shot('detail');
+  const checkNotes=async (terrain,rock)=>{
+    const notes=page.locator('#cell-content .land-notes');
+    const paragraphs=notes.locator('p');
+    assert.equal(await paragraphs.count(),2);
+    assert.ok(await paragraphs.first().isHidden());
+    await notes.locator('summary').click();
+    for (const [i,term] of [terrain,rock].entries()) {
+      const paragraph=paragraphs.nth(i);
+      assert.ok(await paragraph.isVisible());
+      assert.ok((await paragraph.innerText()).startsWith(term+'とは、'));
+    }
+    assert.ok(await notes.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await page.waitForFunction(()=>{
+      const panel=document.querySelector('#hud-drawer-body').getBoundingClientRect();
+      const box=document.querySelector('#cell-content .land-notes').getBoundingClientRect();
+      return box.top>=panel.top-1 && box.bottom<=panel.bottom+1;
+    });
+  };
+  await checkNotes('丘陵（きゅうりょう）','花崗岩（かこうがん）');
+  await shot('notes');
   const before=await save();
   assert.equal(before.world.landVersion,1);
   assert.deepEqual(before.cities['city-1'].priorityTiles,['0,0,0','-1,0,1']);
@@ -83,6 +103,8 @@ try {
   assert.equal(await page.locator('.land-sources div').count(),4);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
   await shot('mobile-detail');
+  await checkNotes('平地（へいち）','頁岩（けつがん）');
+  await shot('mobile-notes');
   await menu(); await page.selectOption('#game-mode','single');
   await page.selectOption('#land-mode','layers'); await page.fill('#land-seed','3024'); await click('#reset');
   await menu(); await click('#save');
@@ -95,7 +117,7 @@ try {
     assert.match(await page.locator('#message').textContent(),/ロードしました/);
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS • 12 overlays, 2 work priorities, cell detail, mobile, legacy map switch, save/load in all 10 modes');
+  console.log('PASS • 12 overlays, 2 work priorities, cell detail and glossary, mobile, legacy map switch, save/load in all 10 modes');
 } finally {
   await browser?.close();
   server.close();

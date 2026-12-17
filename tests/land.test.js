@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { landNotes } from '../src/ui/land-panel.js';
 import assert from 'node:assert/strict';
 import { createChronicleGameState,createTwoCityGameState,createSettlementGameState } from '../src/core/scenarios.js';
 import { createCrownGameState } from '../src/core/crown-scenario.js';
@@ -171,5 +173,16 @@ test('reject incomplete layers, unknown types, mismatched symbols, forged deposi
     s=>s.world.tiles[ruin].land.ley=false
   ]) {
     const s=structuredClone(base);mutate(s);assert.throws(()=>save(s),/セーブデータ/);
+  }
+});
+
+test('地形と地質の全項目に読み方と解説があり、資料と一致する', () => {
+  const guide=readFileSync(new URL('../doc/LAND.md',import.meta.url),'utf8');
+  const terms={...relief,...geology};
+  assert.deepEqual(Object.keys(landNotes).sort(),Object.keys(terms).sort());
+  for (const [id,{name}] of Object.entries(terms)) {
+    assert.ok(landNotes[id].startsWith(name+'（'),name);
+    assert.match(landNotes[id],/（[ぁ-んー]+）とは、.+。/);
+    assert.ok(guide.includes(landNotes[id]),name);
   }
 });

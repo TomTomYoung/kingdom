@@ -217,6 +217,9 @@
 .worker-row span { color:#e2c283; font-size:11px }
 .worker-row[data-work="自動"] b { color:#87dcbd }
 .worker-row[data-work="優先"] button { background:#214f4c; color:#fff2c5; border-color:#79d3b6 }
+.land-notes { margin:8px 0; background:#0c1b26; border:1px solid #46635b; border-radius:5px }
+.land-notes summary { cursor:pointer; color:#f6d38b; font-size:13px; font-weight:bold; padding:10px 12px }
+.land-notes p { margin:0 12px 12px; font-size:14px; line-height:1.75; color:#e1e9df; line-break:strict }
 .land-sources { display:grid; margin:7px 0; font-size:12px; line-height:1.55 }
 .land-sources div { display:grid; grid-template-columns:34px 1fr 1.5fr; align-items:center; gap:1px 4px; padding:6px; border-bottom:1px solid #315454 }
 .land-sources small { color:#8acdb7; font-size:11px }
