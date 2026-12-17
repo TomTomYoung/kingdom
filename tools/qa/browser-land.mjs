@@ -40,6 +40,32 @@ try {
     await menu(); await click('#save');
     return page.evaluate(()=>JSON.parse(localStorage.getItem('kingdom-chronicle-v1')));
   };
+  // The site root and scenario links must not need an explicit land=layers.
+  const mapPixels=()=>page.locator('#map').evaluate(c=>c.toDataURL());
+  const readSingle=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kingdom-m1-save')));
+  await page.goto(url+'?land=classic');
+  await page.waitForLoadState('networkidle');
+  assert.equal(await page.inputValue('#land-mode'),'classic');
+  assert.ok(await page.isHidden('#land-view'));
+  const legacyMap=await mapPixels();
+  await menu(); await click('#save');
+  const legacy=await readSingle();
+  assert.ok(!legacy.world.landVersion);
+  await page.goto(url);
+  await page.waitForLoadState('networkidle');
+  assert.equal(await page.inputValue('#game-mode'),'single');
+  assert.equal(await page.inputValue('#land-mode'),'layers');
+  assert.ok(await page.isVisible('#land-view'));
+  assert.ok(legacyMap!==await mapPixels(),'new game still displays legacy terrain');
+  await menu(); await click('#load');
+  assert.ok(await page.isHidden('#land-view'));
+  assert.match(await page.textContent('#message'),/従来の地図/);
+  await menu(); await click('#save');
+  assert.deepEqual((await readSingle()).world,legacy.world);
+  await click('#reset');
+  assert.ok(await page.isVisible('#land-view'));
+  await menu(); await click('#save');
+  assert.equal((await readSingle()).world.landVersion,1);
   await page.goto(url+'?mode=chronicle');
   await page.waitForSelector('[data-tech="文字"]');
   await click('#hud-close');
@@ -147,9 +173,17 @@ try {
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kingdom-m1-save')).seed),3024);
   await page.setViewportSize({width:1366,height:768});
   for(const mode of await page.locator('#game-mode option').evaluateAll(nodes=>nodes.map(n=>n.value))) {
-    await page.goto(url+'?mode='+mode+'&land=layers&seed=3024');
+    await page.goto(url+'?mode='+mode+'&seed=3024');
     await page.waitForSelector('#land-view');
-    await menu(); await click('#save');await click('#load');
+    assert.equal(await page.inputValue('#land-mode'),'layers',mode);
+    await menu(); await click('#save');
+    const game=mode==='chronicle' ? await page.evaluate(()=>JSON.parse(localStorage.getItem('kingdom-chronicle-v1'))) : await readSingle();
+    assert.equal(game.seed,3024,mode);
+    assert.equal(game.world.landVersion,1,mode);
+    const land=Object.values(game.world.tiles).filter(tile=>tile.terrainId!=='void');
+    assert.ok(land.length && land.every(tile=>tile.land?.relief && tile.land.geology && tile.land.vegetation),mode);
+    assert.ok(land.some(tile=>tile.land.deposit),mode);
+    await click('#load');
     assert.match(await page.locator('#message').textContent(),/ロードしました/);
   }
   assert.deepEqual(errors,[]);

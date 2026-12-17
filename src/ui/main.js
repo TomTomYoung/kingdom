@@ -70,10 +70,11 @@ const factories = {
   single: seed => createInitialGameState(seed, { startingParty: true }),
   crown: () => createCrownGameState($('#battle-seed').valueAsNumber, $('#difficulty').value, Number($('#crown-edition').value)),
 };
-const useLayers = mode => $('#land-mode').value==='layers' || (mode==='chronicle' && $('#land-mode').value==='auto');
+const landMode = $('#land-mode');
+const useLayers = () => landMode.value === 'layers';
 function newGame(mode = 'single', entrance = false) {
   controller.playerId = 'kingdom-1';
-  const layered = useLayers(mode);
+  const layered = useLayers();
   const seed = layered && mode!=='crown' && !entrance ? $('#land-seed').valueAsNumber : 117;
   const initial = enableTurnFlow(factories[mode](seed));
   if (layered) enableLand(initial);
@@ -86,14 +87,14 @@ const params = new URLSearchParams(window.location.search);
 if (Object.hasOwn(LEVELS, params.get('level'))) $('#difficulty').value = params.get('level');
 if (/^[1-9]\d{0,5}$/.test(params.get('seed'))) $('#battle-seed').value = params.get('seed');
 if (params.get('edition') === '1') $('#crown-edition').value = '1';
-if (['classic','layers'].includes(params.get('land'))) $('#land-mode').value=params.get('land');
+landMode.value = params.get('land') === 'classic' ? 'classic' : 'layers';
 $('#land-seed').value=$('#battle-seed').value;
 const describeMode = () => {
-  $('#land-settings').hidden = modePicker.value==='crown' || !useLayers(modePicker.value);
+  $('#land-settings').hidden = modePicker.value==='crown' || !useLayers();
   $('#load').textContent = modePicker.value==='chronicle' ? '年代記をロード' : 'ロード';
   $('#crown-settings').hidden = modePicker.value !== 'crown'; $('#mode-description').textContent = modePicker.value === 'crown' && $('#crown-edition').value === '1'
   ? '初版は名声24または全都市制圧で勝利。名声6・12・18で王印を獲得します。' : scenarios[modePicker.value]; };
-modePicker.onchange = $('#land-mode').onchange = $('#crown-edition').onchange = describeMode;
+modePicker.onchange = landMode.onchange = $('#crown-edition').onchange = describeMode;
 describeMode();
 const atEntrance = modePicker.value==='chronicle' && params.get('expedition')==='1';
 let state = atEntrance ? prepareExpedition(newGame('chronicle',true)) : newGame(modePicker.value), selectedPartyId = 'party-1', selectedUnitId = 'unit-1', selectedTileKey = state.parties['party-1']?.location ?? '0,0,0', hoveredKey = null, reachable = new Map(), selectedEnemyId = null, selectedCityId = 'city-1';
@@ -812,16 +813,19 @@ function loadSave(slot) {
     const save = storage?.getItem(slot); if (!save) return reject('セーブデータがありません');
     const restored = enableTurnFlow(restoreGameState(save));
     awards = null; destinations.clear(); effects.clear(); audio.stop(); $('#achievement').hidden = true;
-    $('#land-mode').value = restored.world.landVersion?'layers':'classic';
+    // Loaded games own their terrain. A legacy save must not opt future games out of layers.
+    if (restored.world.landVersion) {
+      landMode.value = 'layers';
+      $('#land-seed').value = restored.seed;
+    }
     $('#land-view').value = 'natural';
-    if (restored.world.landVersion) $('#land-seed').value=restored.seed;
     if (isCrown(restored)) { $('#crown-edition').value = restored.crown.version; $('#difficulty').value = restored.crown.level; $('#battle-seed').value = restored.seed; }
     hud.close(false); contextKind = 'city'; cancelAi(); directing = null; state = restored; chroniclePanel.reset(); controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; modePicker.value = Object.hasOwn(factories, state.scenarioId) ? state.scenarioId : state.turnOrder.length > 1 ? 'duel' : 'single'; selectedPartyId = null; selectedUnitId = null; selectedTileKey = homeLocation(); hoveredKey = null;
-    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render(); map.focus(selectedTileKey); describeMode(); if (state.chronicle) hud.open('research'); show('セーブをロードしました'); void audio.play('se-load'); scheduleAi();
+    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render(); map.focus(selectedTileKey); describeMode(); if (state.chronicle) hud.open('research'); show(state.world.landVersion ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
   } catch (error) { state = before; ({ selectedCityId, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, selectedEnemyId, contextKind } = selection); controller.playerId = selection.playerId; render(); reject(error.message || 'セーブをロードできませんでした'); }
 };
 $('#reset').onclick = () => {
-  if (modePicker.value!=='crown' && useLayers(modePicker.value) && (!$('#land-seed').value || !$('#land-seed').reportValidity())) {
+  if (modePicker.value!=='crown' && useLayers() && (!$('#land-seed').value || !$('#land-seed').reportValidity())) {
     reject('地図番号には1から999999の整数を入れてください。'); return;
   }
   if (modePicker.value === 'crown' && (!$('#battle-seed').value || !$('#battle-seed').reportValidity())) {
@@ -907,6 +911,7 @@ $('#danger').onclick = () => {
 function replayCrown(same) {
   if (!isCrown(state) || !state.gameResult) return;
   modePicker.value = 'crown';
+  if (same) landMode.value = state.world.landVersion ? 'layers' : 'classic';
   $('#crown-edition').value = state.crown.version;
   $('#difficulty').value = state.crown.level;
   $('#battle-seed').value = same ? state.seed : 1 + (state.seed + Math.floor(Math.random() * 999998)) % 999999;

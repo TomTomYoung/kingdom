@@ -45,7 +45,8 @@ try {
   installHudNavigation(page);
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('favicon.ico')) failures.push(response.url()); });
-  await page.goto(`http://127.0.0.1:${server.address().port}`);
+  // Historical yield snapshots use the original map, without live worker forecasts.
+  await page.goto(`http://127.0.0.1:${server.address().port}/?land=classic`);
   await page.waitForFunction(() => document.querySelector('#resources img'));
   const save = async () => { await page.click('#save'); return page.evaluate(() => JSON.parse(localStorage.getItem('kingdom-m1-save'))); };
   const load = async value => { prepareTurnFixture(value); await page.evaluate(s => localStorage.setItem('kingdom-m1-save', JSON.stringify(s)), value); await page.click('#load'); };
