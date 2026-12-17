@@ -1,3 +1,5 @@
+import { landPreview } from './land-art.js';
+import { openGuide } from './field-guide.js';
 import { symbolIcon, yieldNames } from './yield-symbols.js';
 import { tileYields } from '../systems/yield-system.js';
 import { landName } from '../world/land.js';
@@ -42,7 +44,14 @@ export class InspectionView {
       this.draft = new Set([...this.draft].filter((id) => eligible.some((u) => u.id === id)));
       if (unitId !== this.lastUnitId && this.draft.size < 5 && eligible.some((u) => u.id === unitId)) this.draft.add(unitId);
       this.lastUnitId = unitId;
-      const title = node('div', undefined, 'inspection-heading'); title.append(this.assets.icon(`terrain-${tile.terrainId}`, 'terrain-art'), node('div', `${landName(tile)} · (${tile.q}, ${tile.r}, ${tile.s})`)); this.tileRoot.append(title);
+      const title = node('div', undefined, 'inspection-heading');
+      let thumbnail;
+      if (tile.land) {
+        thumbnail = button('', () => openGuide(tile,unit?.typeId));
+        thumbnail.className = 'guide-link'; thumbnail.setAttribute('aria-label','この景観を図鑑で見る');
+        thumbnail.append(landPreview(tile));
+      } else thumbnail = this.assets.icon(`terrain-${tile.terrainId}`, 'terrain-art');
+      title.append(thumbnail, node('div', `${landName(tile)} · (${tile.q}, ${tile.r}, ${tile.s})`)); this.tileRoot.append(title);
       this.tileRoot.append(facts([['所有国', state.kingdoms[tile.ownerId]?.name ?? '未所有'], ['所属都市', state.cities[tile.territoryCityId]?.name ?? 'なし'], ['都市中心', city?.name ?? 'なし'], ['収集時の作業', Object.values(state.cities).filter(c => c.workedTiles.includes(tile.key)).map(c => c.name).join('、') || 'なし'], ['進入コスト', terrainMovementCost(tile) ?? '進入不可']]));
       if (tile.land) renderSources(this.tileRoot,state,tile,playerId);
       const district=districtAt(state,tile.key);
@@ -80,7 +89,7 @@ export class InspectionView {
           }; checkboxes.push(input); row.append(input);
         }
         const select = button(`${unitName(u)} ${u.id} · HP ${u.currentHp}/${u.maxHp} · ${u.partyId ? partyName(state.parties[u.partyId]) : isActiveUnit(u) ? '待機' : '戦闘不能の記録（占有なし）'}`, () => this.callbacks.onUnit(u.id), { inspectUnit: u.id });
-        select.setAttribute('aria-pressed', String(u.id === unitId)); row.append(select); roster.append(row);
+        select.prepend(this.assets.icon('unit-'+u.typeId)); select.setAttribute('aria-pressed', String(u.id === unitId)); row.append(select); roster.append(row);
       }
       this.tileRoot.append(roster);
       if (!units.length) this.tileRoot.append(node('p', '駐留しているUnitはいません。', 'hint'));
@@ -95,7 +104,10 @@ export class InspectionView {
     }
     if (!unit) { this.unitRoot.append(node('p', '地図の駒、駐留一覧、または部隊配置からUnitを選択してください。', 'hint')); return; }
     const unitParty = state.parties[unit.partyId], title = node('div', undefined, 'inspection-heading');
-    title.append(this.assets.icon(`unit-${unit.typeId}`, 'unit-art'), node('div', `${unitName(unit)} · ${unit.id}`)); this.unitRoot.append(title);
+    const face = button('', () => openGuide(tile,unit.typeId,true));
+    face.className = 'guide-link'; face.setAttribute('aria-label','この兵種を図鑑で見る');
+    face.append(this.assets.icon('unit-'+unit.typeId, 'unit-art'));
+    title.append(face, node('div', `${unitName(unit)} · ${unit.id}`)); this.unitRoot.append(title);
     const slot = unitParty && Object.entries(unitParty.formation).find(([, id]) => id === unit.id)?.[0];
     const slotLabel = slot?.replace('front', '前列').replace('middle', '中列').replace('rear', '後列').replace('left', '左').replace('center', '中央').replace('right', '右').replace('-', '・');
     this.unitRoot.append(facts([

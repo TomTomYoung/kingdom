@@ -1,3 +1,4 @@
+import { portrait } from './unit-art.js';
 import { ruin, allItems } from '../core/chronicle.js';
 import { isActiveUnit } from '../models/party.js';
 import { planMarch } from '../systems/movement-system.js';
@@ -18,7 +19,7 @@ const funds = r=>[['金貨',r.gold-(r.fee??0)],['科学',r.science],['魔力',r.
 const ambient = '<canvas width="314" height="142" aria-hidden="true"></canvas>';
 function roster(state,party) {
   const units=members(state,party);
-  return `<div class="exp-units">${units.map(u=>`<div><span>${nameOf(u)}</span>
+  return `<div class="exp-units">${units.map(u=>`<div><span data-portrait="${esc(u.typeId)}">${nameOf(u)}</span>
     <b>${u.currentHp}</b><i><em style="width:${100*u.currentHp/u.maxHp}%"></em></i></div>`).join('')}</div>`;
 }
 function support(b) {
@@ -173,6 +174,7 @@ export function renderExpedition(panel,state,city,tabs) {
     <div class="exp-note" role="status">${run?'遠征中は地上の時間が止まります。メニューで途中保存できます。':esc(panel.message||'洞口は首都から東へ2マス。遠征隊を選んでください。')}</div>
   </div>`;
   cavern(root.querySelector('canvas'),run?.floor??1);
+  for(const label of root.querySelectorAll('[data-portrait]'))label.prepend(portrait(label.dataset.portrait));
   if (run) root.querySelectorAll('[data-track]').forEach(el=>{el.disabled=el.dataset.track!=='expedition';});
   const picker=root.querySelector('#exp-party');
   const render=()=>panel.render(state,city);

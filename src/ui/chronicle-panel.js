@@ -1,3 +1,4 @@
+import { portrait } from './unit-art.js';
 import { relief, landYields, landName, geology } from '../world/land.js';
 import { renderExpedition } from './expedition-panel.js';
 import { expeditionEffect } from '../systems/expedition-data.js';
@@ -188,6 +189,7 @@ export class ChroniclePanel {
       <small role="status">${text(this.message||'未行動を保留し、研究か生産の完了まで最大12ターン進めます。')}</small></div>
       ${btn('advance','yes','次の完成まで進む','primary',!Object.values(c.goals).some(Boolean)&&!k.cityIds.some(x=>state.cities[x].production.currentItemId))}</footer></div>`;
     const scroll=root.querySelector('.chron-scroll');
+    if (!node && plans.get(this.chosen)?.kind==='unit') root.querySelector('.chron-info h2').prepend(portrait(itemId(this.chosen)));
     const list=()=>{
       const result=items.filter(p=>{
         if(!p.name.includes(this.filter.trim())) return false;
@@ -198,6 +200,9 @@ export class ChroniclePanel {
         const status=city.buildings.includes(itemId(p.name))?'建設済み':unmet(c,city,p.name).length?'未解禁':'条件達成';
         return btn('pick',p.name,`<b>${p.name}</b><small>${groups[p.kind]} · ${status}</small>`,this.chosen===p.name?'selected':'');
       }).join('')||'候補なし'}</div>`;
+      for(const btn of scroll.querySelectorAll('[data-pick]')){
+        if(plans.get(btn.dataset.pick)?.kind==='unit')btn.prepend(portrait(itemId(btn.dataset.pick)));
+      }
     };
     if(shelf) {
       list();

@@ -1,3 +1,4 @@
+import { depositIcon } from './land-art.js';
 import { sources, landYields, landName, geology, deposits } from '../world/land.js';
 import { districtAt } from '../core/chronicle.js';
 import { forecastCity } from '../systems/yield-system.js';
@@ -31,8 +32,10 @@ export function renderSources(root, state, tile, playerId) {
   const list=node('div','','land-sources');
   for(const [i,p] of parts.entries()) {
     const row=node('div','');
+    const name=node('b',p.name);
+    if(i>=3) name.prepend(depositIcon(p===deposits[tile.land.deposit]?tile.land.deposit:'ley'));
     row.append(node('small',['地形','地質','植生'][i] ?? (p===deposits[tile.land.deposit]?'地下':'魔法')),
-      node('b',p.name),node('span',p.resource),node('strong',amounts(p.yields)));
+      name,node('span',p.resource),node('strong',amounts(p.yields)));
     list.append(row);
   }
   const notes=node('details','','land-notes');
