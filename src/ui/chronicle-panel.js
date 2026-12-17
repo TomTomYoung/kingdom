@@ -1,3 +1,4 @@
+import { relief, landYields, landName, geology } from '../world/land.js';
 import { renderExpedition } from './expedition-panel.js';
 import { expeditionEffect } from '../systems/expedition-data.js';
 import { Hex } from '../world/hex.js';
@@ -8,7 +9,7 @@ import { forecastCity, adjacency } from '../systems/yield-system.js';
 import { queueForSelection } from './production-queue.js';
 
 const groups={unit:'兵種',district:'区画',building:'区画施設',city:'都市施設'};
-const stats={food:'食料',science:'科学',production:'生産',gold:'金貨',culture:'文化',mana:'魔力'};
+const stats={religion:'信仰',food:'食料',science:'科学',production:'生産',gold:'金貨',culture:'文化',mana:'魔力'};
 const tone={T:'#76dfcf',M:'#c0a5ff',C:'#f1b866'};
 const names=Object.keys(tracks);
 const techs=[...knowledge.values()], items=[...plans.values()];
@@ -88,7 +89,7 @@ function siteMap(state,city,tiles,selected) {
   const left=Math.min(...xs)-36,top=Math.min(...ys)-40;
   return `<svg class="chron-land" aria-label="区画の候補地" viewBox="${left} ${top} ${Math.max(...xs)-left+36} ${Math.max(...ys)-top+40}">`+
     places.map(({t,x,y})=>{
-      const label=t.cityId?'都市':t.key===ruin?'迷宮':districtAt(state,t.key)?.slice(0,2)??ground[t.terrainId];
+      const label=t.cityId?'都市':t.key===ruin?'迷宮':districtAt(state,t.key)?.slice(0,2)??(t.land?relief[t.land.relief].name:ground[t.terrainId]);
       return `<g transform="translate(${x} ${y})" ${allowed.has(t.key)?'data-land="'+text(t.key)+'"':''} class="${selected===t.key?'chosen':''}">
         <polygon points="0,-36 31,-18 31,18 0,36 -31,18 -31,-18"/><text y="6">${label}</text></g>`;
     }).join('')+'</svg>';
@@ -102,9 +103,11 @@ function placement(state,city,p,selected) {
   const score=x=>Object.values(adjacency(state,p.name,x.key)).reduce((a,b)=>a+b,0)-Number(worked.includes(x.key));
   tiles.sort((a,b)=>score(b)-score(a));
   if (!tiles.some(x=>x.key===selected)) selected=tiles[0].key;
+  const site=state.world.tiles[selected];
   return `<h3>建設地を選ぶ　<span>区画 ${slots}/${districtCap(city)}</span></h3>
     ${siteMap(state,city,tiles,selected)}
-    <div class="chron-lot"><select aria-label="建設候補地" id="chron-site">${tiles.map(x=>`<option value="${text(x.key)}" ${x.key===selected?'selected':''}>${ground[x.terrainId]} ${text(x.key)}　${worked.includes(x.key)?'作業中':'空地'} ${rateText(adjacency(state,p.name,x.key))}</option>`).join('')}</select>
+    ${site.land?`<p>${landName(site)}・${geology[site.land.geology].name}　${worked.includes(selected)?'作業中':'未作業'}<br>土地の産出　${rateText(landYields(site))}　${city.priorityTiles?.includes(selected)?'着工で優先指定を解除':''}</p>`:''}
+    <div class="chron-lot"><select aria-label="建設候補地" id="chron-site">${tiles.map(x=>`<option value="${text(x.key)}" ${x.key===selected?'selected':''}>${landName(x)} ${text(x.key)}　${worked.includes(x.key)?'作業中':'空地'} ${rateText(adjacency(state,p.name,x.key))}</option>`).join('')}</select>
     ${btn('place',p.name,'着工','primary')}</div><p>着工時に作業地から外れます。現在の生産は次の予約へ移ります。</p>`;
 }
 function itemInfo(p,state,city,selected) {

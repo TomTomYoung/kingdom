@@ -33,6 +33,7 @@ function collectRound(state, events) {
       recoverCityDefense(state, city, events);
       applyProduction(state, city, Math.max(0, city.yieldSummary.production + (rates?.production ?? 0)), events);
       kingdom.stockpiles.gold += city.yieldSummary.gold; kingdom.stockpiles.mana += city.yieldSummary.mana;
+      if (state.world.landVersion) kingdom.progress.religion += city.yieldSummary.religion;
       kingdom.progress.science += city.yieldSummary.science; kingdom.progress.culture += city.yieldSummary.culture;
       city.localCultureProgress += city.yieldSummary.culture;
       while (city.localCultureProgress >= RULESET.cultureExpansionCost) {

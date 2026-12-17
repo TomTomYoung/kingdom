@@ -1,3 +1,4 @@
+import { landYields } from '../world/land.js';
 import { RULESET } from './ruleset.js';
 import { COMMAND_TYPES, createParty, reinforceParty, setFormation, setGuardOrder, moveParty, foundCity, purchaseCityItem, setCityProduction } from './commands.js';
 import { isActiveUnit, occupiesMapTile } from '../models/party.js';
@@ -48,7 +49,7 @@ function safety(state, playerId) {
 // moving distance score. The whole visible map is used (fog is not implemented).
 export function settlementSiteScore(state, key, playerId) {
   const land = Hex.range(Hex.fromKey(key), 1).map(h => state.world.tiles[h.key]).filter(t => t && t.ownerId === null && t.territoryCityId === null && t.terrainId !== 'void');
-  const value = land.reduce((sum, t) => { const y = RULESET.terrain[t.terrainId].yields; return sum + 3 * y.food + 2 * y.production + y.gold + y.science; }, 0);
+  const value = land.reduce((sum, t) => { const y = landYields(t); return sum + 3 * y.food + 2 * y.production + y.gold + y.science; }, 0);
   const nearest = Math.min(...citiesFor(state, playerId).map(c => distance(c.centerHex, key)));
   return value - 2 * nearest;
 }
@@ -68,7 +69,7 @@ export function findSettlementSite(state, playerId, party) {
     for (let direction = 0; direction < 6; direction++) {
       const key = Hex.fromKey(current.key).neighbor(direction).key;
       if (visited.has(key) || occupied.has(key) || !guard.safe(key)) continue;
-      const step = terrainMovementCost(state.world.tiles[key].terrainId), cost = current.cost + step;
+      const step = terrainMovementCost(state.world.tiles[key]), cost = current.cost + step;
       if (step > party.movementMaximum || cost > policy.maxPathCost || cost >= (costs.get(key) ?? Infinity)) continue;
       costs.set(key, cost); queue.push({ key, cost, path: [...current.path, key] });
     }
@@ -122,7 +123,7 @@ export function chooseExpeditionCommand(state, playerId, commandId) {
       continue;
     }
     const prefix = []; let budget = party.movementRemaining;
-    for (const key of site.path) { const cost = terrainMovementCost(state.world.tiles[key].terrainId); if (cost > budget) break; prefix.push(key); budget -= cost; }
+    for (const key of site.path) { const cost = terrainMovementCost(state.world.tiles[key]); if (cost > budget) break; prefix.push(key); budget -= cost; }
     if (prefix.length && validatePartyPath(state, party, prefix).ok) return moveParty(playerId, state.currentTurn, party.id, prefix, commandId);
   }
   for (const unit of ownUnits.filter(u => u.partyId === null && settler(u))) {

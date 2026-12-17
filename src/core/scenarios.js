@@ -1,3 +1,4 @@
+import { enableLand } from '../systems/land-system.js';
 import { initialChronicle, ruin } from './chronicle.js';
 import { initializeUnitAbilities } from './abilities.js';
 import { initializeCityDefense } from '../models/city-defense.js';
@@ -30,7 +31,7 @@ export function createSettlementGameState(seed = 117) {
 }
 
 // Independent, untimed single-player campaign. Never upgrade an existing save.
-export function createChronicleGameState(seed = 117) {
+export function createChronicleGameState(seed = 117, { layers = true } = {}) {
   const state = createSettlementGameState(seed);
   state.scenarioId = 'chronicle';
   delete state.researchVersion;
@@ -39,7 +40,7 @@ export function createChronicleGameState(seed = 117) {
   state.world.tiles[ruin].terrainId = 'arcane';
   state.cityDefenseVersion = 1;
   initializeCityDefense(state, state.cities['city-1']);
-  return state;
+  return layers ? enableLand(state) : state;
 }
 
 export function createAiSkirmishGameState(seed = 117) {

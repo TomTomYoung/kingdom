@@ -1,9 +1,13 @@
+import { enableLand } from '../systems/land-system.js';
+import { installYieldControls } from './yield-symbols.js';
+import { landName, geology } from '../world/land.js';
+import { renderWorkers, amounts } from './land-panel.js';
 import { expeditionOrders } from '../systems/expedition-data.js';
 import { prepareExpedition } from '../core/expedition-start.js';
 import { packChronicle } from '../core/chronicle-save.js';
 import { ChroniclePanel } from './chronicle-panel.js';
-import { allItems } from '../core/chronicle.js';
-import { forecastCity } from '../systems/yield-system.js';
+import { allItems, districtAt } from '../core/chronicle.js';
+import { forecastCity, tileYields } from '../systems/yield-system.js';
 import { marchOrders } from './march-orders.js';
 import { revised, council, policies } from '../systems/council.js';
 import { SCORE_BANK } from '../audio/scores.js';
@@ -61,13 +65,18 @@ const factories = {
   'ai-conquest': createAiConquestGameState, 'ai-reinforcements': createAiReinforcementGameState,
   'ai-skirmish': createAiSkirmishGameState, 'two-cities': createTwoCityGameState,
   'ranged-duel': createRangedDuelGameState, duel: createDuelGameState, settlement: createSettlementGameState,
-  chronicle: createChronicleGameState,
+  chronicle: seed => createChronicleGameState(seed,{ layers:false }),
   single: seed => createInitialGameState(seed, { startingParty: true }),
   crown: () => createCrownGameState($('#battle-seed').valueAsNumber, $('#difficulty').value, Number($('#crown-edition').value)),
 };
-function newGame(mode = 'single') {
+const useLayers = mode => $('#land-mode').value==='layers' || (mode==='chronicle' && $('#land-mode').value==='auto');
+function newGame(mode = 'single', entrance = false) {
   controller.playerId = 'kingdom-1';
-  const initial = enableTurnFlow(factories[mode](117));
+  const layered = useLayers(mode);
+  const seed = layered && mode!=='crown' && !entrance ? $('#land-seed').valueAsNumber : 117;
+  const initial = enableTurnFlow(factories[mode](seed));
+  if (layered) enableLand(initial);
+  $('#land-view').value='natural';
   return RuleSystem.execute(initial, controller.startTurn(initial)).state;
 }
 const modePicker = $('#game-mode');
@@ -76,15 +85,19 @@ const params = new URLSearchParams(window.location.search);
 if (Object.hasOwn(LEVELS, params.get('level'))) $('#difficulty').value = params.get('level');
 if (/^[1-9]\d{0,5}$/.test(params.get('seed'))) $('#battle-seed').value = params.get('seed');
 if (params.get('edition') === '1') $('#crown-edition').value = '1';
+if (['classic','layers'].includes(params.get('land'))) $('#land-mode').value=params.get('land');
+$('#land-seed').value=$('#battle-seed').value;
 const describeMode = () => {
+  $('#land-settings').hidden = modePicker.value==='crown' || !useLayers(modePicker.value);
   $('#load').textContent = modePicker.value==='chronicle' ? '年代記をロード' : 'ロード';
   $('#crown-settings').hidden = modePicker.value !== 'crown'; $('#mode-description').textContent = modePicker.value === 'crown' && $('#crown-edition').value === '1'
   ? '初版は名声24または全都市制圧で勝利。名声6・12・18で王印を獲得します。' : scenarios[modePicker.value]; };
-modePicker.onchange = $('#crown-edition').onchange = describeMode;
+modePicker.onchange = $('#land-mode').onchange = $('#crown-edition').onchange = describeMode;
 describeMode();
 const atEntrance = modePicker.value==='chronicle' && params.get('expedition')==='1';
-let state = atEntrance ? prepareExpedition(newGame('chronicle')) : newGame(modePicker.value), selectedPartyId = 'party-1', selectedUnitId = 'unit-1', selectedTileKey = state.parties['party-1']?.location ?? '0,0,0', hoveredKey = null, reachable = new Map(), selectedEnemyId = null, selectedCityId = 'city-1';
+let state = atEntrance ? prepareExpedition(newGame('chronicle',true)) : newGame(modePicker.value), selectedPartyId = 'party-1', selectedUnitId = 'unit-1', selectedTileKey = state.parties['party-1']?.location ?? '0,0,0', hoveredKey = null, reachable = new Map(), selectedEnemyId = null, selectedCityId = 'city-1';
 const destinations = new Map();
+let nextWork = [];
 let march = null, danger = false, intel, intelState, intelParty, noticeTimer;
 let aiTimer = null, aiGeneration = 0, aiError = null, contextKind = 'party';
 const isAiTurn = () => !state.gameResult && state.phase === 'PLAYER_ACTION' && state.kingdoms[state.activePlayerId].controllerType === 'ai';
@@ -92,7 +105,7 @@ const canAct = () => !state.gameResult && state.phase === 'PLAYER_ACTION' && sta
 const viewerId = () => state.kingdoms[state.activePlayerId].controllerType === 'ai' ? state.turnOrder.find(id => state.kingdoms[id].controllerType === 'human') ?? state.activePlayerId : state.activePlayerId;
 const currentCity = () => state.cities[state.kingdoms[controller.playerId].cityIds.includes(selectedCityId) ? selectedCityId : state.kingdoms[controller.playerId].cityIds[0]];
 const homeLocation = () => currentCity()?.centerHex ?? Object.values(state.parties).find(p => p.ownerId === controller.playerId)?.location ?? Object.keys(state.world.tiles)[0];
-const labels = { food: '食料', production: '生産', gold: 'Gold', science: '科学', mana: 'Mana', religion: '宗教', culture: '文化', popularSupport: '人心' };
+const labels = { food: '食料', production: '生産', gold: 'Gold', science: '科学', mana: 'Mana', religion: '信仰', culture: '文化', popularSupport: '人心' };
 const assetId = (name) => `icon-${name === 'popularSupport' ? 'popular-support' : name}`;
 const show = (message) => { $('#message').textContent = message; $('#message').title = message; };
 
@@ -107,6 +120,8 @@ const map = new MapView($('#map'), $('#minimap'), assets, {
   onHover: (key) => { if (key !== hoveredKey) { hoveredKey = key; updateHover(); drawMap(); } },
   onCameraChange: (camera) => { $('#map-zoom').textContent = `${camera.zoom * 100}%`; $('#zoom-in').disabled = camera.zoom === 3; $('#zoom-out').disabled = camera.zoom === 1; },
 });
+$('#land-view').onchange = () => drawMap();
+installYieldControls(storage,()=>{ updateHover(); drawMap(); });
 const effects = new MapEffects($('#effects'), map.camera);
 const inspection = new InspectionView($('#cell-content'), $('#unit-content'), assets, {
   onMove: moveTo, onParty: selectParty, onUnit: selectUnit, onCreate: createParty,
@@ -435,13 +450,14 @@ function drawMap() {
     intel = mapIntel(state, controller.playerId, selectedPartyId, danger);
     intelState = state; intelParty = selectedPartyId;
   }
-  map.setState(state, { march, intel, cityMode: contextKind === 'city', playerId: controller.playerId, selectedCityId: currentCity()?.id ?? null, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable, targetPartyId: selectedEnemyId, candidates: new Set(getTerritoryCandidates(state, currentCity()).map((t) => t.key)) });
+  $('#land-view').hidden = !state.world.landVersion;
+  map.setState(state, { worked:nextWork, yieldMode:$('#yield-mode').value, landView:$('#land-view').value, march, intel, cityMode: contextKind === 'city', playerId: controller.playerId, selectedCityId: currentCity()?.id ?? null, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable, targetPartyId: selectedEnemyId, candidates: new Set(getTerritoryCandidates(state, currentCity()).map((t) => t.key)) });
 }
 function renderInspection() {
   inspection.render({ state, playerId: controller.playerId, cityId: currentCity()?.id ?? null, tileKey: selectedTileKey, unitId: selectedUnitId, partyId: selectedPartyId, reachable });
   renderCapture();
   const tile = state.world.tiles[selectedTileKey], route = reachable.get(selectedTileKey);
-  $('#map-selection-name').textContent = tile ? `${RULESET.terrain[tile.terrainId].name} (${tile.q}, ${tile.r}, ${tile.s})` : 'セルを選択してください';
+  $('#map-selection-name').textContent = tile ? `${landName(tile)} (${tile.q}, ${tile.r}, ${tile.s})` : 'セルを選択してください';
   const party = state.parties[selectedPartyId];
   march = canAct() && isCrown(state) && contextKind === 'party' && party?.ownerId === controller.playerId && !route
     ? planMarch(state, party, selectedTileKey) : null;
@@ -480,7 +496,14 @@ function updateHover() {
       (forces ? '　周辺戦力 ' + forces['kingdom-1'] + ' 対 ' + forces['kingdom-2'] : '');
     return;
   }
-  $('#tile-info').textContent = tile ? `${RULESET.terrain[tile.terrainId].name} (${tile.q}, ${tile.r}, ${tile.s}) · ${reachable.has(tile.key) ? `移動力 ${reachable.get(tile.key).cost}で到達可能` : `進入コスト ${terrainMovementCost(tile.terrainId) ?? '通行不可'}`} · クリックで詳細` : window.matchMedia('(pointer: coarse)').matches ? 'タップで詳細・ドラッグで移動' : '左クリック：セル・駒を確認 ／ 右クリック：選択部隊を移動 ／ ドラッグ：地図を移動';
+  if (tile && (tile.land || $('#yield-mode').value!=='off')) {
+    const district=districtAt(state,tile.key);
+    const name=district || landName(tile)+(tile.land?' · '+geology[tile.land.geology].name:'');
+    const output=amounts(tileYields(state,tile,district));
+    $('#tile-info').textContent = name+' ／ '+(output==='加算なし'?'産出なし':output)+' ／ 移動 '+(terrainMovementCost(tile) ?? '不可');
+    return;
+  }
+  $('#tile-info').textContent = tile ? `${landName(tile)} (${tile.q}, ${tile.r}, ${tile.s}) · ${reachable.has(tile.key) ? `移動力 ${reachable.get(tile.key).cost}で到達可能` : `進入コスト ${terrainMovementCost(tile) ?? '通行不可'}`} · クリックで詳細` : window.matchMedia('(pointer: coarse)').matches ? 'タップで詳細・ドラッグで移動' : '左クリック：セル・駒を確認 ／ 右クリック：選択部隊を移動 ／ ドラッグ：地図を移動';
 }
 function stat(name, value) {
   const node = document.createElement('div'); node.className = 'stat';
@@ -504,6 +527,13 @@ function selectCity(id, focus = true) {
   void audio.play('se-ui-select');
 }
 function renderCityDetails(city) {
+  const projected = isCrown(state) || !!state.world.landVersion || !!state.chronicle;
+  renderWorkers($('#worker-panel'),state,city,canAct(),payload=>{
+    run(command('SetWorkPriority',controller.playerId,state.currentTurn,payload,controller.nextId(state)),
+      payload.priority?'作業先を優先指定しました':'優先指定を解除しました');
+  },key=>{
+    selectedTileKey=key; renderInspection(); map.focus(key); drawMap(); hud.open('cell');
+  });
   const selector = $('#city-select'); selector.replaceChildren(); selector.disabled = !city;
   if (!city) {
     $('#city-territory').textContent = '都市を所有していません。'; $('#production-city').textContent = '生産・購入できる都市がありません。';
@@ -513,7 +543,7 @@ function renderCityDetails(city) {
     const option = document.createElement('option'); option.value = id; option.textContent = state.cities[id].name; option.selected = id === city.id; selector.append(option);
   }
   const territory = Object.values(state.world.tiles).filter(tile => tile.ownerId === city.ownerId && tile.territoryCityId === city.id);
-  $('#city-territory').textContent = `所属領土 ${territory.length}セル · ${isCrown(state) ? '次回の作業' : '収集時の作業'} ${city.workedTiles.length}セル`;
+  $('#city-territory').textContent = `所属領土 ${territory.length}セル · ${projected ? '次回の作業' : '収集時の作業'} ${city.workedTiles.length}セル`;
   $('#production-city').textContent = `${city.name}の生産・購入`;
   const root = $('#city-yield-details'); root.replaceChildren();
   const add = (tag, text, className) => { const element = document.createElement(tag); element.textContent = text; if (className) element.className = className; root.append(element); return element; };
@@ -526,10 +556,10 @@ function renderCityDetails(city) {
     return;
   }
   const collected = breakdown.tiles;
-  add('p', isCrown(state) ? '次の精算で作業する予定のタイルです。領土と人口が変わると作業先も変わります。' : '作業先は自動で選びます。表示は収集時の記録です。取得した領土や建物、増えた人口は次のターンの収集に反映されます。', 'hint');
-  add('h3', isCrown(state) ? '次の精算の作業タイル' : '収集時の作業タイル');
+  add('p', projected ? '次の精算で作業する予定のタイルです。領土と人口が変わると作業先も変わります。' : '作業先は自動で選びます。表示は収集時の記録です。取得した領土や建物、増えた人口は次のターンの収集に反映されます。', 'hint');
+  add('h3', projected ? '次の精算の作業タイル' : '収集時の作業タイル');
   for (const entry of collected) {
-    const button = add('button', `${RULESET.terrain[entry.terrainId]?.name ?? entry.terrainId} (${entry.tileKey}) · ${describe(entry.yields)}`, 'secondary city-work-tile');
+    const button = add('button', `${state.world.tiles[entry.tileKey]?.land ? landName(state.world.tiles[entry.tileKey]) : RULESET.terrain[entry.terrainId]?.name ?? entry.terrainId} (${entry.tileKey}) · ${describe(entry.yields)}`, 'secondary city-work-tile');
     button.type = 'button'; button.dataset.workedTile = entry.tileKey;
     button.onclick = () => { selectedTileKey = entry.tileKey; renderInspection(); drawMap(); map.focus(entry.tileKey); };
   }
@@ -544,7 +574,7 @@ function renderCityDetails(city) {
     const rates = council(state,state.kingdoms[city.ownerId]);
     add('p', '国是と人心による補正　食料 +' + rates.food + '、生産 ' + (rates.production >= 0 ? '+' : '') + rates.production,'city-yield-line');
   }
-  add('p', `${revised(state) ? '都市の基礎産出' : '収集合計'}: ${describe(city.yieldSummary)}`, 'city-yield-total');
+  add('p', `${revised(state) ? '都市の基礎産出' : projected ? '次の精算の合計' : '収集合計'}: ${describe(city.yieldSummary)}`, 'city-yield-total');
 }
 
 function captureTarget() { return state.cities[state.world.tiles[selectedTileKey]?.cityId] ?? state.cities[state.world.tiles[state.parties[selectedPartyId]?.location]?.cityId]; }
@@ -582,6 +612,7 @@ function render() {
   const k = state.kingdoms[controller.playerId], city = currentCity();
   selectedCityId = city?.id ?? null; $('#focus-city').disabled = !city;
   const projectedCity = forecastCity(state,city);
+  nextWork = projectedCity?.workedTiles ?? [];
   renderCityDetails(projectedCity);
   document.body.classList.toggle('chronicle',!!state.chronicle);
   $('#save').textContent = state.chronicle ? '年代記をセーブ' : 'セーブ';
@@ -767,12 +798,18 @@ function loadSave(slot) {
     const save = storage?.getItem(slot); if (!save) return reject('セーブデータがありません');
     const restored = enableTurnFlow(restoreGameState(save));
     awards = null; destinations.clear(); effects.clear(); audio.stop(); $('#achievement').hidden = true;
+    $('#land-mode').value = restored.world.landVersion?'layers':'classic';
+    $('#land-view').value = 'natural';
+    if (restored.world.landVersion) $('#land-seed').value=restored.seed;
     if (isCrown(restored)) { $('#crown-edition').value = restored.crown.version; $('#difficulty').value = restored.crown.level; $('#battle-seed').value = restored.seed; }
     hud.close(false); contextKind = 'city'; cancelAi(); directing = null; state = restored; chroniclePanel.reset(); controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; modePicker.value = Object.hasOwn(factories, state.scenarioId) ? state.scenarioId : state.turnOrder.length > 1 ? 'duel' : 'single'; selectedPartyId = null; selectedUnitId = null; selectedTileKey = homeLocation(); hoveredKey = null;
     reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render(); map.focus(selectedTileKey); describeMode(); if (state.chronicle) hud.open('research'); show('セーブをロードしました'); void audio.play('se-load'); scheduleAi();
   } catch (error) { state = before; ({ selectedCityId, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, selectedEnemyId, contextKind } = selection); controller.playerId = selection.playerId; render(); reject(error.message || 'セーブをロードできませんでした'); }
 };
 $('#reset').onclick = () => {
+  if (modePicker.value!=='crown' && useLayers(modePicker.value) && (!$('#land-seed').value || !$('#land-seed').reportValidity())) {
+    reject('地図番号には1から999999の整数を入れてください。'); return;
+  }
   if (modePicker.value === 'crown' && (!$('#battle-seed').value || !$('#battle-seed').reportValidity())) {
     reject('戦場番号には1から999999の整数を入れてください。'); return;
   }
@@ -888,7 +925,7 @@ document.addEventListener('keydown', event => {
     || event.target.closest?.('select,input,textarea,[contenteditable]') || hud.view) return;
   const key = event.key.toLowerCase();
   if (key === 'enter' && event.target.closest?.('button,a')) return;
-  const shortcut = { m: '#continue-marches', n: '#next-turn-action', s: event.shiftKey && !$('#skip-rest').hidden ? '#skip-rest' : '#skip-current-action', d: '#danger', enter: '#end-turn' }[key];
+  const shortcut = { m: '#continue-marches', n: '#next-turn-action', s: event.shiftKey && !$('#skip-rest').hidden ? '#skip-rest' : '#skip-current-action', d: '#danger', y: '#toggle-yields', enter: '#end-turn' }[key];
   if (key === 'c' && isCrown(state)) {
     event.preventDefault(); hud.open('crown');
   } else if (key === 'p' || key === 'r') {

@@ -1,3 +1,5 @@
+import { forecastCity } from '../systems/yield-system.js';
+import { landName } from '../world/land.js';
 import { RULESET } from '../core/ruleset.js';
 import { getCityTerritoryTiles } from '../systems/city-territory.js';
 import { productionForecast } from './production-queue.js';
@@ -35,7 +37,7 @@ export function taskButton(task) {
 // neither replaces the scenario's win condition nor adds commands to history.
 export function capitalPlan(state, playerId) {
   if (state.scenarioId || state.turnOrder.length !== 1 || state.gameResult) return null;
-  const city = state.cities['city-1'];
+  const city = forecastCity(state,state.cities['city-1']);
   if (city?.ownerId !== playerId) return null;
   const built = city.buildings.includes('monument');
   const active = city.production.currentItemId === 'monument';
@@ -89,7 +91,7 @@ export function guideText(plan, first, partyPrompt, route, selectedTile, turn) {
     const ready = move && route;
     return {
       title: `${taskName(first)}の行動`,
-      text: ready ? `${RULESET.terrain[selectedTile.terrainId].name}へ移動力${route.cost}。下の「ここへ移動」で確定します。` :
+      text: ready ? `${landName(selectedTile)}へ移動力${route.cost}。下の「ここへ移動」で確定します。` :
         move ? '点線のマスを選びます。今は動かさないなら下の「スキップ」を押します。' : '行動一覧から指示を選ぶか、この手番だけスキップできます。',
       action: move ? 'preview' : 'list', button: move ? ready ? '別の候補' : '候補を見る' : '行動一覧',
     };

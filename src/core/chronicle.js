@@ -183,6 +183,7 @@ export function startDistrict(state,city,{itemId:id,tileKey:key},events) {
   if (Object.keys(sites).length>=districtCap(city)) return '人口による区画上限です';
   const error=siteError(state,city,id,key);
   if (error || districtAt(state,key)) return error || '建設地が重複しています';
+  if (city.priorityTiles) city.priorityTiles=city.priorityTiles.filter(k=>k!==key);
   sites[id]=key; c.sites[city.id]=sites;
   const lock=chronicleLock(state,city,id);
   if (lock) return lock;

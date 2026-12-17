@@ -1,11 +1,13 @@
-import { allItems } from '../core/chronicle.js';
+import { symbolIcon, yieldNames } from './yield-symbols.js';
+import { tileYields } from '../systems/yield-system.js';
+import { landName } from '../world/land.js';
+import { renderSources } from './land-panel.js';
+import { allItems, districtAt } from '../core/chronicle.js';
 import { cityDefenseLabel } from '../models/city-defense.js';
-import { RULESET } from '../core/ruleset.js';
 import { isActiveUnit, occupiesMapTile } from '../models/party.js';
 import { terrainMovementCost } from '../systems/movement-system.js';
 import { getTerritoryCandidates, tilePurchaseCost } from '../systems/territory-system.js';
 
-const resourceLabels = { food: '食料', production: '生産', gold: 'Gold', science: '科学', mana: 'Mana', religion: '宗教', culture: '文化' };
 const stateLabels = { active: '活動中', downed: '戦闘不能', shattered: '壊滅', defeated: '敗北' };
 export const unitName = (unit) => allItems[unit.typeId]?.name ?? unit.typeId;
 export const partyName = (party) => `部隊 ${party.id.replace(/^party-/, '')}`;
@@ -31,7 +33,7 @@ export class InspectionView {
     this.tileRoot.replaceChildren(); this.unitRoot.replaceChildren();
     if (!tile) { this.tileRoot.append(node('p', '地図のセルを選択すると、地形・産出・駐留部隊を確認できます。', 'hint')); }
     else {
-      const terrain = RULESET.terrain[tile.terrainId], city = state.cities[tile.cityId];
+      const city = state.cities[tile.cityId];
       const parties = Object.values(state.parties).filter((p) => p.location === tile.key);
       const occupants = parties.filter(occupiesMapTile);
       const units = Object.values(state.units).filter((u) => u.location === tile.key);
@@ -40,11 +42,13 @@ export class InspectionView {
       this.draft = new Set([...this.draft].filter((id) => eligible.some((u) => u.id === id)));
       if (unitId !== this.lastUnitId && this.draft.size < 5 && eligible.some((u) => u.id === unitId)) this.draft.add(unitId);
       this.lastUnitId = unitId;
-      const title = node('div', undefined, 'inspection-heading'); title.append(this.assets.icon(`terrain-${tile.terrainId}`, 'terrain-art'), node('div', `${terrain.name} · (${tile.q}, ${tile.r}, ${tile.s})`)); this.tileRoot.append(title);
-      this.tileRoot.append(facts([['所有国', state.kingdoms[tile.ownerId]?.name ?? '未所有'], ['所属都市', state.cities[tile.territoryCityId]?.name ?? 'なし'], ['都市中心', city?.name ?? 'なし'], ['収集時の作業', Object.values(state.cities).filter(c => c.workedTiles.includes(tile.key)).map(c => c.name).join('、') || 'なし'], ['進入コスト', terrainMovementCost(tile.terrainId) ?? '進入不可']]));
+      const title = node('div', undefined, 'inspection-heading'); title.append(this.assets.icon(`terrain-${tile.terrainId}`, 'terrain-art'), node('div', `${landName(tile)} · (${tile.q}, ${tile.r}, ${tile.s})`)); this.tileRoot.append(title);
+      this.tileRoot.append(facts([['所有国', state.kingdoms[tile.ownerId]?.name ?? '未所有'], ['所属都市', state.cities[tile.territoryCityId]?.name ?? 'なし'], ['都市中心', city?.name ?? 'なし'], ['収集時の作業', Object.values(state.cities).filter(c => c.workedTiles.includes(tile.key)).map(c => c.name).join('、') || 'なし'], ['進入コスト', terrainMovementCost(tile) ?? '進入不可']]));
+      if (tile.land) renderSources(this.tileRoot,state,tile,playerId);
+      const district=districtAt(state,tile.key);
       const yields = node('div', undefined, 'yield-row');
-      for (const [name, value] of Object.entries(terrain.yields).filter(([, value]) => value > 0)) { const entry = node('span'); entry.append(this.assets.icon(`icon-${name}`), `${resourceLabels[name]} +${value}`); yields.append(entry); }
-      this.tileRoot.append(node('h3', '地形の基本産出'), yields.childNodes.length ? yields : node('p', '産出なし', 'hint'));
+      for (const [name, value] of Object.entries(tileYields(state,tile,district)).filter(([, value]) => value > 0)) { const entry = node('span'); entry.append(symbolIcon(name), `${yieldNames[name]} +${value}`); yields.append(entry); }
+      this.tileRoot.append(node('h3', district ? district+'の産出' : tile.land ? '作業時の合計' : '地形の基本産出'), yields.childNodes.length ? yields : node('p', '産出なし', 'hint'));
       if (party) {
         const route = reachable.get(tile.key), move = button(route ? `${partyName(party)}をここへ移動 · 移動力 ${route.cost}` : 'ここへ移動', () => this.callbacks.onMove(tile.key)); move.id = 'move-party';
         move.disabled = !route || party.ownerId !== playerId || (state.activePlayerId !== playerId || state.phase !== 'PLAYER_ACTION' || state.kingdoms[playerId].controllerType === 'ai');
