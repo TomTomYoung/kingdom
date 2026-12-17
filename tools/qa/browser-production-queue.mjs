@@ -111,7 +111,12 @@ try {
   assert.ok(result.gameResult); assert.equal(await page.locator('#production-queue-edit').isDisabled(), true);
   checks.push('walls are available in the defense scenario and finished games disable queue editing');
 
-  const zero = structuredClone(base); zero.cities['city-1'].yieldSummary.production = 0;
+  // Only a classic save forecasts from the stored yield. Layers recompute it from the map.
+  await select('#game-mode','single'); await select('#land-mode','classic'); await click('#reset');
+  const zero = await save();
+  assert.equal(zero.world.landVersion,undefined);
+  zero.cities['city-1'].production = structuredClone(base.cities['city-1'].production);
+  zero.cities['city-1'].yieldSummary.production = 0;
   await load(zero); assert.match(await page.locator('#production-queue-list').innerText(), /生産量0/);
   const legacy = structuredClone(base); delete legacy.partyRecoveryVersion;
   await load(legacy); await edit(); await click('#production-queue-cancel'); assert.deepEqual(await save(), legacy);

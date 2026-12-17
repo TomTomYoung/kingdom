@@ -35,7 +35,8 @@ try {
   installHudNavigation(page);
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('favicon.ico')) failures.push(response.url()); });
-  await page.goto(`http://127.0.0.1:${server.address().port}`);
+  // These scripted battlefields set terrainId directly on single-layer tiles.
+  await page.goto(`http://127.0.0.1:${server.address().port}/?land=classic`);
   await page.waitForFunction(() => document.querySelector('#resources img'));
   await page.clock.install(); await page.clock.pauseAt(new Date());
   const click = selector => page.locator(selector).evaluate(element => element.click());
