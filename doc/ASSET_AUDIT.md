@@ -80,7 +80,7 @@ Chromium 156で従来操作と敗北後の進入・記録保持を含む26チェ
 - `se-production-complete` 完成: `ItemCompleted` のsource=productionのみ。購入を完成通知に重複させない。
 - `se-purchase` 購入: Item購入またはGoldによる領土購入の成功時。
 - `se-party-move` 足取り: `PartyMoved` 成功時。失敗移動には鳴らさない。
-- `bgm-overworld` 暁の王領: 地上操作中のループ。初期はミュート、利用者の操作で有効化。音量と設定を保存。
+- `bgm-overworld` 暁の王領: 地上操作中のループ。初回は音声ON。起動時か、ブラウザーが再生を許可する最初の操作で開始。音量と設定を保存。
 - `bgm-battle` 剣旗の進軍: 原版保持。戦闘UI待ち。音声切替基盤は用意するが、現在の都市運営中には鳴らさない。
 
 ## 6. 今回追加する音声: 3点

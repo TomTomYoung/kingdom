@@ -20,7 +20,17 @@ export async function verifySoundRoom(browser, base, output, checks, offline = f
   });
   await page.goto(base+'?mode=crown');
   await page.waitForSelector('#resources img');
+  // Fresh and restored sound must work without a mute/unmute cycle.
+  const oneLoop=()=>page.waitForFunction(()=>window.played.filter(e=>e.loop).length===1);
+  await page.click('#zoom-in');
+  await oneLoop();
+  assert.equal(await page.textContent('#quick-sound'),'音 ON');
+  await page.click('#quick-sound');
+  assert.equal(await page.textContent('#quick-sound'),'音 OFF');
+  await page.reload();
+  await page.waitForSelector('#resources img');
   await page.click('.hud-nav [data-hud-open=menu]');
+  assert.equal(await page.evaluate(()=>window.played.length),0);
   await page.locator('#listen').scrollIntoViewIfNeeded();
   const ids=await page.locator('#listen-track option').evaluateAll(opts=>opts.map(o=>o.value));
   assert.deepEqual([...ids].sort(),Object.keys(SCORE_BANK).sort());
@@ -63,6 +73,14 @@ export async function verifySoundRoom(browser, base, output, checks, offline = f
   assert.equal(await page.inputValue('#effect-volume'),'80');
   await page.click('#quick-sound');
   await page.waitForFunction(()=>window.played.some(e=>e.loop && Math.abs(e.duration-60)<.01));
+  await page.reload(); await page.waitForSelector('#resources img');
+  await page.keyboard.press('d');
+  await oneLoop();
+  assert.equal(await page.textContent('#quick-sound'),'音 ON');
+  await page.click('#zoom-in');
+  assert.equal(await page.evaluate(()=>window.played.filter(e=>e.loop).length),1);
+  assert.equal(await page.inputValue('#music-volume'),'35');
+  checks.push('Fresh and restored audio start one loop on ordinary input, saved mute remains silent');
   await page.click('#race-action');
   await page.waitForSelector('#decrees [data-asset=icon-treasury] img');
   await page.screenshot({path:path.join(output,'crown-decrees.png')});
@@ -87,7 +105,7 @@ export async function verifySoundRoom(browser, base, output, checks, offline = f
   });
   fallback.on('pageerror',e=>errors.push(e.message));
   await fallback.goto(base+'?mode=crown');
-  await fallback.waitForSelector('#resources img');await fallback.click('#quick-sound');
+  await fallback.waitForSelector('#resources img');await fallback.click('#zoom-in');
   await fallback.waitForFunction(()=>window.loops.some(n=>Math.abs(n-60)<.001));
   await fallback.click('.hud-nav [data-hud-open=menu]');
   await fallback.selectOption('#listen-track','se-wave');await fallback.click('#listen');

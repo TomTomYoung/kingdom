@@ -41,15 +41,19 @@ test('real command results choose purchase, rejection, completion, movement and 
 });
 
 test('settings survive denied storage and clamp invalid values', () => {
-  assert.deepEqual(readAudioSettings({ getItem() { throw Error(); } }), { muted: true, volume: 0.5 });
+  assert.deepEqual(readAudioSettings(), { muted: false, volume: 0.5 });
+  assert.deepEqual(readAudioSettings({ getItem() { throw Error(); } }), { muted: false, volume: 0.5 });
+  assert.deepEqual(readAudioSettings({ getItem: () => '{"muted":true,"volume":0}' }), { muted: true, volume: 0 });
   assert.deepEqual(readAudioSettings({ getItem: () => '{"muted":false,"volume":2}' }), { muted: false, volume: 1 });
-  assert.deepEqual(readAudioSettings({ getItem: () => 'null' }), { muted: true, volume: 0.5 });
+  assert.deepEqual(readAudioSettings({ getItem: () => 'null' }), { muted: false, volume: 0.5 });
 });
 
-test('initially silent, user unlock starts one loop and mute cancels all playback', async () => {
+test('startup starts one loop and explicit mute cancels all playback', async () => {
   const { audio, nodes } = fixture();
-  assert.equal(await audio.unlock(), false); assert.equal(nodes.length, 0);
-  await audio.setMuted(false); await flush();
+  assert.ok(audio.waiting);
+  assert.equal(await audio.unlock(), true); await flush();
+  assert.equal(audio.waiting,false);
+  assert.equal(nodes.length,1);
   await Promise.all([audio.startMusic(), audio.startMusic(), audio.startMusic()]);
   assert.equal(nodes.filter((node) => node.loop && !node.stopped).length, 1);
   assert.equal(audio.music.loopEnd, 12);
@@ -88,4 +92,54 @@ test('failed audio download is nonfatal and rapid clicks have at most four effec
   fail = false; await audio.retry();
   await Promise.all(Array.from({ length: 12 }, () => audio.play('se-ui-confirm')));
   assert.equal(audio.effects.size, 4); assert.equal(nodes.filter((node) => !node.loop && !node.stopped).length, 4);
+});
+
+test('a blocked startup retries on input without changing the saved ON preference or duplicating music',async()=>{
+  const {audio,context,nodes,settings}=fixture();
+  const held=deferred();
+  let attempts=0;
+  context.resume=async()=>{
+    if (++attempts===1) await held.promise;
+    context.state='running';
+  };
+  const pending=audio.unlock();
+  assert.ok(audio.waiting);
+  assert.equal(nodes.length,0);
+  assert.ok(await audio.unlock());
+  held.resolve(); await pending; await flush();
+  assert.equal(audio.waiting,false);
+  assert.equal(nodes.length,1);
+  assert.equal(settings.size,0);
+  context.state='suspended';
+  audio.setHidden(true); audio.setHidden(false);
+  await flush();
+  assert.equal(context.state,'running');
+  assert.equal(nodes.filter(n=>n.loop&&!n.stopped).length,1);
+});
+
+test('a previous OFF choice stays silent through startup, ordinary input and tab restoration',async()=>{
+  let opened=0;
+  const audio=new GameAudio({},{
+    storage:{getItem:key=>key==='kingdom-audio-v1'?'{"muted":true,"volume":0.37}':null},
+    contextFactory:()=>{opened++; throw Error('unexpected context');},
+  });
+  assert.ok(audio.muted);
+  assert.equal(audio.volume,.37);
+  assert.equal(audio.waiting,false);
+  assert.equal(await audio.unlock(),false);
+  audio.setHidden(true); audio.setHidden(false);
+  await flush();
+  assert.equal(opened,0);
+});
+
+test('muting while startup permission is pending cancels the eventual loop',async()=>{
+  const {audio,context,nodes}=fixture(), held=deferred();
+  context.resume=async()=>{ await held.promise; context.state='running'; };
+  const pending=audio.unlock();
+  await audio.setMuted(true);
+  held.resolve();
+  assert.equal(await pending,false);
+  await flush();
+  assert.equal(nodes.length,0);
+  assert.equal(audio.master.gain.value,0);
 });

@@ -18,6 +18,8 @@ const output = path.resolve(process.argv[2] ?? '/tmp/kingdom-ui-smoke');
 await fs.mkdir(output, { recursive: true });
 const window = new Window({ url: 'http://localhost/kingdom/', settings: { disableCSSFileLoading: true, disableJavaScriptFileLoading: true } });
 window.document.write(await fs.readFile(path.join(root, 'index.html'), 'utf8'));
+// Start this explicit opt-in scenario from an existing saved mute.
+window.localStorage.setItem('kingdom-audio-v1',JSON.stringify({muted:true,volume:0.5}));
 const document = window.document, canvas = document.querySelector('#map'), surface = createCanvas(760, 480), context = surface.getContext('2d');
 let width = 760, height = 480;
 const images = new WeakMap(), failures = new Set(process.env.KINGDOM_QA_MISSING ? [process.env.KINGDOM_QA_MISSING] : []);

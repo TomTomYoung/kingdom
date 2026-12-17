@@ -84,6 +84,7 @@ test('music crossfade keeps an in-flight effect, stops both loops on mute and st
 
 test('an interrupted audition cannot resume after dismissal, tab hiding or another audition',async()=>{
   const {audio,nodes}=setup();
+  await audio.setMuted(true);
   let resolve;
   audio.buffer=()=>new Promise(r=>resolve=r);
   const first=audio.preview('se-loss');await Promise.resolve();

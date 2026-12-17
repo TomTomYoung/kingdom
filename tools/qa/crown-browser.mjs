@@ -83,6 +83,8 @@ export async function verifyCrown(browser, base, output, checks) {
   await tap('#danger');
   await tap('#site-track [data-site="1"]');
   assert.deepEqual(await snap(),initial);
+  await page.waitForSelector('#quick-sound[aria-pressed=true]');
+  await tap('#quick-sound'); await page.waitForSelector('#quick-sound[aria-pressed=false]');
   await tap('#quick-sound'); await page.waitForSelector('#quick-sound[aria-pressed=true]');
   await page.screenshot({path:path.join(output,'crown-start.png')});
   assert.match(await page.innerText('#march'), /2手番/);
