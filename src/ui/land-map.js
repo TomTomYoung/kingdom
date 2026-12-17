@@ -1,4 +1,4 @@
-import { relief, geology, vegetation, deposits, landYields } from '../world/land.js';
+import { relief, geology, vegetation, deposits } from '../world/land.js';
 
 const colours={
   relief:['#768e4e','#a17a4b','#926846','#a88f56','#407577','#6b687a'],
@@ -76,7 +76,7 @@ export function decorate(ctx,tile,p,scale) {
   ctx.restore();
 }
 
-export function drawOverlay(ctx,tile,p,scale,view,hexPath,blocked) {
+export function drawOverlay(ctx,tile,p,scale,view,hexPath,yields,labelY) {
   const l=tile.land;
   if (!l || !view || view==='natural') return;
   let tint='#152932', label='', color='#fff7d3';
@@ -88,8 +88,8 @@ export function drawOverlay(ctx,tile,p,scale,view,hexPath,blocked) {
     label=[deposits[l.deposit]?.name,l.ley?'霊脈':''].filter(Boolean).join('・');
     tint=l.deposit?'#96613d':l.ley?'#684094':tint;
   } else {
-    const n=landYields(tile)[view];
-    if (n && !blocked) { label='+'+n; color=accents[view]; tint=['','#38624b','#31795a','#218a76','#1b997e'][Math.min(4,n)]; }
+    const n=yields[view];
+    if (n) { label='+'+n; color=accents[view]; tint=['','#38624b','#31795a','#218a76','#1b997e'][Math.min(4,n)]; }
   }
   ctx.save();ctx.translate(p.x,p.y);ctx.scale(scale,scale);
   hexPath(ctx,0,0,37);ctx.fillStyle=tint+'dd';ctx.fill();
@@ -98,7 +98,7 @@ export function drawOverlay(ctx,tile,p,scale,view,hexPath,blocked) {
     ctx.lineWidth=3;ctx.strokeStyle='#11222a';ctx.fillStyle=color;
     const lines=label.split('・');
     lines.forEach((s,i)=>{
-      const y=(i-(lines.length-1)/2)*15;
+      const y=(i-(lines.length-1)/2)*15+labelY;
       ctx.strokeText(s,0,y,57);ctx.fillText(s,0,y,57);
     });
   }

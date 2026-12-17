@@ -11,7 +11,8 @@ import { command } from '../src/core/commands.js';
 import { ruin } from '../src/core/chronicle.js';
 import { Hex } from '../src/world/hex.js';
 import { relief,geology,vegetation,deposits,landYields,hasLand,symbol,validLand } from '../src/world/land.js';
-import { adjacency,forecastCity } from '../src/systems/yield-system.js';
+import { symbolRows,yieldNames } from '../src/ui/yield-symbols.js';
+import { adjacency,forecastCity,tileYields,emptyYields } from '../src/systems/yield-system.js';
 import { enableLand } from '../src/systems/land-system.js';
 import { SITES } from '../src/systems/crown.js';
 import { tilePurchaseCost } from '../src/systems/territory-system.js';
@@ -185,4 +186,54 @@ test('地形と地質の全項目に読み方と解説があり、資料と一�
     assert.match(landNotes[id],/（[ぁ-んー]+）とは、.+。/);
     assert.ok(guide.includes(landNotes[id]),name);
   }
+});
+
+test('産出シンボルは新旧地図の全マスで作業時の値に一致し、セーブに影響しない',()=>{
+  for (const s of [start(),start(createChronicleGameState(117,{layers:false}))]) {
+    const before=serializeGameState(s);
+    const kinds=new Set();
+    for (const tile of Object.values(s.world.tiles)) {
+      const y=tileYields(s,tile);
+      assert.deepEqual(y,landYields(tile));
+      assert.deepEqual(symbolRows(y,'off'),[]);
+      for (const style of ['icons','numbers']) {
+        const rows=symbolRows(y,style);
+        assert.ok(rows.length<=2);
+        if (tile.terrainId==='void') assert.deepEqual(rows,[]);
+        const displayed=emptyYields();
+        for (const {id,amount} of rows.flat()) {
+          assert.ok(amount>0 && yieldNames[id]);
+          if (style==='numbers') assert.equal(displayed[id],0);
+          if (style==='icons' && y[id]<=4) assert.equal(amount,1);
+          kinds.add(id); displayed[id]+=amount;
+        }
+        assert.deepEqual(displayed,y,tile.key);
+      }
+    }
+    if (s.world.landVersion) assert.equal(kinds.size,7);
+    assert.equal(serializeGameState(s),before);
+  }
+});
+
+test('同じ資源の繰り返し、合計9点、2桁の区画収入を省略せず表示する',()=>{
+  const y={food:2,production:2,gold:2,mana:2,religion:1};
+  assert.equal(symbolRows(y,'icons').flat().length,9);
+  assert.equal(symbolRows(y,'numbers').flat().length,5);
+  assert.deepEqual(symbolRows({gold:13},'icons'),[[{id:'gold',amount:13}]]);
+  assert.deepEqual(symbolRows({production:3},'icons').flat().map(x=>x.id),Array(3).fill('production'));
+});
+
+test('建設中は産出なし、完成後は区画と隣接効果の合計へ切り替わる',()=>{
+  const s=start(), key='-1,1,0', tile=s.world.tiles[key];
+  assert.ok(tileYields(s,tile).food>0);
+  s.chronicle.sites[cityId]={'学術区':key};
+  assert.deepEqual(tileYields(s,tile),emptyYields());
+  city(s).buildings.push('学術区');
+  assert.equal(tileYields(s,tile).science,3);
+  const actual=()=>forecastCity(s,city(s)).lastYieldBreakdown.buildings.find(b=>b.buildingId==='学術区').yields;
+  assert.deepEqual(tileYields(s,tile),actual());
+  s.chronicle.sites[cityId]['魔法区']='-1,0,1';
+  city(s).buildings.push('魔法区');
+  assert.equal(tileYields(s,tile).science,5);
+  assert.deepEqual(tileYields(s,tile),actual());
 });

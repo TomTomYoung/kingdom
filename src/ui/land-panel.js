@@ -43,7 +43,7 @@ export function renderSources(root, state, tile, playerId) {
   });
   root.append(list,notes);
   const district=districtAt(state,tile.key);
-  if (district) root.append(node('p',district+'の用地です。以下の自然産出は収集されません。','hint'));
+  if (district) root.append(node('p',district+'の用地です。上記の自然産出は収集されません。','hint'));
   else if (tile.territoryCityId && tile.ownerId===playerId) {
     const city=state.cities[tile.territoryCityId];
     const work=forecastCity(state,city).workedTiles.includes(tile.key);

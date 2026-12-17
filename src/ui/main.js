@@ -1,12 +1,13 @@
 import { enableLand } from '../systems/land-system.js';
-import { landName, geology, landYields } from '../world/land.js';
+import { installYieldControls } from './yield-symbols.js';
+import { landName, geology } from '../world/land.js';
 import { renderWorkers, amounts } from './land-panel.js';
 import { expeditionOrders } from '../systems/expedition-data.js';
 import { prepareExpedition } from '../core/expedition-start.js';
 import { packChronicle } from '../core/chronicle-save.js';
 import { ChroniclePanel } from './chronicle-panel.js';
-import { allItems } from '../core/chronicle.js';
-import { forecastCity } from '../systems/yield-system.js';
+import { allItems, districtAt } from '../core/chronicle.js';
+import { forecastCity, tileYields } from '../systems/yield-system.js';
 import { marchOrders } from './march-orders.js';
 import { revised, council, policies } from '../systems/council.js';
 import { SCORE_BANK } from '../audio/scores.js';
@@ -120,6 +121,7 @@ const map = new MapView($('#map'), $('#minimap'), assets, {
   onCameraChange: (camera) => { $('#map-zoom').textContent = `${camera.zoom * 100}%`; $('#zoom-in').disabled = camera.zoom === 3; $('#zoom-out').disabled = camera.zoom === 1; },
 });
 $('#land-view').onchange = () => drawMap();
+installYieldControls(storage,()=>{ updateHover(); drawMap(); });
 const effects = new MapEffects($('#effects'), map.camera);
 const inspection = new InspectionView($('#cell-content'), $('#unit-content'), assets, {
   onMove: moveTo, onParty: selectParty, onUnit: selectUnit, onCreate: createParty,
@@ -449,7 +451,7 @@ function drawMap() {
     intelState = state; intelParty = selectedPartyId;
   }
   $('#land-view').hidden = !state.world.landVersion;
-  map.setState(state, { worked:nextWork, landView:$('#land-view').value, march, intel, cityMode: contextKind === 'city', playerId: controller.playerId, selectedCityId: currentCity()?.id ?? null, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable, targetPartyId: selectedEnemyId, candidates: new Set(getTerritoryCandidates(state, currentCity()).map((t) => t.key)) });
+  map.setState(state, { worked:nextWork, yieldMode:$('#yield-mode').value, landView:$('#land-view').value, march, intel, cityMode: contextKind === 'city', playerId: controller.playerId, selectedCityId: currentCity()?.id ?? null, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable, targetPartyId: selectedEnemyId, candidates: new Set(getTerritoryCandidates(state, currentCity()).map((t) => t.key)) });
 }
 function renderInspection() {
   inspection.render({ state, playerId: controller.playerId, cityId: currentCity()?.id ?? null, tileKey: selectedTileKey, unitId: selectedUnitId, partyId: selectedPartyId, reachable });
@@ -494,8 +496,11 @@ function updateHover() {
       (forces ? '　周辺戦力 ' + forces['kingdom-1'] + ' 対 ' + forces['kingdom-2'] : '');
     return;
   }
-  if (tile?.land) {
-    $('#tile-info').textContent = landName(tile)+' · '+geology[tile.land.geology].name+' ／ '+amounts(landYields(tile))+' ／ 移動 '+terrainMovementCost(tile);
+  if (tile && (tile.land || $('#yield-mode').value!=='off')) {
+    const district=districtAt(state,tile.key);
+    const name=district || landName(tile)+(tile.land?' · '+geology[tile.land.geology].name:'');
+    const output=amounts(tileYields(state,tile,district));
+    $('#tile-info').textContent = name+' ／ '+(output==='加算なし'?'産出なし':output)+' ／ 移動 '+(terrainMovementCost(tile) ?? '不可');
     return;
   }
   $('#tile-info').textContent = tile ? `${landName(tile)} (${tile.q}, ${tile.r}, ${tile.s}) · ${reachable.has(tile.key) ? `移動力 ${reachable.get(tile.key).cost}で到達可能` : `進入コスト ${terrainMovementCost(tile) ?? '通行不可'}`} · クリックで詳細` : window.matchMedia('(pointer: coarse)').matches ? 'タップで詳細・ドラッグで移動' : '左クリック：セル・駒を確認 ／ 右クリック：選択部隊を移動 ／ ドラッグ：地図を移動';
@@ -920,7 +925,7 @@ document.addEventListener('keydown', event => {
     || event.target.closest?.('select,input,textarea,[contenteditable]') || hud.view) return;
   const key = event.key.toLowerCase();
   if (key === 'enter' && event.target.closest?.('button,a')) return;
-  const shortcut = { m: '#continue-marches', n: '#next-turn-action', s: event.shiftKey && !$('#skip-rest').hidden ? '#skip-rest' : '#skip-current-action', d: '#danger', enter: '#end-turn' }[key];
+  const shortcut = { m: '#continue-marches', n: '#next-turn-action', s: event.shiftKey && !$('#skip-rest').hidden ? '#skip-rest' : '#skip-current-action', d: '#danger', y: '#toggle-yields', enter: '#end-turn' }[key];
   if (key === 'c' && isCrown(state)) {
     event.preventDefault(); hud.open('crown');
   } else if (key === 'p' || key === 'r') {

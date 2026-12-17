@@ -37,6 +37,21 @@ export function adjacency(state, id, key) {
   return {};
 }
 
+function buildingYields(state,city,id) {
+  const yields = id === 'monument' ? { ...emptyYields(), culture: 2 } : { ...emptyYields(), ...allItems[id].yields };
+  const key=state.chronicle?.sites[city.id]?.[id];
+  if (key) for (const [stat,bonus] of Object.entries(adjacency(state,id,key))) yields[stat]+=bonus;
+  return yields;
+}
+
+// Yield of one worked tile, or the district replacing it. City-wide income
+// and policy modifiers have no tile of their own.
+export function tileYields(state,tile,district=districtAt(state,tile.key)) {
+  if (!district) return landYields(tile);
+  const city=state.cities[tile.territoryCityId];
+  return city.buildings.includes(district) ? buildingYields(state,city,district) : emptyYields();
+}
+
 export function calculateCityYields(state, city) {
   assignWorkedTiles(state, city);
   const total = emptyYields();
@@ -46,9 +61,7 @@ export function calculateCityYields(state, city) {
     return { tileKey: key, terrainId: tile.terrainId, yields };
   });
   const buildings = city.buildings.map((buildingId) => {
-    const yields = buildingId === 'monument' ? { ...emptyYields(), culture: 2 } : { ...emptyYields(), ...allItems[buildingId].yields };
-    const key=state.chronicle?.sites[city.id]?.[buildingId];
-    if (key) for (const [stat,bonus] of Object.entries(adjacency(state,buildingId,key))) yields[stat]+=bonus;
+    const yields=buildingYields(state,city,buildingId);
     YIELDS.forEach((name) => { total[name] += yields[name]; });
     return { buildingId, yields };
   });

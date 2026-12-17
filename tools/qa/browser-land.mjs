@@ -44,18 +44,43 @@ try {
   await page.waitForSelector('[data-tech="文字"]');
   await click('#hud-close');
   await page.waitForSelector('#land-view');
-  await shot('terrain');
-  const views=await page.locator('#land-view option').evaluateAll(xs=>xs.map(x=>x.value));
-  assert.equal(views.length,12);
-  const drawings=new Set();
-  for(const view of views) {
-    await page.selectOption('#land-view',view);
-    const pixels=await page.locator('#map').evaluate(c=>{
+  const mode=()=>page.locator('#yield-mode').inputValue();
+  const fingerprint=()=>page.locator('#map').evaluate(c=>{
       const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
       let hash=0;
       for(let i=0;i<data.length;i+=32) hash=Math.imul(hash,31)+data[i]|0;
       return hash;
     });
+  await page.waitForLoadState('networkidle');
+  assert.equal(await mode(),'icons');
+  assert.equal(await page.locator('#yield-legend canvas').count(),7);
+  const repeated=await fingerprint();
+  await shot('terrain');
+  await click('#toggle-yields');
+  assert.equal(await mode(),'off');
+  assert.equal(await page.getAttribute('#toggle-yields','aria-pressed'),'false');
+  const plain=await fingerprint();
+  assert.notEqual(plain,repeated);
+  await page.keyboard.press('y');
+  assert.equal(await mode(),'icons');
+  assert.equal(await fingerprint(),repeated);
+  await menu(); await page.selectOption('#yield-mode','numbers');
+  await shot('symbol-settings'); await click('#hud-close');
+  const counted=await fingerprint();
+  assert.equal(new Set([plain,repeated,counted]).size,3);
+  await shot('numbers');
+  await click('#toggle-yields'); await page.reload(); await page.waitForSelector('[data-tech="文字"]');
+  await click('#hud-close'); assert.equal(await mode(),'off');
+  await click('#toggle-yields'); assert.equal(await mode(),'numbers');
+  await click('#zoom-in'); await shot('zoom-symbols');
+  await click('#zoom-out');
+  await menu(); await page.selectOption('#yield-mode','icons'); await click('#hud-close');
+  const views=await page.locator('#land-view option').evaluateAll(xs=>xs.map(x=>x.value));
+  assert.equal(views.length,12);
+  const drawings=new Set();
+  for(const view of views) {
+    await page.selectOption('#land-view',view);
+    const pixels=await fingerprint();
     drawings.add(pixels);
     if (view==='geology') await shot(view);
   }
@@ -94,10 +119,21 @@ try {
   assert.equal(before.world.landVersion,1);
   assert.deepEqual(before.cities['city-1'].priorityTiles,['0,0,0','-1,0,1']);
   await page.selectOption('#land-mode','classic'); await click('#reset');
+  await click('#hud-close');
   assert.ok(await page.locator('#land-view').isHidden());
+  assert.ok(await page.locator('#toggle-yields').isVisible());
+  assert.equal(await mode(),'icons');
+  await click('#toggle-yields'); assert.equal(await mode(),'off');
   await menu(); await click('#load'); await page.waitForSelector('[data-tech="文字"]');
   assert.deepEqual(await save(),before);
+  assert.equal(await mode(),'off');
+  await page.selectOption('#yield-mode','numbers');
   await page.setViewportSize({width:390,height:844});
+  await shot('mobile-settings');
+  await click('#hud-close');
+  await click('#toggle-yields'); assert.equal(await mode(),'off');
+  await click('#toggle-yields'); assert.equal(await mode(),'numbers');
+  await shot('mobile-symbols');
   await nav('city'); await pin('0,0,0'); await shot('mobile');
   await click('[data-inspect-land="-1,0,1"]');
   assert.equal(await page.locator('.land-sources div').count(),4);
@@ -117,7 +153,7 @@ try {
     assert.match(await page.locator('#message').textContent(),/ロードしました/);
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS • 12 overlays, 2 work priorities, cell detail and glossary, mobile, legacy map switch, save/load in all 10 modes');
+  console.log('PASS • 7 yield symbols, 3 display styles, toggle + Y, persistence, zoom, 12 overlays, 2 work priorities, cell detail and glossary, mobile, legacy map switch, save/load in all 10 modes');
 } finally {
   await browser?.close();
   server.close();
