@@ -239,3 +239,54 @@ canvas.yield-icon { display:inline-block; width:20px; height:20px; min-width:0; 
 #yield-help { grid-column:1/-1; margin:0; color:#b9cbc8; font-size:12px; line-height:1.65 }
 @media(max-width:820px) { #toggle-yields canvas { display:none } }
 @media(max-width:358px) { #yield-settings { grid-template-columns:1fr } #yield-legend { grid-template-columns:repeat(3,1fr) } #yield-mode { padding-inline:2px; font-size:11px } }
+
+/* Shared portraits and in-game field guide */
+canvas.land-portrait,canvas.ore-icon,img.portrait { min-width:0;min-height:0;margin:0;image-rendering:pixelated;vertical-align:middle;flex:none;pointer-events:none }
+canvas.land-portrait { width:72px;height:82px }
+canvas.ore-icon { display:inline-block;width:24px;height:24px }
+#field-guide { color:#ffdc91;border-color:#a98d59 }
+.guide-link { background:transparent;padding:0;border:0 }
+.guide-link:hover { filter:brightness(1.18) }
+.chron-results img.portrait,.chron-info img.portrait { width:42px;height:42px;float:left;margin-right:5px }
+.exp-units img.portrait { width:26px;height:26px;margin-right:3px }
+.field-guide { width:min(1080px,96vw);height:min(745px,94dvh);max-width:none;max-height:none;padding:0;overflow:hidden;color:#efe4c4;border:1px solid #ae905e;background:#0b1c29;box-shadow:0 20px 66px #0009;border-radius:10px }
+.field-guide[open] { display:grid;grid-template: auto minmax(0,1fr) / 28% minmax(0,1fr) }
+.field-guide::backdrop { background:#020910b8 }
+.field-guide button { background:#162f3f;border:1px solid #405868;color:#e2ede7;border-radius:5px;padding:7px 12px;font-size:13px;line-height:1.45 }
+.field-guide button[aria-pressed=true] { color:#ffe4a2;background:#324245;box-shadow:inset 0 0 0 1px #d4aa60;border-color:#edca7c }
+.guide-bar { grid-column:1/-1;display:flex;align-items:center;padding:10px 16px;gap:8px;border-bottom:1px solid #735e41 }
+.guide-bar strong { color:#f7d68e;font:700 19px serif;letter-spacing:.1em;margin-right:12px }
+.guide-bar button:last-child { margin-left:auto }
+.guide-detail,.guide-list { min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#806e54 #102432 }
+.guide-detail { background:radial-gradient(ellipse at top,#264556,#112836 60%);padding:14px;text-align:center }
+.guide-detail canvas.land-portrait,.guide-detail img.portrait {display:block;width:216px;max-width:100%;height:auto;margin:6px auto 12px;filter:drop-shadow(0 8px 6px #0005)}
+.guide-detail img.portrait {width:192px}
+.guide-detail h2 {font-size:18px;margin:6px 0;color:#ffdc91}
+.guide-detail b {font-size:13px;color:#93dcdb}
+.guide-detail p {font-size:13px;line-height:1.6;margin:8px 0 14px}
+.guide-detail .guide-note {text-align:left;border-top:1px solid #43606d;padding-top:11px;color:#c3d2d6}
+.guide-list {padding:4px 16px 16px}
+.guide-list h3 {font-size:14px;color:#eed09a;margin:10px 0 7px;text-align:left;letter-spacing:.1em}
+.guide-row {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.guide-units {grid-template-columns:repeat(auto-fill,minmax(103px,1fr))}
+.field-guide .guide-choice {display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:5px 0;overflow-wrap:anywhere}
+.guide-choice img.portrait {width:84px;height:84px}
+.guide-choice canvas.land-portrait {width:72px;max-width:100%;height:auto}
+.guide-choice canvas.ore-icon {width:48px;height:48px}
+@media(max-width:920px) {
+  .guide-row {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .guide-choice img.portrait {width:72px;max-width:100%;height:auto}
+  .guide-detail {padding:9px}
+}
+@media(max-width:660px) and (orientation:portrait) {
+  .field-guide[open] {grid-template: auto auto minmax(0,1fr) / minmax(0,1fr)}
+  .guide-bar {padding:6px;gap:4px}
+  .guide-bar strong {font-size:15px;margin-right:2px}
+  .field-guide button {padding:5px 7px;font-size:12px}
+  .guide-detail {display:flex;align-items:center;gap:9px;max-height:31dvh;text-align:left;padding:6px}
+  .guide-detail canvas.land-portrait,.guide-detail img.portrait {width:29%;margin:0}
+  .guide-detail h2 {font-size:14px;margin:1px 0}
+  .guide-detail p {font-size:11px;margin:2px 0}
+  .guide-note {display:none}
+  .guide-list {padding:0 6px 10px}
+}

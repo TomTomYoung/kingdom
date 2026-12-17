@@ -1,3 +1,5 @@
+import { unitSprite, portrait } from './unit-art.js';
+
 // The manifest is the only source of adopted asset revisions and delivery URLs.
 export const MANIFEST_URL = new URL('../../assets/manifest.json', import.meta.url);
 const REPOSITORY_URL = new URL('../../', import.meta.url);
@@ -37,10 +39,11 @@ export class AssetStore {
   // Equal scaling on both axes. Pixel art stays at integral CSS pixel scale;
   // a narrow viewport scrolls the map rather than compressing individual assets.
   draw(ctx, id, x, y, scale = 1) {
-    const image = this.images.get(id);
+    const sprite = id.startsWith('unit-') && unitSprite(id.slice(5));
+    const image = sprite || this.images.get(id);
     if (!image) return false;
     const factor = Math.max(1, Math.floor(scale));
-    const width = image.naturalWidth * factor, height = image.naturalHeight * factor;
+    const width = (image.naturalWidth ?? image.width) * factor, height = (image.naturalHeight ?? image.height) * factor;
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(image, Math.round(x - width / 2), Math.round(y - height / 2), width, height);
     return true;
@@ -50,7 +53,8 @@ export class AssetStore {
     const node = document.createElement('span');
     node.className = className; node.dataset.asset = id;
     node.setAttribute('aria-hidden', 'true');
-    if (this.images.has(id)) node.append(this.images.get(id).cloneNode());
+    if (id.startsWith('unit-') && unitSprite(id.slice(5))) node.append(portrait(id.slice(5)));
+    else if (this.images.has(id)) node.append(this.images.get(id).cloneNode());
     else if (['unit-archer', 'unit-ballista', 'unit-settler'].includes(id)) { node.classList.add('unit-type-badge'); node.textContent = { 'unit-archer': '弓', 'unit-ballista': '弩', 'unit-settler': '拓' }[id]; }
     return node;
   }

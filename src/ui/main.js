@@ -1,3 +1,4 @@
+import { openGuide } from './field-guide.js';
 import { enableLand } from '../systems/land-system.js';
 import { installYieldControls } from './yield-symbols.js';
 import { landName, geology } from '../world/land.js';
@@ -121,6 +122,10 @@ const map = new MapView($('#map'), $('#minimap'), assets, {
   onCameraChange: (camera) => { $('#map-zoom').textContent = `${camera.zoom * 100}%`; $('#zoom-in').disabled = camera.zoom === 3; $('#zoom-out').disabled = camera.zoom === 1; },
 });
 $('#land-view').onchange = () => drawMap();
+const guideButton = document.createElement('button');
+guideButton.id = 'field-guide'; guideButton.textContent = '図鑑';
+guideButton.onclick = () => openGuide(state.world.tiles[selectedTileKey], state.units[selectedUnitId]?.typeId);
+$('#toggle-yields').after(guideButton);
 installYieldControls(storage,()=>{ updateHover(); drawMap(); });
 const effects = new MapEffects($('#effects'), map.camera);
 const inspection = new InspectionView($('#cell-content'), $('#unit-content'), assets, {
@@ -514,6 +519,8 @@ function renderRoster() {
   const root = $('#unit-roster'); root.replaceChildren();
   const append = (text, attribute, id, selected, onClick) => {
     const button = document.createElement('button'); button.className = 'secondary roster-entry'; button.textContent = text; button.dataset[attribute] = id;
+    const u = state.units[state.parties[id]?.leaderUnitId ?? id];
+    if (u) button.prepend(assets.icon('unit-'+u.typeId));
     button.setAttribute('aria-pressed', String(selected)); button.onclick = onClick; root.append(button);
   };
   for (const party of Object.values(state.parties).filter((p) => p.ownerId === controller.playerId)) append(`${partyName(party)}${party.restOrder ? '（休養中）' : ''}${party.status === 'defeated' ? '（敗北記録・占有なし）' : ''} · ${party.unitIds.length}体 · 移動 ${party.movementRemaining}/${party.movementMaximum} · (${party.location})`, 'selectParty', party.id, selectedPartyId === party.id, () => selectParty(party.id));
@@ -685,6 +692,7 @@ function render() {
   $('#party-status').replaceChildren();
   if (party) { $('#party-status').append(assets.icon(`unit-${state.units[party.leaderUnitId]?.typeId ?? 'warrior'}`, 'unit-art'), `${partyName(party)} · ${party.unitIds.length}体` + (revised(state) ? ' · 士気 ' + party.morale : '')); $('#party-detail').textContent = `HP ${party.unitIds.reduce((n,id) => n + state.units[id].currentHp, 0)} · 移動力 ${party.movementRemaining}/${party.movementMaximum} · 攻撃回数 ${party.attacksRemaining}/${party.attacksMaximum}`; }
   else { $('#party-status').textContent = selectedUnitId ? `${unitName(state.units[selectedUnitId])} ${selectedUnitId} · ${isActiveUnit(state.units[selectedUnitId]) ? '待機中' : '戦闘不能の記録'}` : '部隊・Unitを選択してください'; $('#party-detail').textContent = '地図の駒または上の一覧から選べます。'; }
+  if (!party && selectedUnitId) $('#party-status').prepend(assets.icon('unit-'+state.units[selectedUnitId].typeId,'unit-art'));
   $('#deselect-party').disabled = !party && !selectedUnitId; $('#focus-party').disabled = !party && !selectedUnitId;
   $('#map-mode').textContent = party ? `${partyName(party)} 選択中` : selectedUnitId ? '待機Unit 選択中' : 'セル確認';
   renderFounding(); renderRoster(); formationPanel.render(state, party); partyCare.render(state, party, controller.playerId); abilityPanel.render(state, party, controller.playerId, canAct()); reorganization.render(state, party, controller.playerId); renderInspection(); drawMap(); updateHover();

@@ -219,14 +219,18 @@ export class MapView {
       ctx.beginPath(); ctx.ellipse(x, y + 19 * scale, 22 * scale, 8 * scale, 0, 0, Math.PI * 2);
       ctx.fillStyle = ownerId === playerId ? (marker.kind === 'unit' ? '#6c5941' : '#355c69') : '#803f47'; ctx.fill();
       ctx.strokeStyle = targeted ? '#ff9a86' : selected ? '#fff1b5' : '#a3b8ac'; ctx.lineWidth = selected ? 3 : 1; ctx.stroke(); ctx.globalAlpha = active ? 1 : 0.45;
-      const typeId = (marker.kind === 'party' ? state.units[state.parties[marker.id]?.leaderUnitId]?.typeId : units[0]?.typeId) ?? 'warrior';
+      const representative = marker.kind === 'party'
+        ? state.units[state.parties[marker.id]?.leaderUnitId]
+        : units.find(u => u.id === selectedUnitId) ?? units[0];
+      const typeId = representative?.typeId ?? 'warrior';
       if (!assets.draw(ctx, `unit-${typeId}`, x, y, scale)) {
         ctx.fillStyle = '#527561'; ctx.fillRect(x - 12 * scale, y - 12 * scale, 24 * scale, 24 * scale);
         const symbol = { archer: '弓', ballista: '弩', settler: '拓' }[typeId] ?? (state.chronicle ? allItems[typeId]?.name[0] : null);
         if (symbol) { ctx.fillStyle = '#fff0c9'; ctx.font = `700 ${18 * scale}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(symbol, x, y); }
       }
-      ctx.globalAlpha = 1; ctx.fillStyle = '#101d1b'; ctx.fillRect(x + 4 * scale, y + 8 * scale, 27 * scale, 17 * scale);
-      ctx.fillStyle = '#fff0c9'; ctx.font = `700 ${11 * scale}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(badge, x + 17 * scale, y + 17 * scale);
+      ctx.globalAlpha = 1; ctx.fillStyle = '#101d1b';
+      const bw = (badge.length>1?24:14)*scale; ctx.fillRect(x + 1 * scale, y + 13 * scale, bw, 13 * scale);
+      ctx.fillStyle = '#fff0c9'; ctx.font = `700 ${11 * scale}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(badge, x + scale + bw/2, y + 20 * scale);
       const hp = units.reduce((sum, u) => sum + u.currentHp, 0), maximum = units.reduce((sum, u) => sum + u.maxHp, 0);
       ctx.fillStyle = '#111b19'; ctx.fillRect(x - 18 * scale, y + 28 * scale, 36 * scale, 4 * scale);
       ctx.fillStyle = color; ctx.fillRect(x - 18 * scale, y + 28 * scale, 36 * scale * Math.max(0, Math.min(1, hp / (maximum || 1))), 4 * scale);
@@ -242,7 +246,13 @@ export class MapView {
       for (const {tile,p,rows} of output) {
         let y=tile.cityId || (state.chronicle && tile.key===ruin) || landView!=='natural' ? 18 : 13;
         if (aboveBanner.has(tile.key)) y=-4;
-        if (occupied.has(tile.key)) y=tile.cityId ? -6 : -11;
+        if (occupied.has(tile.key)) {
+          // Keep the unit's eyes and weapon clear even on six-yield cells.
+          const compact = [rows.flat()];
+          const anchor = {x:p.x,y:p.y-(tile.cityId ? 14 : 23)*scale};
+          drawSymbols(ctx,compact,anchor,scale*.84,ratio,0);
+          continue;
+        }
         drawSymbols(ctx,rows,p,scale,ratio,y);
       }
     }
