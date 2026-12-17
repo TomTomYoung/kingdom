@@ -1,4 +1,4 @@
-import { RULESET } from '../core/ruleset.js';
+import { landName } from '../world/land.js';
 import { previewPartyAttack } from '../systems/combat-system.js';
 import { ATTACK_DEFINITIONS } from '../systems/combat-attacks.js';
 import { validateGuardOrder } from '../systems/damage-grid.js';
@@ -91,7 +91,7 @@ export class CombatPanel {
             const {count,hp,max,high,terrain} = preview.factors;
             const cover = terrain === 'forest' ? 3 : terrain === 'hills' ? 4 : 0;
             forecast.append(node('p', `参戦 ${count}人 · HP ${hp}/${max} · 士気 ${party.morale}${high ? ' · 高所射撃 +10%' : ''}`),
-              node('p', `敵の士気 ${target.morale} · ${RULESET.terrain[terrain].name}の防御 +${cover}`));
+              node('p', `敵の士気 ${target.morale} · ${landName(state.world.tiles[target.location])}の防御 +${cover}`));
           }
           if (['aimed', 'precise'].includes(this.attackId)) forecast.append(node('p', `狙った対象への命中率 ${Math.round(preview.hitChance * 100)}%`));
           if (preview.primaryTargetId) forecast.append(node('p', `主対象: ${unitName(state.units[preview.primaryTargetId])} ${preview.primaryTargetId}`));

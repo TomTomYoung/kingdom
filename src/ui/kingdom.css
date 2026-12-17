@@ -204,3 +204,22 @@
   #prosperity-cards section {gap:1px;padding:6px}
   #policy-grid button {padding:6px}
 }
+
+/* Three-layer survey and citizen allocation */
+#land-view { width:88px; flex-shrink:0; min-height:30px; padding:3px 4px; font-size:12px }
+#land-settings input { width:100%; padding:7px; background:#142736; color:#e8debf; border:1px solid #756f54; border-radius:4px }
+#worker-panel { margin:10px 0; padding:9px; background:#0c1b26; border:1px solid #46635b; border-radius:5px }
+#worker-panel summary { cursor:pointer; color:#f6d38b; font-weight:bold; font-size:13px }
+.worker-list { max-height:340px; overflow:auto }
+.worker-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px; margin:5px 0 }
+.worker-row button:first-child { display:grid; text-align:left; gap:3px; padding:8px; line-height:1.45; font-size:12px; white-space:normal }
+.worker-row small { color:#b8cbc7; font-size:11px }
+.worker-row span { color:#e2c283; font-size:11px }
+.worker-row[data-work="自動"] b { color:#87dcbd }
+.worker-row[data-work="優先"] button { background:#214f4c; color:#fff2c5; border-color:#79d3b6 }
+.land-sources { display:grid; margin:7px 0; font-size:12px; line-height:1.55 }
+.land-sources div { display:grid; grid-template-columns:34px 1fr 1.5fr; align-items:center; gap:1px 4px; padding:6px; border-bottom:1px solid #315454 }
+.land-sources small { color:#8acdb7; font-size:11px }
+.land-sources span { grid-column:2; color:#c5cabb; font-size:11px }
+.land-sources strong { grid-column:3; grid-row:1/3; text-align:right; color:#f6d598 }
+@media(max-width:600px) { #land-view { width:66px; font-size:11px } }

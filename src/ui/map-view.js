@@ -1,3 +1,4 @@
+import { drawOverlay, landColor } from './land-map.js';
 import { districtAt, ruin, allItems } from '../core/chronicle.js';
 import { SITES } from '../systems/crown.js';
 import { drawGround, drawSites, drawTerritory, label, ally, hostile } from './atlas.js';
@@ -92,7 +93,8 @@ export class MapView {
     const scale = camera.zoom, size = HEX_SIZE * scale, project = (hex) => camera.project(hex, rect.width, rect.height);
     const visible = (p) => p.x > -size * 2 && p.y > -size * 2 && p.x < rect.width + size * 2 && p.y < rect.height + size * 2;
     const { selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable = new Map(), candidates = new Set(), playerId, selectedCityId } = this.options;
-    const worked = new Set(state.cities[selectedCityId]?.workedTiles ?? []);
+    const city = state.cities[selectedCityId];
+    const worked = new Set((state.world.landVersion ? this.options.worked : city?.workedTiles) ?? []);
     const { attacks, threats, crown } = this.options.intel;
     const tiles = Object.values(state.world.tiles).filter(tile => visible(project(tile)));
     for (const tile of tiles) drawGround(ctx, tile, project(tile), scale, hexPath);
@@ -117,6 +119,7 @@ export class MapView {
       if (!canMove && candidates.has(tile.key) && this.options.cityMode) {
         hexPath(ctx, p.x, p.y, size-5); ctx.strokeStyle = '#ffe391aa'; ctx.lineWidth = 1.5; ctx.stroke();
       }
+      if (tile.land) drawOverlay(ctx,tile,p,scale,this.options.landView,hexPath,!!districtAt(state,tile.key));
       if (worked.has(tile.key)) {
         ctx.beginPath(); ctx.arc(p.x, p.y + 22 * scale, 4 * scale, 0, Math.PI * 2); ctx.fillStyle = '#d6eac0'; ctx.fill();
         ctx.strokeStyle = '#233f2e'; ctx.lineWidth = 1; ctx.stroke();
@@ -223,7 +226,7 @@ export class MapView {
     ctx.clearRect(0, 0, minimap.width, minimap.height);
     for (const tile of Object.values(state.world.tiles)) {
       const p = hexPosition(tile), x = minimap.width / 2 + p.x * scale, y = minimap.height / 2 + p.y * scale;
-      hexPath(ctx, x, y, HEX_SIZE * scale); ctx.fillStyle = tile.ownerId ? (tile.ownerId === this.options.playerId ? ally : hostile) : RULESET.terrain[tile.terrainId].color; ctx.fill();
+      hexPath(ctx, x, y, HEX_SIZE * scale); ctx.fillStyle = tile.ownerId ? (tile.ownerId === this.options.playerId ? ally : hostile) : tile.land ? landColor(tile) : RULESET.terrain[tile.terrainId].color; ctx.fill();
     }
     for (const unit of Object.values(state.units)) { if (unit.partyId && !occupiesMapTile(state.parties[unit.partyId])) continue; const tile = state.world.tiles[unit.location]; if (!tile) continue; const p = hexPosition(tile); ctx.fillStyle = unit.ownerId === this.options.playerId ? '#dafbff' : '#ff4637'; ctx.fillRect(minimap.width / 2 + p.x * scale - 2, minimap.height / 2 + p.y * scale - 2, 4, 4); }
     if (this.options.intel.crown) for (const { key } of SITES) {

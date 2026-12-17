@@ -47,7 +47,7 @@ export function pathToward(state, party, isGoal, { preserveGoal = false } = {}) 
     if (current.path.length && isGoal(current.key)) {
       const prefix = []; let budget = party.movementRemaining;
       for (const key of current.path) {
-        const cost = terrainMovementCost(state.world.tiles[key].terrainId);
+        const cost = terrainMovementCost(state.world.tiles[key]);
         if (cost > budget) break; prefix.push(key); budget -= cost;
       }
       if (!prefix.length) return preserveGoal ? [] : null;
@@ -57,7 +57,7 @@ export function pathToward(state, party, isGoal, { preserveGoal = false } = {}) 
     for (let direction = 0; direction < 6; direction++) {
       const key = hex.neighbor(direction).key, tile = state.world.tiles[key];
       if (!tile || tile.terrainId === 'void' || occupied.has(key) || cityEntryError(state, party.ownerId, key) || visited.has(key)) continue;
-      const stepCost = terrainMovementCost(tile.terrainId), cost = current.cost + stepCost;
+      const stepCost = terrainMovementCost(tile), cost = current.cost + stepCost;
       if (stepCost > party.movementMaximum || cost >= (costs.get(key) ?? Infinity)) continue;
       costs.set(key, cost); queue.push({ key, cost, path: [...current.path, key] });
     }

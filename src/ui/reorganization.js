@@ -1,6 +1,6 @@
 import { validateReinforceParty, validateMergeParties, validateSplitParty } from '../systems/party-reorganization.js';
 import { isActiveUnit } from '../models/party.js';
-import { RULESET } from '../core/ruleset.js';
+import { landName } from '../world/land.js';
 import { Hex } from '../world/hex.js';
 import { partyName, unitName } from './inspection.js';
 
@@ -50,7 +50,7 @@ export class ReorganizationPanel {
     const destination = node('select'); destination.id = 'split-destination'; destination.setAttribute('aria-label', '分割先のセル'); option(destination, '', '分割先を選択');
     for (let direction = 0; direction < 6; direction++) {
       const key = Hex.fromKey(party.location).neighbor(direction).key, tile = state.world.tiles[key];
-      if (tile) option(destination, key, `${RULESET.terrain[tile.terrainId].name} (${key})`);
+      if (tile) option(destination, key, `${landName(tile)} (${key})`);
     }
     destination.value = this.destination; this.destination = destination.value;
     destination.onchange = () => { this.destination = destination.value; if (this.destination) this.callbacks.onLocation(this.destination); rerender(); }; split.append(destination);

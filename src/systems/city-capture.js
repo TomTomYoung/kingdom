@@ -34,6 +34,7 @@ export function resolveCaptureCity(state, playerId, partyId, cityId, events) {
   for (const tile of Object.values(state.world.tiles)) if (tile.territoryCityId === cityId) { tile.ownerId = playerId; territoryKeys.push(tile.key); }
   // Capturing neither collects income nor refunds/reuses the old owner's orders.
   city.production = { currentItemId: null, queue: [], progressByItem: {} };
+  delete city.priorityTiles;
   city.workedTiles = []; city.yieldSummary = emptyYields();
   city.lastYieldBreakdown = { tiles: [], buildings: [], center: {}, modifiers: {}, total: emptyYields() };
   party.movementRemaining = 0; party.attacksRemaining = 0; party.reactionCharges = 0; party.activationState = 'ended'; party.hasAttacked = true;

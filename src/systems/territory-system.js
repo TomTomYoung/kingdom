@@ -1,5 +1,5 @@
 import { Hex } from '../world/hex.js';
-import { RULESET } from '../core/ruleset.js';
+import { landYields } from '../world/land.js';
 import { SeededRng } from '../core/rng.js';
 import { getCityTerritoryTiles, claimTileForCity } from './city-territory.js';
 
@@ -18,7 +18,7 @@ export function getTerritoryCandidates(state, city) {
 
 export function tilePurchaseCost(state, city, tile) {
   const distance = Hex.fromKey(city.centerHex).distance(Hex.fromKey(tile.key));
-  const yieldValue = Object.values(RULESET.terrain[tile.terrainId].yields).reduce((a, b) => a + b, 0);
+  const yieldValue = Object.values(landYields(tile)).reduce((a, b) => a + b, 0);
   return 20 + distance * 5 + yieldValue * 2;
 }
 
@@ -26,7 +26,7 @@ export function expandTerritory(state, city, events) {
   const candidates = getTerritoryCandidates(state, city);
   if (!candidates.length) return false;
   const center = Hex.fromKey(city.centerHex);
-  const score = (tile) => Object.values(RULESET.terrain[tile.terrainId].yields).reduce((a, b) => a + b, 0) * 3 - center.distance(Hex.fromKey(tile.key));
+  const score = (tile) => Object.values(landYields(tile)).reduce((a, b) => a + b, 0) * 3 - center.distance(Hex.fromKey(tile.key));
   const bestScore = Math.max(...candidates.map(score)); const best = candidates.filter((tile) => score(tile) === bestScore);
   const rng = SeededRng.fromJSON(state.rng.territory); const selected = rng.pick(best); state.rng.territory = rng.toJSON();
   claimTileForCity(state, city, selected);

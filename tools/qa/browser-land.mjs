@@ -1,0 +1,102 @@
+// Run with KINGDOM_BROWSER and KINGDOM_QA_MODULES as for browser-research.mjs.
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const output = path.resolve(process.argv[2] ?? '/tmp/kingdom-land-qa');
+await fs.mkdir(output, { recursive: true });
+const modules = process.env.KINGDOM_QA_MODULES ?? process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES;
+const { chromium } = createRequire(modules ? path.join(modules, 'package.json') : import.meta.url)('playwright');
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.wav': 'audio/wav', '.ogg': 'audio/ogg' };
+const server = createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    const target = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
+    if (!target.startsWith(root)) throw new Error('outside root');
+    const bytes = await fs.readFile(target);
+    response.writeHead(200, { 'Content-Type': mime[path.extname(target)] ?? 'application/octet-stream' }); response.end(bytes);
+  } catch { response.writeHead(404); response.end(); }
+});
+server.listen(0, '127.0.0.1'); await once(server, 'listening');
+let browser;
+try {
+  browser = await chromium.launch({headless:true,executablePath:process.env.KINGDOM_BROWSER});
+  const page = await browser.newPage({viewport:{width:1366,height:768}});
+  const errors = [];
+  page.on('pageerror', e=>{errors.push(e.message); console.error(e.stack);});
+  page.setDefaultTimeout(6000);
+  const click = sel=>page.locator(sel).first().click();
+  const menu = ()=>click('.hud-nav [data-hud-open=menu]');
+  const nav = view=>click('.hud-nav [data-hud-open='+view+']');
+  const url = 'http://127.0.0.1:'+server.address().port+'/';
+  const shot = name=>page.screenshot({path:path.join(output,name+'.png')});
+  const pin = key=>click('[data-pin="'+key+'"]');
+  const save = async()=>{
+    await menu(); await click('#save');
+    return page.evaluate(()=>JSON.parse(localStorage.getItem('kingdom-chronicle-v1')));
+  };
+  await page.goto(url+'?mode=chronicle');
+  await page.waitForSelector('[data-tech="文字"]');
+  await click('#hud-close');
+  await page.waitForSelector('#land-view');
+  await shot('terrain');
+  const views=await page.locator('#land-view option').evaluateAll(xs=>xs.map(x=>x.value));
+  assert.equal(views.length,12);
+  const drawings=new Set();
+  for(const view of views) {
+    await page.selectOption('#land-view',view);
+    const pixels=await page.locator('#map').evaluate(c=>{
+      const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+      let hash=0;
+      for(let i=0;i<data.length;i+=32) hash=Math.imul(hash,31)+data[i]|0;
+      return hash;
+    });
+    drawings.add(pixels);
+    if (view==='geology') await shot(view);
+  }
+  assert.equal(drawings.size,12);
+  await page.selectOption('#land-view','natural');
+  await nav('city'); await click('#worker-panel summary');
+  assert.equal(await page.locator('[data-pin]').count(),7);
+  await pin('0,0,0'); await pin('-1,0,1');
+  assert.equal(await page.locator('[data-pin]:disabled').count(),5);
+  assert.match(await page.locator('#city-yield-details').textContent(),/Mana \+2/);
+  await shot('citizens');
+  await click('[data-inspect-land="0,0,0"]');
+  for (const word of ['花崗岩','針葉樹林','生産 +3']) assert.match(await page.locator('#cell-content').textContent(),new RegExp(word.replace('+','\\+')));
+  await shot('detail');
+  const before=await save();
+  assert.equal(before.world.landVersion,1);
+  assert.deepEqual(before.cities['city-1'].priorityTiles,['0,0,0','-1,0,1']);
+  await page.selectOption('#land-mode','classic'); await click('#reset');
+  assert.ok(await page.locator('#land-view').isHidden());
+  await menu(); await click('#load'); await page.waitForSelector('[data-tech="文字"]');
+  assert.deepEqual(await save(),before);
+  await page.setViewportSize({width:390,height:844});
+  await nav('city'); await pin('0,0,0'); await shot('mobile');
+  await click('[data-inspect-land="-1,0,1"]');
+  assert.equal(await page.locator('.land-sources div').count(),4);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
+  await shot('mobile-detail');
+  await menu(); await page.selectOption('#game-mode','single');
+  await page.selectOption('#land-mode','layers'); await page.fill('#land-seed','3024'); await click('#reset');
+  await menu(); await click('#save');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('kingdom-m1-save')).seed),3024);
+  await page.setViewportSize({width:1366,height:768});
+  for(const mode of await page.locator('#game-mode option').evaluateAll(nodes=>nodes.map(n=>n.value))) {
+    await page.goto(url+'?mode='+mode+'&land=layers&seed=3024');
+    await page.waitForSelector('#land-view');
+    await menu(); await click('#save');await click('#load');
+    assert.match(await page.locator('#message').textContent(),/ロードしました/);
+  }
+  assert.deepEqual(errors,[]);
+  console.log('PASS • 12 overlays, 2 work priorities, cell detail, mobile, legacy map switch, save/load in all 10 modes');
+} finally {
+  await browser?.close();
+  server.close();
+}

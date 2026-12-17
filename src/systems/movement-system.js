@@ -1,9 +1,17 @@
+import { vegetation, relief } from '../world/land.js';
 import { cityEntryError } from '../models/city-defense.js';
 import { Hex } from '../world/hex.js';
 import { hasActiveUnits, occupiesMapTile } from '../models/party.js';
 
 const TERRAIN_MOVE_COST = Object.freeze({ plains: 1, grassland: 1, forest: 2, hills: 2, arcane: 1 });
-export const terrainMovementCost = (terrainId) => terrainId === 'void' ? null : TERRAIN_MOVE_COST[terrainId] ?? 1;
+export function terrainMovementCost(tile) {
+  if (tile?.land) {
+    const v = vegetation[tile.land.vegetation];
+    return relief[tile.land.relief].high || v.forest || v.slow ? 2 : 1;
+  }
+  const id = typeof tile === 'string' ? tile : tile.terrainId;
+  return id === 'void' ? null : TERRAIN_MOVE_COST[id] ?? 1;
+}
 
 export function validatePartyPath(state, party, path) {
   if (party.status !== 'active' || party.activationState === 'ended' || !hasActiveUnits(state, party)) return { ok: false, reason: '移動可能なPartyではありません' };
@@ -15,7 +23,7 @@ export function validatePartyPath(state, party, path) {
     if (previous.distance(Hex.fromKey(key)) !== 1) return { ok: false, reason: '移動経路が連続していません' };
     if (Object.values(state.parties).some((other) => other.id !== party.id && occupiesMapTile(other) && other.location === key)) return { ok: false, reason: '他のPartyが占有しています' };
     const entryError = cityEntryError(state, party.ownerId, key); if (entryError) return { ok: false, reason: entryError };
-    cost += terrainMovementCost(next.terrainId);
+    cost += terrainMovementCost(next);
     previous = Hex.fromKey(key);
   }
   if (cost > party.movementRemaining) return { ok: false, reason: '移動力が不足しています' };
@@ -73,7 +81,7 @@ export function planMarch(state, party, destination) {
     for (let d=0; d<6; d++) {
       const key=hex.neighbor(d).key, tile=state.world.tiles[key];
       if (!tile || blocked.has(key) || cityEntryError(state,party.ownerId,key)) continue;
-      const cost=terrainMovementCost(tile.terrainId);
+      const cost=terrainMovementCost(tile);
       if (cost === null || cost > party.movementMaximum) continue;
       const wait = current.left < cost;
       const next = { key, turn:current.turn + Number(wait), left:(wait ? party.movementMaximum : current.left) - cost, previous:current };

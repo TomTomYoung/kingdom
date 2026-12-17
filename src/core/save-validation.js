@@ -1,4 +1,5 @@
-import { isChronicle, itemsFor, typesFor } from './chronicle.js';
+import { validLand } from '../world/land.js';
+import { isChronicle, itemsFor, typesFor, districtAt, ruin } from './chronicle.js';
 import { validateChronicle } from './chronicle-validation.js';
 import { validateTurnFlowSave } from './turn-tasks.js';
 import { validateAbilitySave } from '../systems/ability-system.js';
@@ -102,6 +103,8 @@ export function migrateAndValidateSave(state) {
   }
   for (const entry of array(state.eventLog, 'eventLog')) { object(entry, 'eventLog'); text(entry.type, 'eventLog.type'); integer(entry.turn, 'eventLog.turn', 1, state.currentTurn); }
 
+  const layered = Object.hasOwn(state.world,'landVersion');
+  if (layered) check(state.world.landVersion===1,'world.landVersion');
   const tiles = object(state.world.tiles, 'world.tiles');
   integer(state.world.radius, 'world.radius', 0);
   check(Object.keys(tiles).length > 0, 'world.tiles');
@@ -113,6 +116,8 @@ export function migrateAndValidateSave(state) {
     for (const coordinate of ['q', 'r', 's']) integer(tile[coordinate], `world.tiles.${key}.${coordinate}`, -state.world.radius, state.world.radius);
     check(tile.q + tile.r + tile.s === 0 && key === `${tile.q},${tile.r},${tile.s}` && key === tile.key, `world.tiles.${key}.coordinates`);
     reference(RULESET.terrain, tile.terrainId, `world.tiles.${key}.terrainId`);
+    if (layered && tile.terrainId!=='void') check(validLand(tile),`world.tiles.${key}.land`);
+    else check(!Object.hasOwn(tile,'land'),`world.tiles.${key}.land`);
     if (tile.ownerId !== null) reference(state.kingdoms, tile.ownerId, `world.tiles.${key}.ownerId`);
     if (legacyTerritory) {
       // A partial new representation is damaged, not a historical save.
@@ -143,6 +148,7 @@ export function migrateAndValidateSave(state) {
     }
     fields(kingdom.stockpiles, ['gold', 'mana', 'popularSupport'], `kingdoms.${id}.stockpiles`);
     fields(kingdom.progress, ['science', 'culture'], `kingdoms.${id}.progress`);
+    if (layered) integer(kingdom.progress.religion, `kingdoms.${id}.progress.religion`,0);
     fields(kingdom.humanResources, ['native', 'military', 'governance', 'specialists', 'heroes', 'affiliates', 'migrants'], `kingdoms.${id}.humanResources`);
     fields(kingdom.derived, ['militaryPower', 'governanceCapacity', 'governanceLoad'], `kingdoms.${id}.derived`);
     fields(kingdom, ['institutions', 'supportIncome', 'supportUpkeep'], `kingdoms.${id}`);
@@ -291,6 +297,15 @@ export function migrateAndValidateSave(state) {
   }
   if (['ai-reinforcements', 'ai-conquest'].includes(state.scenarioId)) check(Object.values(state.kingdoms).some(kingdom => kingdom.controllerType === 'ai' && kingdom.aiPolicy === 'reinforcements'), 'scenario.aiPolicy');
   validateChronicle(state);
+  if (layered && state.chronicle) check(tiles[ruin]?.land?.ley,'迷宮入口の霊脈');
+  for (const city of Object.values(state.cities)) if (Object.hasOwn(city,'priorityTiles')) {
+    ids(city.priorityTiles,'priorityTiles');
+    check(layered && city.priorityTiles.length <= city.population,'priorityTiles');
+    for (const key of city.priorityTiles) {
+      const t = location(key,'priorityTiles');
+      check(t.territoryCityId===city.id && !districtAt(state,key),'priorityTiles');
+    }
+  }
   if (!isChronicle(state)) validateResearchSave(state);
   validateScenarioSave(state);
   validateTurnFlowSave(state);

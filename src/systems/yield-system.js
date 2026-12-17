@@ -1,14 +1,17 @@
+import { landYields, hasLand } from '../world/land.js';
 import { allItems, isChronicle, districtAt, neighbors } from '../core/chronicle.js';
-import { RULESET } from '../core/ruleset.js';
 import { getCityTerritoryTiles } from './city-territory.js';
 const YIELDS = ['food', 'production', 'gold', 'science', 'mana', 'religion', 'culture'];
 export const emptyYields = () => Object.fromEntries(YIELDS.map((key) => [key, 0]));
 
 export function assignWorkedTiles(state, city) {
+  const fixed = new Set(city.priorityTiles);
   const owned = getCityTerritoryTiles(state, city)
     .filter(tile => tile.terrainId !== 'void' && !districtAt(state,tile.key))
     .sort((a, b) => {
-      const ay = RULESET.terrain[a.terrainId].yields; const by = RULESET.terrain[b.terrainId].yields;
+      const priority = Number(fixed.has(b.key)) - Number(fixed.has(a.key));
+      if (priority) return priority;
+      const ay = landYields(a), by = landYields(b);
       const score = (y) => y.food * 3 + y.production * 2 + y.gold + y.science + y.mana + y.religion + y.culture;
       return score(by) - score(ay) || a.key.localeCompare(b.key);
     });
@@ -18,7 +21,7 @@ export function assignWorkedTiles(state, city) {
 // A freshly bought library or a new worker affects the very next collection.
 // The historical assignment and previous settlement in the save stay intact.
 export function forecastCity(state, city) {
-  if (!city || (!state?.crown && !isChronicle(state))) return city;
+  if (!city || (!state?.crown && !isChronicle(state) && !state?.world?.landVersion)) return city;
   const copy = { ...city };
   calculateCityYields(state, copy);
   return copy;
@@ -26,7 +29,7 @@ export function forecastCity(state, city) {
 
 export function adjacency(state, id, key) {
   const around = neighbors(state,key), has = name => around.some(t=>districtAt(state,t.key)===name && state.cities[t.territoryCityId]?.buildings.includes(name));
-  const land = terrain => around.some(t=>t.terrainId===terrain && !districtAt(state,t.key));
+  const land = terrain => around.some(t=>hasLand(t,terrain) && !districtAt(state,t.key));
   if (id==='学術区') return { science: Number(land('hills')) + 2*Number(has('魔法区')) };
   if (id==='魔法区' && land('arcane')) return { mana:3 };
   if (id==='商業区') return { gold:4*Number(has('港湾区')) + 3*Number(has('冒険者街')) };
@@ -38,7 +41,7 @@ export function calculateCityYields(state, city) {
   assignWorkedTiles(state, city);
   const total = emptyYields();
   const tiles = city.workedTiles.map((key) => {
-    const tile = state.world.tiles[key]; const yields = { ...RULESET.terrain[tile.terrainId].yields };
+    const tile = state.world.tiles[key]; const yields = { ...landYields(tile) };
     YIELDS.forEach((name) => { total[name] += yields[name]; });
     return { tileKey: key, terrainId: tile.terrainId, yields };
   });

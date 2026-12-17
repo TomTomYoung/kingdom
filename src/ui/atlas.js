@@ -1,3 +1,4 @@
+import { decorate } from './land-map.js';
 import { Hex } from '../world/hex.js';
 import { SeededRng } from '../core/rng.js';
 import { SITES, forecastCrown, isCrown } from '../systems/crown.js';
@@ -83,7 +84,8 @@ export const ally = '#6ce2ed', hostile = '#ff806d';
 export function drawGround(ctx, tile, p, scale, path) {
   const variant = Math.abs((tile.q * 19 + tile.r * 37) % 12);
   ctx.save(); path(ctx, p.x, p.y, 38.85 * scale); ctx.clip();
-  ctx.drawImage(landscape(tile.terrainId, variant), p.x - 36*scale, p.y - 41*scale, 72*scale, 82*scale);
+  ctx.drawImage(landscape(tile.land ? (tile.land.vegetation==='bare'?'void':'grassland') : tile.terrainId, variant), p.x - 36*scale, p.y - 41*scale, 72*scale, 82*scale);
+  if (tile.land) decorate(ctx,tile,p,scale);
   ctx.restore();
 }
 

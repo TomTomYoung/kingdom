@@ -17,7 +17,7 @@ function step(state, party, location) {
   if (!tile || tile.terrainId === 'void') return reject('移動できる隣接セルを指定してください');
   if (Hex.fromKey(party.location).distance(Hex.fromKey(location)) !== 1) return reject('隣接するセルを指定してください');
   const entryError = cityEntryError(state, party.ownerId, location); if (entryError) return reject(entryError);
-  const cost = terrainMovementCost(tile.terrainId);
+  const cost = terrainMovementCost(tile);
   if (party.movementRemaining < cost) return reject('移動先の地形に必要な移動力が不足しています');
   return { ok: true, cost };
 }
