@@ -4,7 +4,7 @@ import { createInitialGameState, restoreGameState, serializeGameState } from '..
 import { RuleSystem } from '../src/core/rule-system.js';
 import { HumanController } from '../src/core/human-controller.js';
 import { getReachablePartyPaths, validatePartyPath } from '../src/systems/movement-system.js';
-import { MapCamera, hexPosition } from '../src/ui/map-camera.js';
+import { MapCamera, HEX_SIZE, hexPosition } from '../src/ui/map-camera.js';
 import { Hex } from '../src/world/hex.js';
 
 test('new playable setup has 331 cells and one controllable party; old saves retain their map and units', () => {
@@ -67,4 +67,41 @@ test('zoom preserves the anchor world point and camera clamp keeps small saved m
   camera.setZoom(-100, width, height); assert.equal(camera.zoom, 1);
   camera.x = 1e6; camera.y = -1e6; camera.clamp(3, 1200, 800);
   assert.equal(camera.x, 0); assert.equal(camera.y, 0);
+});
+
+test('the east edge can clear the open drawer at every zoom, even when the map fits the full screen', () => {
+  const east = new Hex(10, 0, -10);
+  for (const [width, height, right] of [[1920, 860, 440], [1366, 548, 440], [844, 222, 436], [610, 460, 440]]) {
+    for (const zoom of [1, 2, 3]) {
+      const camera = new MapCamera();
+      camera.zoom = zoom;
+      camera.clamp(10, width, height, { right });
+      assert.equal(camera.x, 0, 'opening the drawer must not move the map');
+      camera.x = 1e6;
+      camera.clamp(10, width, height, { right });
+      const { x, y } = camera.project(east, width, height);
+      const visible = width - right, margin = Math.min(visible / 2, HEX_SIZE * zoom);
+      assert.ok(x >= margin - 1e-6 && x <= visible - margin + 1e-6);
+      assert.equal(camera.hexAt(x, y, width, height).key, east.key);
+      const offset = camera.x;
+      camera.clamp(10, width, height);
+      assert.equal(camera.x, offset, 'closing the drawer must preserve the current view');
+      camera.x -= 10;
+      camera.clamp(10, width, height);
+      camera.x += 100;
+      camera.clamp(10, width, height);
+      assert.equal(camera.x, offset - 10, 'the extra range recedes as the player returns');
+    }
+  }
+});
+
+test('a bottom sheet leaves the southern edge selectable between the panel and the map toolbar', () => {
+  const camera = new MapCamera(), south = new Hex(-5, 10, -5);
+  camera.y = 1e6;
+  camera.clamp(10, 390, 578, { bottom: 486, toolbar: 47 });
+  const { x, y } = camera.project(south, 390, 578);
+  assert.ok(y > 47 && y < 92);
+  assert.equal(camera.hexAt(x, y, 390, 578).key, south.key);
+  camera.clamp(10, 390, 578);
+  assert.equal(camera.project(south, 390, 578).y, y);
 });

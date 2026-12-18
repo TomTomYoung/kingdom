@@ -19,6 +19,22 @@ function hexPath(ctx, x, y, size) {
   ctx.closePath();
 }
 
+// Only edge drawers cover a panning destination. A centered research dialog
+// or a full-screen view must not change the map's limits.
+function drawerInsets(rect) {
+  const drawer = document.querySelector('#hud-drawer');
+  if (!drawer || drawer.hidden) return;
+  const panel = drawer.getBoundingClientRect();
+  const left = panel.left - rect.left, top = panel.top - rect.top;
+  if (left > rect.right - panel.right + 1 && left < rect.width) {
+    return { right: rect.right - panel.left };
+  }
+  if (panel.width >= rect.width - 1 && top > 0 && top < rect.height) {
+    const toolbar = document.querySelector('.hud-map-tools').getBoundingClientRect().bottom - rect.top;
+    if (top > toolbar) return { bottom: rect.bottom - panel.top, toolbar };
+  }
+}
+
 export class MapView {
   constructor(canvas, minimap, assets, { onInspect, onMove, onHover, onCameraChange }) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.minimap = minimap; this.assets = assets;
@@ -91,7 +107,7 @@ export class MapView {
     const width = Math.round(rect.width * ratio), height = Math.round(rect.height * ratio);
     if (canvas.width !== width) canvas.width = width; if (canvas.height !== height) canvas.height = height;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, rect.width, rect.height); ctx.imageSmoothingEnabled = false;
-    camera.clamp(state.world.radius, rect.width, rect.height);
+    camera.clamp(state.world.radius, rect.width, rect.height, drawerInsets(rect));
     const scale = camera.zoom, size = HEX_SIZE * scale, project = (hex) => camera.project(hex, rect.width, rect.height);
     const visible = (p) => p.x > -size * 2 && p.y > -size * 2 && p.x < rect.width + size * 2 && p.y < rect.height + size * 2;
     const { selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable = new Map(), candidates = new Set(), playerId, selectedCityId } = this.options;

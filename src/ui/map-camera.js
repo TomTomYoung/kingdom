@@ -22,9 +22,23 @@ export class MapCamera {
     this.x = before.x - (anchor.x - width / 2) / this.zoom;
     this.y = before.y - (anchor.y - height / 2) / this.zoom;
   }
-  clamp(radius, width, height) {
-    const x = Math.max(0, (radius + 1) * Math.sqrt(3) * HEX_SIZE - width / (2 * this.zoom));
-    const y = Math.max(0, (radius * 1.5 + 1.5) * HEX_SIZE - height / (2 * this.zoom));
-    this.x = x ? Math.max(-x, Math.min(x, this.x)) : 0; this.y = y ? Math.max(-y, Math.min(y, this.y)) : 0;
+  clamp(radius, width, height, { right = 0, bottom = 0, toolbar = 0 } = {}) {
+    // The canvas stays full size. Bring the outermost hex inside the usable
+    // area, leaving room for its sprite and a little space to drag past it.
+    const limit = (extent, span, covered = 0, opposite = 0) => {
+      const visible = span - covered;
+      const padding = Math.min((visible - opposite) / 2, Math.max(visible / 5, HEX_SIZE * this.zoom + 72));
+      return Math.max(0, extent + (covered + padding - span / 2) / this.zoom);
+    };
+    const x = radius * Math.sqrt(3) * HEX_SIZE, y = radius * 1.5 * HEX_SIZE;
+    // Closing a drawer must not snap the map back. Allow the current offset
+    // until the player pans back in, but never extend it further.
+    const prev = this.lastFrame;
+    const same = prev && prev.radius === radius && prev.width === width && prev.height === height && prev.zoom === this.zoom;
+    const maxX = Math.max(limit(x, width, right), same ? prev.x : 0);
+    const maxY = Math.max(limit(y, height, bottom, toolbar), same ? prev.y : 0);
+    this.x = Math.min(maxX, Math.max(-limit(x, width), this.x)) || 0;
+    this.y = Math.min(maxY, Math.max(-limit(y, height), this.y)) || 0;
+    this.lastFrame = { radius, width, height, zoom: this.zoom, x: this.x, y: this.y };
   }
 }
