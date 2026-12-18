@@ -13,6 +13,7 @@ import { getTerritoryCandidates, tilePurchaseCost } from '../systems/territory-s
 const stateLabels = { active: '活動中', downed: '戦闘不能', shattered: '壊滅', defeated: '敗北' };
 export const unitName = (unit) => allItems[unit.typeId]?.name ?? unit.typeId;
 export const partyName = (party) => `部隊 ${party.id.replace(/^party-/, '')}`;
+export const slotLabel = slot => slot?.replace('front', '前列').replace('middle', '中列').replace('rear', '後列').replace('left', '左').replace('center', '中央').replace('right', '右').replace('-', '・');
 const node = (tag, text, className) => { const element = document.createElement(tag); if (text !== undefined) element.textContent = text; if (className) element.className = className; return element; };
 function facts(entries) {
   const list = node('dl', undefined, 'detail-facts');
@@ -109,15 +110,15 @@ export class InspectionView {
     face.append(this.assets.icon('unit-'+unit.typeId, 'unit-art'));
     title.append(face, node('div', `${unitName(unit)} · ${unit.id}`)); this.unitRoot.append(title);
     const slot = unitParty && Object.entries(unitParty.formation).find(([, id]) => id === unit.id)?.[0];
-    const slotLabel = slot?.replace('front', '前列').replace('middle', '中列').replace('rear', '後列').replace('left', '左').replace('center', '中央').replace('right', '右').replace('-', '・');
     this.unitRoot.append(facts([
       ['状態', stateLabels[unit.status] ?? unit.status], ['HP', `${unit.currentHp} / ${unit.maxHp}`], ['所属国', state.kingdoms[unit.ownerId]?.name ?? unit.ownerId],
-      ['所属部隊', unitParty ? `${partyName(unitParty)}${occupiesMapTile(unitParty) ? '' : ' · 敗北記録（占有なし）'}` : isActiveUnit(unit) ? '未編成・待機中' : '離脱済み・戦闘不能の記録'], ['位置', unit.location], ['配置', slotLabel ?? 'なし'], ['指揮者', unitParty?.leaderUnitId === unit.id ? 'このUnit' : unitParty?.leaderUnitId ?? 'なし'],
+      ['所属部隊', unitParty ? `${partyName(unitParty)}${occupiesMapTile(unitParty) ? '' : ' · 敗北記録（占有なし）'}` : isActiveUnit(unit) ? '未編成・待機中' : '離脱済み・戦闘不能の記録'], ['位置', unit.location], ['配置', slotLabel(slot) ?? 'なし'], ['指揮者', unitParty?.leaderUnitId === unit.id ? 'このUnit' : unitParty?.leaderUnitId ?? 'なし'],
       ['近接 / 遠隔', `${unit.meleeStrength} / ${unit.rangedStrength}`], ['防御 / 装甲', `${unit.defenseStrength} / ${unit.armor}`], ['魔法戦闘力 / 抵抗', `${unit.magicStrength} / ${unit.resistance}`], ['射程', unit.range], ['護衛容量', `${unit.guardCapacityRemaining} / ${unit.guardCapacityMax}`], ['肩代わり率', `${Math.round(unit.guardRate * 100)}%`],
       ['命中 / 回避', `${Math.round((unit.accuracy ?? 1) * 100)}% / ${Math.round((unit.evasion ?? 0) * 100)}%`], ['挑発 / 遮蔽', `${Math.round((unit.tauntStrength ?? 0) * 100)}% / ${Math.round((unit.coverPower ?? 0) * 100)}%`],
     ]));
     if (unitParty) {
       this.unitRoot.append(facts([['部隊の移動力', `${unitParty.movementRemaining} / ${unitParty.movementMaximum}`], ['部隊の攻撃回数', `${unitParty.attacksRemaining} / ${unitParty.attacksMaximum}`]]));
+      this.unitRoot.append(button('部隊詳細', () => this.callbacks.onDetails(unitParty.id)));
       this.unitRoot.append(button('所属部隊を選択', () => this.callbacks.onParty(unitParty.id)));
     } else if (unit.ownerId === playerId) {
       const deploy = button('このUnitで部隊を作成', () => this.callbacks.onCreate([unit.id], unit.location)); deploy.id = 'deploy-unit';

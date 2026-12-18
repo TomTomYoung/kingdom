@@ -31,6 +31,10 @@ export function garrison(state, key) {
   return Object.values(state.parties).find(p => p.status === 'active' && p.location === key && participatingUnits(state, p).length);
 }
 
+export function partyForce(state, party) {
+  return participatingUnits(state, party).reduce((sum, unit) => sum + unit.currentHp, 0);
+}
+
 // A single scout cannot collect under an adjacent, stronger army. Both
 // kingdoms use living soldiers' current HP and the same one-hex radius.
 export function siteControl(state, site) {
@@ -39,7 +43,7 @@ export function siteControl(state, site) {
   const center = Hex.fromKey(site.key);
   for (const party of Object.values(state.parties)) {
     if (party.status !== 'active' || center.distance(Hex.fromKey(party.location)) > 1) continue;
-    for (const unit of participatingUnits(state, party)) force[party.ownerId] += unit.currentHp;
+    force[party.ownerId] += partyForce(state, party);
   }
   // Dislodge even a surviving garrison by massing a full extra company around it.
   const opponent = state.turnOrder.find(id => id !== holder);

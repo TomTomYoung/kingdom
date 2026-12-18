@@ -1,3 +1,4 @@
+import { verifyPartyDetails } from './party-details.mjs';
 import { verifySoundRoom } from './crown-audio-browser.mjs';
 import { verifyCrown } from './crown-browser.mjs';
 // Viewport and navigation acceptance tests: real clicks, no automatic navigation adapter.
@@ -136,6 +137,7 @@ try {
   assert.match(await page.locator('#hud-turn-status').innerText(),/行動中/); assert.equal(await page.locator('#end-turn').isDisabled(),true);
   await page.clock.runFor(10000); assert.equal((await save()).currentTurn,2); assert.deepEqual(await camera(),aiCamera);
   checks.push('NPC progress is visible in the persistent footer and returns to the player without camera jumps');
+  await verifyPartyDetails({ page, fresh, save, close, checks });
   await verifyOpening(browser, page.url(), checks);
   await verifyCrown(browser, page.url(), output, checks);
   await verifySoundRoom(browser, page.url(), output, checks);

@@ -20,10 +20,13 @@ export function validateCityAttack(state, playerId, partyId, cityId, attackType)
   if (!units.length) return reject('射程内に攻城可能な軍事Unitがいません');
   return { ok: true, distance, units };
 }
-function siegeMultiplier(city, attackType, units) {
+export function rangedWallBonus(units) {
   // Only participating ranged ballistae contribute; a distant archer cannot
   // borrow a ballista's range or grant the whole party its wall bonus.
-  return city.defense.wallHp > 0 && attackType === 'ranged' ? 1 + RULESET.cityDefense.ballistaWallBonus * units.filter(unit => unit.typeId === 'ballista').length / units.length : 1;
+  return units.length ? RULESET.cityDefense.ballistaWallBonus * units.filter(unit => unit.typeId === 'ballista').length / units.length : 0;
+}
+function siegeMultiplier(city, attackType, units) {
+  return city.defense.wallHp > 0 && attackType === 'ranged' ? 1 + rangedWallBonus(units) : 1;
 }
 function damageParts(city, raw, multiplier) {
   const damage = Math.floor(raw * multiplier), wallDamage = Math.min(city.defense.wallHp, damage);

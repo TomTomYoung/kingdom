@@ -38,13 +38,20 @@ export function isProtectionDisabled(unit) {
   });
 }
 
-export function allocateSingleDamage(state, party, primary, incoming, events) {
-  const orders = Object.entries(party.guardOrders ?? {}).filter(([id, order]) => {
+// Includes order validity, available resources and the combat priority rule.
+export function availableGuards(state, party, primary) {
+  return Object.entries(party.guardOrders ?? {}).filter(([id, order]) => {
     const guard = state.units[id];
     if (order.targetUnitId !== primary.id || validateGuardOrder(state, party, id, primary.id, order.mode)) return false;
     if (isProtectionDisabled(guard)) return false;
     return order.mode === 'intercept' ? party.reactionCharges > 0 : order.mode === 'share' && guard.guardCapacityRemaining > 0;
   }).sort(([a, x], [b, y]) => Number(y.mode === 'intercept') - Number(x.mode === 'intercept') || slotDistance(party, a, primary.id) - slotDistance(party, b, primary.id) || a.localeCompare(b));
+}
+
+export const guardShare = guard => Math.min(0.7, guard.guardRate);
+
+export function allocateSingleDamage(state, party, primary, incoming, events) {
+  const orders = availableGuards(state, party, primary);
   if (!orders.length) return [{ unit: primary, amount: incoming, role: 'primary' }];
   const [guardId, order] = orders[0], guard = state.units[guardId];
   if (order.mode === 'intercept') {
@@ -52,7 +59,7 @@ export function allocateSingleDamage(state, party, primary, incoming, events) {
     events.push({ type: 'CombatIntercept', partyId: party.id, guardUnitId: guardId, targetUnitId: primary.id, rawDamage: incoming, reactionCharges: party.reactionCharges });
     return [{ unit: guard, amount: incoming, role: 'intercept' }];
   }
-  const shared = Math.min(Math.floor(incoming * Math.min(0.7, guard.guardRate)), Math.floor(guard.guardCapacityRemaining));
+  const shared = Math.min(Math.floor(incoming * guardShare(guard)), Math.floor(guard.guardCapacityRemaining));
   if (!shared) return [{ unit: primary, amount: incoming, role: 'primary' }];
   guard.guardCapacityRemaining -= shared;
   events.push({ type: 'CombatGuard', partyId: party.id, guardUnitId: guardId, targetUnitId: primary.id, amount: shared, capacityRemaining: guard.guardCapacityRemaining });
