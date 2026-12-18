@@ -97,6 +97,18 @@ try {
   assert.equal(await page.locator('#formation').isVisible(),true); await close();
   await page.click('#hud-context-actions [data-hud-open="abilities"]');
   assert.equal(await page.locator('#abilities').isVisible(),true); await close();
+  await open('city');
+  const map = (await frame()).map, drawer = await page.locator('#hud-drawer').boundingBox();
+  const midY = map.y + map.height / 2;
+  await page.mouse.move(drawer.x - 12, midY); await page.mouse.down();
+  await page.mouse.move(map.x + 8, midY, { steps: 5 }); await page.mouse.up();
+  const edge = await camera(), eastX = map.x + edge.center.x + 10 * Math.sqrt(3) * edge.size;
+  assert.ok(eastX > map.x + edge.size && eastX + edge.size < drawer.x);
+  await page.mouse.click(eastX, map.y + edge.center.y);
+  assert.match(await page.locator('#cell-content').textContent(), /10,\s*0,\s*-10/);
+  await close(); await page.locator('#map').focus(); await page.keyboard.press('ArrowRight');
+  assert.deepEqual(await camera(), edge);
+  checks.push('dragging exposes the easternmost hex beside the city panel, accepts a click and preserves the view on close');
   await fresh('single');
   await page.click('#zoom-in'); await page.locator('#map').focus(); await page.keyboard.press('ArrowRight');
   const beforeNext = await camera(); await page.click('#next-turn-action');

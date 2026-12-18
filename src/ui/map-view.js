@@ -19,20 +19,39 @@ function hexPath(ctx, x, y, size) {
   ctx.closePath();
 }
 
+// Only edge drawers cover a panning destination. A centered research dialog
+// or a full-screen view must not change the map's limits.
+function drawerInsets(rect) {
+  const drawer = document.querySelector('#hud-drawer');
+  if (!drawer || drawer.hidden) return;
+  const panel = drawer.getBoundingClientRect();
+  const left = panel.left - rect.left, top = panel.top - rect.top;
+  if (left > rect.right - panel.right + 1 && left < rect.width) {
+    return { right: rect.right - panel.left };
+  }
+  if (panel.width >= rect.width - 1 && top > 0 && top < rect.height) {
+    const toolbar = document.querySelector('.hud-map-tools').getBoundingClientRect().bottom - rect.top;
+    if (top > toolbar) return { bottom: rect.bottom - panel.top, toolbar };
+  }
+}
+
 export class MapView {
   constructor(canvas, minimap, assets, { onInspect, onMove, onHover, onCameraChange }) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.minimap = minimap; this.assets = assets;
     this.camera = new MapCamera(); this.onCameraChange = onCameraChange;
     this.markers = []; this.options = {}; this.suppressClick = false;
+    const inspect = (event) => {
+      const hit = this.hitAt(event); if (hit.tile) onInspect(hit);
+    };
     canvas.onclick = (event) => {
       if (this.suppressClick) { this.suppressClick = false; return; }
-      const hit = this.hitAt(event); if (hit.tile) onInspect(hit);
+      inspect(event);
     };
     canvas.oncontextmenu = (event) => { event.preventDefault(); const hit = this.hitAt(event); if (hit.tile) onMove(hit.tile.key); };
     canvas.onpointerdown = (event) => {
       if (event.button !== 0 || event.isPrimary === false) return;
       this.suppressClick = false;
-      this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, cameraX: this.camera.x, cameraY: this.camera.y, moved: false };
+      this.drag = { id: event.pointerId, start: event.timeStamp, x: event.clientX, y: event.clientY, cameraX: this.camera.x, cameraY: this.camera.y, moved: false };
       try { canvas.setPointerCapture?.(event.pointerId); } catch { /* Synthetic events do not own a pointer. */ }
       canvas.focus({ preventScroll: true });
     };
@@ -49,8 +68,13 @@ export class MapView {
     };
     canvas.onpointerup = (event) => {
       if (!this.drag || this.drag.id !== event.pointerId) return;
-      this.suppressClick = this.drag.moved; this.drag = null; canvas.classList.remove('dragging');
+      // A fast swipe can suppress the next synthesized click. Inspect a short
+      // stationary touch on release and ignore its click if one follows.
+      const tap = event.pointerType === 'touch' && !this.drag.moved && event.timeStamp - this.drag.start < 400
+        && Math.hypot(event.clientX - this.drag.x, event.clientY - this.drag.y) <= 6;
+      this.suppressClick = this.drag.moved || tap; this.drag = null; canvas.classList.remove('dragging');
       try { canvas.releasePointerCapture?.(event.pointerId); } catch { /* Already released. */ }
+      if (tap) inspect(event);
     };
     canvas.onpointercancel = () => { this.drag = null; this.suppressClick = true; canvas.classList.remove('dragging'); };
     canvas.onpointerleave = () => { if (!this.drag) onHover(null); };
@@ -91,7 +115,7 @@ export class MapView {
     const width = Math.round(rect.width * ratio), height = Math.round(rect.height * ratio);
     if (canvas.width !== width) canvas.width = width; if (canvas.height !== height) canvas.height = height;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, rect.width, rect.height); ctx.imageSmoothingEnabled = false;
-    camera.clamp(state.world.radius, rect.width, rect.height);
+    camera.clamp(state.world.radius, rect.width, rect.height, drawerInsets(rect));
     const scale = camera.zoom, size = HEX_SIZE * scale, project = (hex) => camera.project(hex, rect.width, rect.height);
     const visible = (p) => p.x > -size * 2 && p.y > -size * 2 && p.x < rect.width + size * 2 && p.y < rect.height + size * 2;
     const { selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable = new Map(), candidates = new Set(), playerId, selectedCityId } = this.options;
