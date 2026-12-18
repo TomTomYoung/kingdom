@@ -8,18 +8,22 @@ import { isActiveUnit as isActive } from '../models/party.js';
 import { allocatePatternDamage } from './damage-grid.js';
 import { attackDefinition, automaticTarget, participatingUnits, resolveTargeting } from './combat-attacks.js';
 
-export function partyCombatStrength(state, party, kind = 'melee', distance = 1, definition) {
+// The detail panel and the battle resolver use the same participants and factors.
+// A negative effective strength is valid on the exponential damage curve.
+export function partyCombatProfile(state, party, kind = 'melee', distance = 1, definition) {
   const units = participatingUnits(state, party, kind, distance, definition);
-  if (!units.length) return 0;
+  if (!units.length) return { units, strength: 0 };
   const property = kind === 'defense' ? 'defenseStrength' : `${kind}Strength`;
   const base = units.reduce((sum, unit) => sum + (unit[property] ?? 0), 0) / units.length;
-  const strength = base * (0.5 + party.cohesion / 200);
-  if (!revised(state)) return strength;
+  const cohesion = 0.5 + party.cohesion / 200;
+  const strength = base * cohesion;
+  if (!revised(state)) return { units, strength, cohesion };
   const terrain = state.world.tiles[party.location].terrainId;
   const morale = Math.max(0, Math.min(100,party.morale)) / 100;
   if (kind === 'defense') {
     const cover = terrain === 'forest' ? 3 : terrain === 'hills' ? 4 : 0;
-    return strength + cover + Math.min(3,units.length - 1) - 3 * (1 - morale);
+    const support = Math.min(3, units.length - 1), penalty = 3 * (1 - morale);
+    return { units, cohesion, cover, support, penalty, strength: strength + cover + support - penalty };
   }
   // Damage uses an exponential curve. Apply group size and readiness as
   // damage factors, not a linear addition to the exponent.
@@ -27,7 +31,12 @@ export function partyCombatStrength(state, party, kind = 'melee', distance = 1, 
   const formation = .06 + .41 * ranks;
   const readiness = .65 + .35 * morale;
   const highGround = kind === 'ranged' && terrain === 'hills' ? 1.1 : 1;
-  return strength + Math.log(formation * readiness * highGround) / RULESET.combat.strengthExponent;
+  return { units, cohesion, formation, readiness, highGround,
+    strength: strength + Math.log(formation * readiness * highGround) / RULESET.combat.strengthExponent };
+}
+
+export function partyCombatStrength(state, party, kind, distance, definition) {
+  return partyCombatProfile(state, party, kind, distance, definition).strength;
 }
 
 export function selectPrimaryTarget(state, party) { return automaticTarget(state, party); }

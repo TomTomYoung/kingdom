@@ -53,6 +53,7 @@ import { GameAudio, soundForResult, musicForState } from './audio.js';
 import { ReorganizationPanel } from './reorganization.js';
 import { FormationPanel } from './formation.js';
 import { MapView } from './map-view.js';
+import { renderPartyDetails } from './party-details.js';
 import { InspectionView, partyName, unitName } from './inspection.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -130,7 +131,7 @@ $('#toggle-yields').after(guideButton);
 installYieldControls(storage,()=>{ updateHover(); drawMap(); });
 const effects = new MapEffects($('#effects'), map.camera);
 const inspection = new InspectionView($('#cell-content'), $('#unit-content'), assets, {
-  onMove: moveTo, onParty: selectParty, onUnit: selectUnit, onCreate: createParty,
+  onMove: moveTo, onParty: selectParty, onDetails: openPartyDetails, onUnit: selectUnit, onCreate: createParty,
   onPurchase: (key) => { const city = currentCity(); if (city) run(controller.purchaseTile(state, city.id, key), `セルをGold ${tilePurchaseCost(state, city, state.world.tiles[key])}で購入しました`); },
   onFocus: (key) => map.focus(key),
 });
@@ -516,13 +517,26 @@ function stat(name, value) {
   const label = document.createElement('small'), number = document.createElement('b'); label.textContent = labels[name]; number.textContent = value;
   node.append(assets.icon(assetId(name)), label, number); return node;
 }
+function openPartyDetails(id) {
+  selectParty(id, false);
+  hud.open('party');
+}
+
 function renderRoster() {
   const root = $('#unit-roster'); root.replaceChildren();
   const append = (text, attribute, id, selected, onClick) => {
     const button = document.createElement('button'); button.className = 'secondary roster-entry'; button.textContent = text; button.dataset[attribute] = id;
     const u = state.units[state.parties[id]?.leaderUnitId ?? id];
     if (u) button.prepend(assets.icon('unit-'+u.typeId));
-    button.setAttribute('aria-pressed', String(selected)); button.onclick = onClick; root.append(button);
+    button.setAttribute('aria-pressed', String(selected)); button.onclick = onClick;
+    if (attribute === 'selectParty') {
+      const row = document.createElement('div'), details = document.createElement('button');
+      row.className = 'party-roster-row';
+      details.textContent = '詳細'; details.dataset.partyDetails = id;
+      details.setAttribute('aria-label', partyName(state.parties[id]) + 'の詳細');
+      details.onclick = () => openPartyDetails(id);
+      row.append(button, details); root.append(row);
+    } else root.append(button);
   };
   for (const party of Object.values(state.parties).filter((p) => p.ownerId === controller.playerId)) append(`${partyName(party)}${party.restOrder ? '（休養中）' : ''}${party.status === 'defeated' ? '（敗北記録・占有なし）' : ''} · ${party.unitIds.length}体 · 移動 ${party.movementRemaining}/${party.movementMaximum} · (${party.location})`, 'selectParty', party.id, selectedPartyId === party.id, () => selectParty(party.id));
   for (const unit of Object.values(state.units).filter((u) => u.ownerId === controller.playerId && !u.partyId)) append(`${isActiveUnit(unit) ? '待機' : '戦闘不能の記録'} ${unitName(unit)} ${unit.id} · HP ${unit.currentHp}/${unit.maxHp} · (${unit.location})`, 'selectUnit', unit.id, selectedUnitId === unit.id, () => selectUnit(unit.id));
@@ -710,6 +724,15 @@ function renderHud() {
   const party = state.parties[selectedPartyId], unit = state.units[selectedUnitId], city = currentCity();
   const kind = contextKind === 'city' && city ? 'city' : party ? 'party' : unit ? 'unit' : 'tile';
   $('#map-mode').textContent = kind === 'city' ? '都市を操作中' : party ? `${partyName(party)} 選択中` : unit ? '待機Unit 選択中' : 'セル確認';
+  // Enemy inspection must not replace the friendly party that owns move/attack orders.
+  const inspected = unit?.partyId && unit.partyId === selectedEnemyId && unit.ownerId !== controller.playerId ? state.parties[unit.partyId] : party;
+  if (hud.view === 'party') {
+    renderPartyDetails($('#party-details'), state, inspected, controller.playerId, assets, {
+      onUnit: id => { selectedUnitId = id; renderInspection(); hud.open('unit'); },
+      onRoster: () => hud.open('roster'),
+      onOwn: party && party !== inspected ? () => openPartyDetails(party.id) : null,
+    });
+  }
   $('#party-status').hidden = kind === 'city'; $('#party-detail').hidden = kind === 'city' || kind === 'tile';
   $('#hud-city-status').hidden = kind !== 'city';
   $('#hud-city-status').textContent = city ? `${city.name} · 人口 ${city.population}` : '';
@@ -718,6 +741,10 @@ function renderHud() {
     button.hidden = !button.dataset.context.split(' ').includes(kind);
     if (button.hasAttribute('data-needs-action')) button.disabled = !canAct() || kind === 'party' && party?.ownerId !== controller.playerId;
     const view = button.dataset.hudOpen;
+    if (view === 'party') {
+      button.hidden ||= !inspected;
+      button.textContent = inspected && inspected.ownerId !== controller.playerId ? '敵部隊詳細' : '部隊詳細';
+    }
     if (view === 'founding') button.hidden ||= $('#founding-panel').hidden;
     if (view === 'siege') button.hidden ||= $('#capture-panel').hidden;
     if (view === 'bombardment') button.hidden ||= $('#city-bombardment').hidden;
