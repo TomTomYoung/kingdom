@@ -47,7 +47,11 @@ try {
   for(let n=0;n<3 && !(await page.locator('.chron-info [data-pick="冒険者街"]').count() &&
     (await page.locator('.chron-info').textContent()).includes('習得済み'));n++) await click('[data-advance]');
   await click('.chron-info [data-pick="冒険者街"]');
+  await page.selectOption('#chron-site', '-1,0,1');
+  assert.match(await page.innerText('#chron-impact'), /頁岩/);
   await click('[data-land="1,0,-1"]');
+  assert.match(await page.innerText('#chron-impact'), /砂岩/);
+  assert.match(await page.innerText('#chron-impact'), /着工中[\s\S]*完成後/);
   assert.equal(await page.inputValue('#chron-site'),'1,0,-1');
   await page.screenshot({path:path.join(output,'district.png')});
   await click('[data-place]');

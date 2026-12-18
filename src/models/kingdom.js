@@ -23,3 +23,13 @@ export function updateDerivedCapabilities(kingdom, state) {
   kingdom.derived.governanceCapacity = Math.floor(kingdom.progress.culture / 5) + kingdom.institutions * 3 + kingdom.humanResources.governance * 2 + buildings;
   kingdom.derived.governanceLoad = territory + cities.length * 2 + population + buildings;
 }
+
+// The existing cumulative science is the sole source of funding. No second
+// stockpile or per-city research collection is introduced. Spent science remains
+// part of that historical total (and of the existing military-power formula).
+export function unassignedScience(kingdom) {
+  const research = kingdom.research;
+  if (!research) return 0;
+  const completed = research.completedTechnologyIds.reduce((n, id) => n + RULESET.technologies[id].scienceCost, 0);
+  return Math.max(0, kingdom.progress.science - completed - Object.values(research.progressByTechnology).reduce((n, amount) => n + amount, 0));
+}

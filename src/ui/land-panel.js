@@ -1,6 +1,8 @@
 import { depositIcon } from './land-art.js';
 import { sources, landYields, landName, geology, deposits } from '../world/land.js';
 import { districtAt } from '../core/chronicle.js';
+import { developmentPolicies, growthCost, policyFor } from '../systems/city-development.js';
+import { yieldNames as labels } from './yield-symbols.js';
 import { forecastCity } from '../systems/yield-system.js';
 
 export const landNotes = {
@@ -20,7 +22,6 @@ export const landNotes = {
   shale: '頁岩（けつがん）とは、泥が積もって固まった岩石のうち、層に沿って薄く割れやすいものです。割れ口を横から見ると、本のページのように薄い板が重なって見えます。',
 };
 
-const labels = { food:'食料', production:'生産', gold:'Gold', science:'科学', mana:'魔力', religion:'信仰', culture:'文化' };
 export const amounts = y => Object.entries(y).filter(([,v])=>v).map(([k,v])=>labels[k]+' +'+v).join(' · ') || '加算なし';
 function node(tag, text, cls='') {
   const el=document.createElement(tag);
@@ -50,8 +51,42 @@ export function renderSources(root, state, tile, playerId) {
   else if (tile.territoryCityId && tile.ownerId===playerId) {
     const city=state.cities[tile.territoryCityId];
     const work=forecastCity(state,city).workedTiles.includes(tile.key);
-    root.append(node('p',city.name+' · '+(work?'次の精算で作業予定':'次の精算は作業なし')+'　都市の「市民の配置」で変更できます。','hint'));
+    root.append(node('p',city.name+' · '+(work?'次の精算で作業予定':'次の精算は作業なし')+'　都市の「市民の配置と理由」で変更できます。','hint'));
   }
+}
+
+export function renderDevelopment(note, impact, state, city, yields, rates) {
+  const { focus } = developmentPolicies[policyFor(city)];
+  const pinned = city.priorityTiles?.length ?? 0;
+  const auto = city.workPlan.length - pinned;
+  const reason = pinned === city.population ? '全員を手動指定中です。「解除」で自動配置に戻せます。'
+    : auto === 0 ? '空き作業地がありません。'
+    : focus ? labels[focus] + 'を優先し、成長・研究・生産を補います。'
+    : '食料を3倍、生産を2倍、ほかを等倍で評価します。';
+  note.textContent = '手動 ' + pinned + '人　自動 ' + auto + '人　' + reason;
+  const left = growthCost(city) - city.foodStorage;
+  const turns = yields.food > 0 ? Math.max(1, Math.ceil(left / yields.food)) : 0;
+  const growth = turns ? '人口' + (city.population + 1) + 'まで約' + turns + 'ターン' : '人口成長は停止中';
+  impact.replaceChildren(node('b', growth + '（食料 ' + city.foodStorage + ' / ' + growthCost(city) + '）'));
+  if (focus) {
+    const baseline = forecastCity(state, { ...city, developmentPolicy: 'balanced' }).yieldSummary;
+    baseline.food += rates?.food ?? 0;
+    baseline.production = Math.max(0, baseline.production + (rates?.production ?? 0));
+    const delta = Object.keys(labels).map(key => {
+      const value = yields[key] - baseline[key];
+      if (!value) return null;
+      return node('span', labels[key] + (value > 0 ? ' +' : ' ') + Number(value.toFixed(2)), value > 0 ? 'gain' : 'loss');
+    }).filter(Boolean);
+    impact.append(node('span', delta.length ? '均衡との差' : '均衡と同じ産出'), ...delta);
+  }
+}
+
+function placementReason(entry, index) {
+  if (entry.fixed) return '手動指定を優先';
+  const reasons = new Set(entry.goals);
+  if (entry.focus) reasons.add(labels[entry.focus] + 'を優先');
+  return '自動 ' + index + '番目　' + (Array.from(reasons).join('・') || '総合産出') +
+    '（' + Number(entry.score.toFixed(2)) + '点）';
 }
 
 export function renderWorkers(root,state,city,canAct,order,inspect) {
@@ -61,12 +96,14 @@ export function renderWorkers(root,state,city,canAct,order,inspect) {
   const k = state.kingdoms[city.ownerId];
   const tiles=Object.values(state.world.tiles).filter(t=>t.territoryCityId===city.id && t.land && !districtAt(state,t.key));
   const tag=t=>pinned.includes(t.key)?'優先':city.workedTiles.includes(t.key)?'自動':'休み';
-  const sort=t=>['優先','自動','休み'].indexOf(tag(t));
-  tiles.sort((a,b)=>sort(a)-sort(b) || a.key.localeCompare(b.key));
-  const open=root.open, previous=root.querySelector('.worker-list')?.scrollTop ?? 0;
+  const rank = new Map(city.workPlan.map((entry, i) => [entry.key, i]));
+  tiles.sort((a,b)=>(rank.get(a.key) ?? Infinity)-(rank.get(b.key) ?? Infinity) || a.key.localeCompare(b.key));
+  const view = city.id + '/' + policyFor(city);
+  const open = root.open, previous = root.dataset.view === view ? root.querySelector('.worker-list')?.scrollTop ?? 0 : 0;
+  root.dataset.view = view;
   const list=node('div','','worker-list');
-  root.replaceChildren(node('summary','市民の配置　優先 '+pinned.length+' / '+city.population),
-    node('p','次の精算で働く土地を優先指定します。残りは自動選択です。国の累積信仰 '+k.progress.religion+'。','hint'),list);
+  root.replaceChildren(node('summary','市民の配置と理由　優先 '+pinned.length+' / '+city.population),
+    node('p','「優先」で作業地を固定します。同点なら座標順です。国の累積信仰 '+k.progress.religion+'。','hint'),list);
   root.open=open;
   for (const t of tiles) {
     const fixed=pinned.includes(t.key);
@@ -74,6 +111,10 @@ export function renderWorkers(root,state,city,canAct,order,inspect) {
     row.dataset.work=tag(t);
     const focus=node('button','','secondary');
     focus.append(node('b',tag(t)+'　'+landName(t)),node('small',geology[t.land.geology].name+'（'+t.key+'）'+(t.land.deposit?deposits[t.land.deposit].name:'')),node('span',amounts(landYields(t))));
+    if (rank.has(t.key)) {
+      const i = rank.get(t.key);
+      focus.append(node('small', placementReason(city.workPlan[i], i + 1 - pinned.length), 'worker-reason'));
+    }
     focus.dataset.inspectLand=t.key;
     focus.onclick=()=>inspect(t.key);
     const pin=node('button',fixed?'解除':'優先','secondary');
