@@ -40,15 +40,18 @@ export class MapView {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.minimap = minimap; this.assets = assets;
     this.camera = new MapCamera(); this.onCameraChange = onCameraChange;
     this.markers = []; this.options = {}; this.suppressClick = false;
+    const inspect = (event) => {
+      const hit = this.hitAt(event); if (hit.tile) onInspect(hit);
+    };
     canvas.onclick = (event) => {
       if (this.suppressClick) { this.suppressClick = false; return; }
-      const hit = this.hitAt(event); if (hit.tile) onInspect(hit);
+      inspect(event);
     };
     canvas.oncontextmenu = (event) => { event.preventDefault(); const hit = this.hitAt(event); if (hit.tile) onMove(hit.tile.key); };
     canvas.onpointerdown = (event) => {
       if (event.button !== 0 || event.isPrimary === false) return;
       this.suppressClick = false;
-      this.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, cameraX: this.camera.x, cameraY: this.camera.y, moved: false };
+      this.drag = { id: event.pointerId, start: event.timeStamp, x: event.clientX, y: event.clientY, cameraX: this.camera.x, cameraY: this.camera.y, moved: false };
       try { canvas.setPointerCapture?.(event.pointerId); } catch { /* Synthetic events do not own a pointer. */ }
       canvas.focus({ preventScroll: true });
     };
@@ -65,8 +68,13 @@ export class MapView {
     };
     canvas.onpointerup = (event) => {
       if (!this.drag || this.drag.id !== event.pointerId) return;
-      this.suppressClick = this.drag.moved; this.drag = null; canvas.classList.remove('dragging');
+      // A fast swipe can suppress the next synthesized click. Inspect a short
+      // stationary touch on release and ignore its click if one follows.
+      const tap = event.pointerType === 'touch' && !this.drag.moved && event.timeStamp - this.drag.start < 400
+        && Math.hypot(event.clientX - this.drag.x, event.clientY - this.drag.y) <= 6;
+      this.suppressClick = this.drag.moved || tap; this.drag = null; canvas.classList.remove('dragging');
       try { canvas.releasePointerCapture?.(event.pointerId); } catch { /* Already released. */ }
+      if (tap) inspect(event);
     };
     canvas.onpointercancel = () => { this.drag = null; this.suppressClick = true; canvas.classList.remove('dragging'); };
     canvas.onpointerleave = () => { if (!this.drag) onHover(null); };

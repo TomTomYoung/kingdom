@@ -5,6 +5,7 @@ import { RuleSystem } from '../src/core/rule-system.js';
 import { HumanController } from '../src/core/human-controller.js';
 import { getReachablePartyPaths, validatePartyPath } from '../src/systems/movement-system.js';
 import { MapCamera, HEX_SIZE, hexPosition } from '../src/ui/map-camera.js';
+import { MapView } from '../src/ui/map-view.js';
 import { Hex } from '../src/world/hex.js';
 
 test('new playable setup has 331 cells and one controllable party; old saves retain their map and units', () => {
@@ -104,4 +105,29 @@ test('a bottom sheet leaves the southern edge selectable between the panel and t
   assert.equal(camera.hexAt(x, y, 390, 578).key, south.key);
   camera.clamp(10, 390, 578);
   assert.equal(camera.project(south, 390, 578).y, y);
+});
+
+test('after a swipe, a tap inspects once with or without a synthesized click', () => {
+  const canvas = {
+    getContext() {}, addEventListener() {}, focus() {}, classList: { add() {}, remove() {} },
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }),
+  };
+  const inspected = [];
+  const view = new MapView(canvas, {}, {}, { onInspect: hit => inspected.push(hit.tile.key) });
+  const tile = new Hex(10, 0, -10);
+  view.state = { world: { tiles: { [tile.key]: tile } } };
+  view.draw = () => {};
+  view.camera.centerOn(tile);
+  const touch = { pointerId: 1, pointerType: 'touch', button: 0, clientX: 200, clientY: 150, timeStamp: 0 };
+  canvas.onpointerdown({ ...touch, clientX: 300 });
+  canvas.onpointermove({ ...touch, clientX: 250 });
+  canvas.onpointerup({ ...touch, clientX: 250 });
+  assert.equal(inspected.length, 0);
+  const tap = { ...touch, clientX: 150 };
+  for (const click of [false, true]) {
+    canvas.onpointerdown(tap);
+    canvas.onpointerup({ ...tap, timeStamp: 75 });
+    if (click) canvas.onclick(tap);
+  }
+  assert.deepEqual(inspected, [tile.key, tile.key]);
 });
