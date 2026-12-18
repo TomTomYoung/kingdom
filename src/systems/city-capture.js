@@ -35,6 +35,7 @@ export function resolveCaptureCity(state, playerId, partyId, cityId, events) {
   // Capturing neither collects income nor refunds/reuses the old owner's orders.
   city.production = { currentItemId: null, queue: [], progressByItem: {} };
   delete city.priorityTiles;
+  delete city.developmentPolicy;
   city.workedTiles = []; city.yieldSummary = emptyYields();
   city.lastYieldBreakdown = { tiles: [], buildings: [], center: {}, modifiers: {}, total: emptyYields() };
   party.movementRemaining = 0; party.attacksRemaining = 0; party.reactionCharges = 0; party.activationState = 'ended'; party.hasAttacked = true;

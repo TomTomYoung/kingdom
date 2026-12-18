@@ -112,9 +112,21 @@ try {
   }
   assert.equal(drawings.size,12);
   await page.selectOption('#land-view','natural');
-  await nav('city'); await click('#worker-panel summary');
+  await nav('city');
+  const choose = policy => page.selectOption('#city-development', policy);
+  assert.equal(await page.inputValue('#city-development'), 'balanced');
+  assert.equal(await page.locator('#city-development option').count(), 7);
+  await choose('science');
+  assert.match(await page.innerText('#yields'), /科学 \+3/);
+  assert.match(await page.innerText('#development-impact'), /科学 \+2/);
+  await shot('science');
+  await click('#worker-panel summary');
+  assert.match(await page.innerText('.worker-list'), /科学を優先/);
   assert.equal(await page.locator('[data-pin]').count(),7);
-  await pin('0,0,0'); await pin('-1,0,1');
+  await pin('0,0,0'); await choose('mana');
+  assert.match(await page.innerText('.worker-list'), /手動指定を優先/);
+  assert.equal(await page.getAttribute('[data-pin="0,0,0"]','aria-pressed'),'true');
+  await pin('-1,0,1');
   assert.equal(await page.locator('[data-pin]:disabled').count(),5);
   assert.match(await page.locator('#city-yield-details').textContent(),/Mana \+2/);
   await shot('citizens');
@@ -143,6 +155,7 @@ try {
   await shot('notes');
   const before=await save();
   assert.equal(before.world.landVersion,1);
+  assert.equal(before.cities['city-1'].developmentPolicy,'mana');
   assert.deepEqual(before.cities['city-1'].priorityTiles,['0,0,0','-1,0,1']);
   await page.selectOption('#land-mode','classic'); await click('#reset');
   await click('#hud-close');
@@ -160,7 +173,11 @@ try {
   await click('#toggle-yields'); assert.equal(await mode(),'off');
   await click('#toggle-yields'); assert.equal(await mode(),'numbers');
   await shot('mobile-symbols');
-  await nav('city'); await pin('0,0,0'); await shot('mobile');
+  await nav('city');
+  assert.equal(await page.inputValue('#city-development'),'mana');
+  await pin('0,0,0'); await choose('industry');
+  assert.ok(await page.locator('#development-panel').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await shot('mobile');
   await click('[data-inspect-land="-1,0,1"]');
   assert.equal(await page.locator('.land-sources div').count(),4);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
@@ -176,6 +193,14 @@ try {
     await page.goto(url+'?mode='+mode+'&seed=3024');
     await page.waitForSelector('#land-view');
     assert.equal(await page.inputValue('#land-mode'),'layers',mode);
+    if (mode==='two-cities') {
+      await nav('city'); await choose('science');
+      await page.selectOption('#city-select','city-2');
+      assert.equal(await page.inputValue('#city-development'),'balanced');
+      await choose('industry');
+      await page.selectOption('#city-select','city-1');
+      assert.equal(await page.inputValue('#city-development'),'science');
+    }
     await menu(); await click('#save');
     const game=mode==='chronicle' ? await page.evaluate(()=>JSON.parse(localStorage.getItem('kingdom-chronicle-v1'))) : await readSingle();
     assert.equal(game.seed,3024,mode);

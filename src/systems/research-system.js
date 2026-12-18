@@ -1,3 +1,4 @@
+import { unassignedScience } from '../models/kingdom.js';
 import { isChronicle, chronicleLock } from '../core/chronicle.js';
 import { forecastCity } from '../systems/yield-system.js';
 import { revised, policies } from './council.js';
@@ -5,20 +6,11 @@ import { SITES, isCrown, siteControl } from './crown.js';
 import { RULESET } from '../core/ruleset.js';
 import { selectResearch } from '../core/commands.js';
 
+export { unassignedScience };
 export const hasResearch = state => state.researchVersion === 1;
 export const createResearch = () => ({ currentTechnologyId: null, progressByTechnology: {}, completedTechnologyIds: [] });
 const own = (records, id) => typeof id === 'string' && Object.hasOwn(records, id);
 const definition = id => own(RULESET.technologies, id) ? RULESET.technologies[id] : null;
-
-// The existing cumulative science is the sole source of funding. No second
-// stockpile or per-city research collection is introduced. Spent science remains
-// part of that historical total (and of the existing military-power formula).
-export function unassignedScience(kingdom) {
-  const research = kingdom.research;
-  if (!research) return 0;
-  const completed = research.completedTechnologyIds.reduce((n, id) => n + RULESET.technologies[id].scienceCost, 0);
-  return Math.max(0, kingdom.progress.science - completed - Object.values(research.progressByTechnology).reduce((n, amount) => n + amount, 0));
-}
 
 export function researchSelectionError(state, playerId, technologyId) {
   if (!hasResearch(state)) return 'この保存では研究は利用できません。新規開始してください。';

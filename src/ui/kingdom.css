@@ -290,3 +290,17 @@ canvas.ore-icon { display:inline-block;width:24px;height:24px }
   .guide-note {display:none}
   .guide-list {padding:0 6px 10px}
 }
+
+#development-panel:not([hidden]) {
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:6px 12px;
+  margin-top:12px; padding:10px; border:1px solid #5a786e; border-radius:6px; background:#10232e
+}
+#development-panel label { font-size:13px; font-weight:700; color:var(--pale) }
+#city-development { margin:0; width:100%; color:#a6eed5; font-weight:700 }
+#development-note,#development-impact { font-size:12px; line-height:1.65; color:#c0cdd2 }
+#development-note { grid-column:1/-1; margin:0 }
+#development-impact:not([hidden]) { display:flex; flex-wrap:wrap; column-gap:9px; margin:5px 0 }
+#development-impact b { width:100%; color:#e1e9e4 }
+#development-impact .gain { color:#8fe5bf }
+#development-impact .loss { color:#ffb69f }
+.worker-row small.worker-reason { letter-spacing:0; color:#9bdacc }

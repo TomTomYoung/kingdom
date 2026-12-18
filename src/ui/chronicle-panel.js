@@ -4,9 +4,9 @@ import { renderExpedition } from './expedition-panel.js';
 import { expeditionEffect } from '../systems/expedition-data.js';
 import { Hex } from '../world/hex.js';
 import { hexPosition } from './map-camera.js';
-import { stepsFor, tracks, resource, knowledge, plans, allItems, allUnits, active, available, route,
+import { chronicleMana, stepsFor, tracks, resource, knowledge, plans, allItems, allUnits, active, available, route,
   districtCap, itemId, districtAt, eras, ruin, siteError, unmet, chronicleLock } from '../core/chronicle.js';
-import { forecastCity, adjacency } from '../systems/yield-system.js';
+import { forecastCity, forecastDistrict, adjacency } from '../systems/yield-system.js';
 import { queueForSelection } from './production-queue.js';
 
 const groups={unit:'兵種',district:'区画',building:'区画施設',city:'都市施設'};
@@ -21,7 +21,7 @@ const btn=(action,name,label,cls='',disabled=false)=>`<button type="button" clas
 const known=(c,city,key)=>knowledge.has(key)?c.completed.includes(key):city.buildings.includes(itemId(key));
 const links=(list,c,city)=>list.map(name=>btn('pick',name,(known(c,city,name)?'✓ ':'')+name,'chip')).join('');
 function income(state,k,c) {
-  const rate={T:0,M:c.completed.includes('魔力感知')?2:1,C:0};
+  const rate={T:0,M:chronicleMana(c),C:0};
   for (const id of k.cityIds) {
     const y=forecastCity(state,state.cities[id]).yieldSummary;
     rate.T+=y.science;rate.M+=y.mana;rate.C+=y.culture;
@@ -95,6 +95,16 @@ function siteMap(state,city,tiles,selected) {
         <polygon points="0,-36 31,-18 31,18 0,36 -31,18 -31,-18"/><text y="6">${label}</text></g>`;
     }).join('')+'</svg>';
 }
+function siteImpact(state, city, id, key) {
+  const site = state.world.tiles[key];
+  const worked = forecastCity(state, city).workedTiles.includes(key);
+  const delta = forecastDistrict(state, city, id, key);
+  const change = y => Object.entries(y).filter(([, n]) => n)
+    .map(([stat,n]) => stats[stat] + (n > 0 ? ' +' : ' ') + Number(n.toFixed(2))).join('　') || '増減なし';
+  const name = landName(site) + (site.land ? '・' + geology[site.land.geology].name : '');
+  return `${name}　${worked ? '作業中' : '未作業'}<br>自然産出　${rateText(landYields(site))}　${city.priorityTiles?.includes(key) ? '着工で優先指定を解除' : ''}
+    ${delta ? `<br>都市の産出差（現在の人口・隣接効果込み）<br>着工中　${change(delta.construction)}<br>完成後　${change(delta.completed)}` : ''}`;
+}
 function placement(state,city,p,selected) {
   const slots=Object.keys(state.chronicle.sites[city.id]??{}).length;
   if(slots>=districtCap(city))return '<p>区画上限。'+(slots<8?'次は人口'+(slots*3+1)+'で増設できます。':'上限は8区画です。')+'</p>';
@@ -104,10 +114,9 @@ function placement(state,city,p,selected) {
   const score=x=>Object.values(adjacency(state,p.name,x.key)).reduce((a,b)=>a+b,0)-Number(worked.includes(x.key));
   tiles.sort((a,b)=>score(b)-score(a));
   if (!tiles.some(x=>x.key===selected)) selected=tiles[0].key;
-  const site=state.world.tiles[selected];
   return `<h3>建設地を選ぶ　<span>区画 ${slots}/${districtCap(city)}</span></h3>
     ${siteMap(state,city,tiles,selected)}
-    ${site.land?`<p>${landName(site)}・${geology[site.land.geology].name}　${worked.includes(selected)?'作業中':'未作業'}<br>土地の産出　${rateText(landYields(site))}　${city.priorityTiles?.includes(selected)?'着工で優先指定を解除':''}</p>`:''}
+    <p id="chron-impact">${siteImpact(state, city, p.name, selected)}</p>
     <div class="chron-lot"><select aria-label="建設候補地" id="chron-site">${tiles.map(x=>`<option value="${text(x.key)}" ${x.key===selected?'selected':''}>${landName(x)} ${text(x.key)}　${worked.includes(x.key)?'作業中':'空地'} ${rateText(adjacency(state,p.name,x.key))}</option>`).join('')}</select>
     ${btn('place',p.name,'着工','primary')}</div><p>着工時に作業地から外れます。現在の生産は次の予約へ移ります。</p>`;
 }
@@ -124,7 +133,7 @@ function itemInfo(p,state,city,selected) {
   const follow=items.filter(q=>q.needs.includes(p.name)).map(q=>q.name);
   const gold=item.purchaseOptions.gold;
   const error=chronicleLock(state,city,id);
-  const controls=p.kind==='district'?placement(state,city,p,selected):error?`<p>${error}</p>`:
+  const controls=!ready||queued?'':p.kind==='district'?placement(state,city,p,selected):error?`<p>${error}</p>`:
     btn('make',id,'生産する','primary')+(gold?btn('purchase',id,`購入 ${gold} 金貨`,'pause',state.kingdoms[city.ownerId].stockpiles.gold<gold):'');
   return `<small>第${p.era}世代　／　${groups[p.kind]}</small><h2>${p.name}</h2>
     <div class="chron-line">必要生産 ${item.productionCost}　${queued?'生産中・予約済み':built?'建設済み':ready?'知識・施設条件を達成':'未解禁'}</div>
@@ -219,6 +228,7 @@ export class ChroniclePanel {
       const map=root.querySelector('.chron-land');
       select.onchange=()=>{
         this.site=select.value;
+        root.querySelector('#chron-impact').innerHTML = siteImpact(state, city, this.chosen, this.site);
         for(const g of map.querySelectorAll('[data-land]'))g.classList.toggle('chosen',g.dataset.land===this.site);
       };
       map.onclick=e=>{

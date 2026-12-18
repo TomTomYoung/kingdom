@@ -25,7 +25,10 @@ export function productionPlanError(state, city, items) {
 // These estimates neither run a turn nor sample RNG or alter the saved city.
 export function productionForecast(city, items = productionPlan(city), state) {
   const bonus = state && city && revised(state) ? council(state,state.kingdoms[city.ownerId]).production : 0;
-  const used = new Set(), rate = Math.max(0,(forecastCity(state,city)?.yieldSummary.production ?? 0) + bonus);
+  // A proposed change to the front item can reassign workers immediately.
+  const proposed = city?.developmentPolicy && items[0] && items[0] !== city.production.currentItemId
+    ? { ...city, production: { ...city.production, currentItemId: items[0] } } : city;
+  const used = new Set(), rate = Math.max(0,(forecastCity(state,proposed)?.yieldSummary.production ?? 0) + bonus);
   let work = 0;
   return items.map((itemId, index) => {
     const item = allItems[itemId];

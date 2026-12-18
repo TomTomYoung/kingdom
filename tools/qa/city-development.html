@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kingdom｜発展方針の100ターン比較</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--gold:#f5cf89;--mint:#7ee7bf;--ink:#10202c;--line:#334b5c}
+body{margin:0;background:#0a151e;color:#e6eef1;font:14px/1.65 "Yu Gothic UI","Noto Sans CJK JP",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:30px 26px 48px}
+header,.row,form,.timeline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid #89724c}
+.brand{font:13px Georgia,serif;color:var(--gold);letter-spacing:.24em}
+h1{font:600 clamp(21px,3vw,31px)/1.6 "Yu Mincho",serif;margin:6px 0}
+h2{font-size:16px;margin:0} p{margin:8px 0;color:#b6cad4}
+button,select,input{font:inherit;padding:6px 10px;color:inherit;border:1px solid #577587;background:#1b3342;border-radius:5px;cursor:pointer}
+input[type=number]{width:108px;cursor:text} button:disabled{opacity:.55;cursor:wait}
+#run{background:var(--gold);color:#182331;font-weight:700;border-color:var(--gold)}
+#status{font-size:13px;min-height:1.7em;color:#9cdac9}
+section{padding:16px 20px;background:var(--ink);border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+.timeline{margin-top:6px}input[type=range]{flex:1;min-width:100px;padding:0;accent-color:var(--gold)}
+output{color:var(--gold);font-size:18px;font-weight:700;min-width:114px;text-align:right}
+#plot{width:100%;height:218px;display:block;overflow:visible;cursor:crosshair;margin:6px 0}
+#legend{display:flex;flex-wrap:wrap;gap:5px}#legend button,tbody button{font-size:13px;border:1px solid transparent;padding:3px 7px;background:none}
+#legend button[aria-pressed=true],#legend button:hover,tbody button:hover{border-color:currentColor}
+i{width:.65em;height:.65em;display:inline-block;background:currentColor;margin-right:6px;transform:rotate(45deg)}
+.scroll{overflow:auto;margin:12px -4px 4px}table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap}
+td,th{padding:6px 10px;border-bottom:1px solid #2d4352;text-align:right}
+th{color:#adc0ce;font-weight:500;font-size:13px}th:first-child{text-align:left;position:sticky;left:0;background:var(--ink);z-index:1}
+tr.selected>*,tr:hover>*{background:#203948} td.top{color:var(--mint);font-weight:700}
+#caption,details,#ledgerNote{font-size:12px;color:#abc2ce}summary{cursor:pointer;color:var(--gold)}
+h3{margin:0;font-size:16px}#progress{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:15px}
+#progress div{display:grid;gap:5px}#progress small{color:#adc0ce}progress{width:100%;height:8px;accent-color:var(--mint)}
+@media(max-width:680px){main{padding:18px 10px}section{padding:13px 12px}form{gap:8px}#plot{height:180px}td,th{padding:6px 8px}#progress{grid-template-columns:repeat(2,minmax(0,1fr))}.row{gap:7px}}
+</style>
+</head>
+<body><main>
+<header>
+  <div><div class="brand">KINGDOM &nbsp; / &nbsp; CHRONICLE</div><h1>都市の発展方針を比べる</h1>暁都の同じ初期状態から、7つの方針で100ターン進めます。</div>
+  <form><label>地図番号 <input id="seed" type="number" required min="1" max="999999" value="117"></label>
+    <button id="run">再計算</button><button type="button" id="download" disabled>記録を保存</button></form>
+</header>
+<p id="status" role="status">地図を準備中です。</p>
+<div id="results" hidden>
+<section>
+  <div class="row"><h2>100ターンの推移</h2><label>比較する項目　<select id="metric"></select></label></div>
+  <svg id="plot" role="img" aria-label="7方針の推移"></svg>
+  <div id="legend"></div>
+  <div class="timeline"><label for="turn">経過</label><input type="range" id="turn" min="1" max="100" value="100"><output id="time" for="turn"></output></div>
+</section>
+<section>
+  <div class="row"><h2>方針別の実績</h2><label>資源の表示　<select id="mode"><option value="income">累計産出</option><option value="earned">このターンの産出</option><option value="spent">累計使用</option><option value="balance">累計産出 − 使用</option></select></label></div>
+  <div class="scroll"><table aria-label="方針別の都市と資源"><thead></thead><tbody></tbody></table></div>
+  <p id="caption">緑の数字はその列の最大値です。方針名を選ぶと、研究と建設の内訳が変わります。</p>
+  <p id="ledgerNote"></p>
+</section>
+<section><h3 id="detail"></h3><div id="progress"></div><p id="last"></p></section>
+</div>
+<details><summary>比較条件と数値の読み方</summary>
+<p>年代記の三層地図を使い、初期人口2・100 Gold・建物なしで開始します。初期の研究目標は文字・元素魔法・公共教育、最初の建設はモニュメントです。全方針で共通の優先順から解禁済みの施設を選び、同じ座標に区画を建てます。研究や成長の速さによって着工順は変わります。</p>
+<p>土地の購入、手動指定、迷宮遠征は行いません。文化で領土が増えると作業地も増えます。魔力は年代記の定期収入を含みます。研究済は3系統の合計、建設済は区画を含む施設数です。建設投入は実際に工事に使われた生産を示します。</p>
+<p>全方針・全ターンの収支と研究・建設の進捗を「記録を保存」からJSONで保存できます。ゲームのセーブには影響しません。</p>
+</details>
+</main>
+<script type="module" src="./city-development-view.js"></script>
+</body>
+</html>

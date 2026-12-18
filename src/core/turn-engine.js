@@ -1,3 +1,4 @@
+import { developmentContext, growthCost } from '../systems/city-development.js';
 import { isChronicle, settleStudies } from './chronicle.js';
 import { revised, settleCouncil } from '../systems/council.js';
 import { hasTurnTasks } from './turn-tasks.js';
@@ -24,11 +25,17 @@ function collectRound(state, events) {
       kingdom.stockpiles.popularSupport = Math.min(RULESET.popularSupportCap, kingdom.stockpiles.popularSupport - paid + kingdom.supportIncome);
       events.push({ type: 'PopularSupportResolved', kingdomId: kingdom.id, income: kingdom.supportIncome, upkeepPaid: paid });
     }
-    for (const cityId of kingdom.cityIds) {
-      const city = state.cities[cityId]; const breakdown = calculateCityYields(state, city);
+    const context = kingdom.cityIds.some(id => state.cities[id].developmentPolicy)
+      ? developmentContext(state, kingdom, rates) : undefined;
+    // Compute every city's income before any project completes. An adjacent
+    // district built across a city boundary starts paying on the next round.
+    const cities = kingdom.cityIds.map(id => state.cities[id]);
+    for (const city of cities) calculateCityYields(state, city, context);
+    for (const city of cities) {
+      const { id: cityId, lastYieldBreakdown: breakdown } = city;
       events.push({ type: 'YieldCollected', cityId, breakdown });
       city.foodStorage += city.yieldSummary.food + (rates?.food ?? 0);
-      const foodCost = RULESET.growthFoodBase + city.population * RULESET.growthFoodPerPopulation;
+      const foodCost = growthCost(city);
       if (city.foodStorage >= foodCost) { city.foodStorage -= foodCost; city.population += 1; kingdom.humanResources.native += 1; events.push({ type: 'CityGrew', cityId, population: city.population }); }
       recoverCityDefense(state, city, events);
       applyProduction(state, city, Math.max(0, city.yieldSummary.production + (rates?.production ?? 0)), events);

@@ -117,9 +117,11 @@ export function chooseStudy(state, payload, events) {
   }
   events.push({ type:'StudyChanged', track, goal });
 }
+export const chronicleMana = c => c.completed.includes('魔力感知') ? 2 : 1;
+
 export function settleStudies(state,k,events) {
   const c = state.chronicle;
-  k.stockpiles.mana += c.completed.includes('魔力感知') ? 2 : 1;
+  k.stockpiles.mana += chronicleMana(c);
   for (const t of Object.keys(tracks)) {
     const name = active(c,t);
     if (!name) continue;
