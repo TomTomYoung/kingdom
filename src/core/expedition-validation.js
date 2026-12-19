@@ -1,6 +1,6 @@
 import { cargoNames } from '../systems/expedition-data.js';
 import { ruin, isChronicle } from './chronicle.js';
-import { expeditionSeed, floorLimit, eraLimit, resolveExpedition, validOrder } from '../systems/expedition.js';
+import { expeditionSeed, floorLimit, eraLimit, resolveLegacyExpedition, validOrder } from '../systems/expedition.js';
 
 // During a sortie the ground simulation is suspended. Replaying just its
 // bounded command suffix validates HP, paths, room loot, food and random draws
@@ -8,6 +8,12 @@ import { expeditionSeed, floorLimit, eraLimit, resolveExpedition, validOrder } f
 export function validateExpedition(state) {
   const check = ok => { if (!ok) throw new Error('セーブデータが不正です: chronicle.dungeon'); };
   const d=state.chronicle?.dungeon, rng=state.rng.expedition;
+  if(d?.version===2){
+    check(isChronicle(state)&&state.turnFlowVersion===1&&state.chronicle.completed.includes('狩猟団'));
+    check(!rng && typeof d.checkpoint==='string' && d.runs && d.floors && Array.isArray(d.queue));
+    return; // Full interleaved replay after the enclosing save passes structural validation.
+  }
+  check(!Object.values(state.parties).some(p=>Object.hasOwn(p,'deployment')));
   const log=state.commandLog;
   const orders=log.filter(e=>e.type==='Expedition');
   if (!Object.hasOwn(state.chronicle??{},'dungeon')) {
@@ -71,7 +77,7 @@ export function validateExpedition(state) {
   });
   for (const cmd of log.slice(index)) {
     check(cmd.type==='Expedition' && cmd.turn===state.currentTurn && cmd.playerId===party.ownerId &&
-      cmd.payload.partyId===party.id && !resolveExpedition(copy,cmd.playerId,cmd.payload,[]) && copy.chronicle.dungeon.run);
+      cmd.payload.partyId===party.id && !resolveLegacyExpedition(copy,cmd.playerId,cmd.payload,[]) && copy.chronicle.dungeon.run);
   }
   check(JSON.stringify(copy.chronicle.dungeon)===JSON.stringify(d) && copy.rng.expedition.state===rng.state &&
     party.unitIds.every(id=>copy.units[id].currentHp===state.units[id].currentHp));

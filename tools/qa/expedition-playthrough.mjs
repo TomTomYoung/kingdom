@@ -1,6 +1,7 @@
 import {createChronicleGameState} from '../../src/core/scenarios.js';
 import {enableTurnFlow} from '../../src/core/turn-tasks.js';
 import {RuleSystem} from '../../src/core/rule-system.js';
+import {expeditionPayload} from '../../src/systems/sorties.js';
 import {command} from '../../src/core/commands.js';
 import {ruin} from '../../src/core/chronicle.js';
 import {floorRooms} from '../../src/systems/expedition-data.js';
@@ -10,13 +11,16 @@ import assert from 'node:assert/strict';
 // Long-form progression check. Use ordinary commands, including all travel,
 // healing and training orders. Do not grant anything to the starting realm.
 let s=enableTurnFlow(createChronicleGameState(117));
-const cityId='city-1',partyId='party-1',bank=()=>s.kingdoms['kingdom-1'],party=()=>s.parties[partyId],run=()=>s.chronicle.dungeon.run;
+const cityId='city-1',partyId='party-1',bank=()=>s.kingdoms['kingdom-1'],party=()=>s.parties[partyId],run=()=>s.chronicle.dungeon?.runs[partyId];
 function go(type,payload={}) {
  const r=RuleSystem.execute(s,command(type,'kingdom-1',s.currentTurn,payload,'natural-'+s.commandLog.length));
  if(!r.ok)throw Error(type+' '+JSON.stringify(payload)+' '+r.reason);
  s=r.state;
 }
-const act=(action,target)=>go('Expedition',target==null?{partyId,action}:{partyId,action,target});
+const act=(action,target)=>{
+ if(run()&&(party().activationState==='ended'||(action!=='attack'&&!party().movementRemaining)))next();
+ go('Expedition',expeditionPayload(s,partyId,action,target));
+};
 const buy=itemId=>go('PurchaseCityItem',{cityId,itemId,currency:'gold'});
 const next=()=>go('AdvanceChronicle',{skipPending:true,turns:1});
 const advance=()=>go('AdvanceChronicle',{skipPending:true});
@@ -36,7 +40,7 @@ function clear(floor){
      act('attack');
    }
  }
- act('return');
+ act('return');next();
  assert.equal(s.chronicle.dungeon.cleared,floor);
  assert.equal(s.chronicle.dungeon.relics.length,floor);
  console.log('T'+s.currentTurn,'B'+floor,'remaining HP',team().map(u=>u.hp).join('/'),'relics',s.chronicle.dungeon.relics.length);
@@ -50,7 +54,7 @@ go('MoveParty',{partyId,path:['1,-1,0']});next();go('MoveParty',{partyId,path:['
 buy('真名の狩人');buy('真名の狩人');go('ReinforceParty',{partyId,unitIds:['unit-4','unit-5']});next();
 go('MoveParty',{partyId,path:['1,-1,0',ruin]});
 for(let i=2;i<=10;i++){
- act('enter',i);clear(i);next();
+ act('enter',i);clear(i);
  for(let n=0; n<6 && team().some(u=>u.hp<u.maxHp); n++) { go('RestParty',{partyId});next(); }
  assert.ok(team().every(u=>u.hp===u.maxHp));
 }

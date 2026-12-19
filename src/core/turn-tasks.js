@@ -1,3 +1,5 @@
+import { runs, stranded } from '../systems/sorties.js';
+import { needsOrders, skipEffect } from '../systems/expedition-orders.js';
 import { allItems, isChronicle, tracks, active, knowledge } from './chronicle.js';
 import { RULESET } from './ruleset.js';
 import { ABILITIES, abilityAvailable } from './abilities.js';
@@ -40,7 +42,7 @@ export function listTurnTasks(state, playerId = state.activePlayerId) {
     if (actions.length) tasks.push({ id: `${kind}:${id}`, kind, entityId: id, label, actions,
       skipped: state.turnTasks.skipped.includes(`${kind}:${id}`) });
   };
-  for (const party of parties.filter(p => p.ownerId === playerId && p.status === 'active' && hasActiveUnits(state, p))) {
+  for (const party of parties.filter(p => p.ownerId === playerId && occupiesMapTile(p) && hasActiveUnits(state, p))) {
     const actions = [], neighbors = Array.from({ length: 6 }, (_, d) => Hex.fromKey(party.location).neighbor(d).key);
     if (neighbors.some(key => validatePartyPath(state, party, [key]).ok)) actions.push('移動');
     for (const [type, label] of [['melee', '近接攻撃'], ['ranged', '遠隔攻撃']]) {
@@ -58,6 +60,10 @@ export function listTurnTasks(state, playerId = state.activePlayerId) {
     if (parties.some(p => validateMergeParties(state, playerId, party.id, p.id).ok)) actions.push('合流');
     if (party.unitIds.some(id => neighbors.some(key => validateSplitParty(state, playerId, party.id, [id], key).ok))) actions.push('分割');
     add('party', party.id, `部隊 ${party.id}`, actions);
+  }
+  for(const r of runs(state)) if(needsOrders(state,r)) {
+    const what=stranded(r)?'救出':r.pending?'積荷整理':r.encounter?'遭遇':'探索';
+    add('expedition',r.partyId,'第'+r.partyId.split('-').at(-1)+'隊・地下'+r.floor+'階 '+what+'（保留で'+skipEffect(state,r)+'）',['迷宮']);
   }
   for (const unit of units.filter(u => u.ownerId === playerId && !u.partyId && isActiveUnit(u))) {
     if (!parties.some(p => occupiesMapTile(p) && p.location === unit.location) && !cityEntryError(state, playerId, unit.location))
@@ -91,6 +97,7 @@ export function reopenActedTasks(state, command) {
   const p = command.payload, affected = new Set();
   for (const key of ['partyId', 'attackerPartyId', 'sourcePartyId', 'targetPartyId']) if (p[key]) affected.add(`party:${p[key]}`);
   for (const id of p.unitIds ?? []) affected.add(`unit:${id}`);
+  if (command.type==='Expedition') affected.add('expedition:'+p.partyId);
   if (p.cityId) { affected.add(`production:${p.cityId}`); affected.add(`bombardment:${p.cityId}`); }
   if (command.type === 'SelectResearch' || command.type === 'Study') affected.add(`research:${command.playerId}`);
   const stillAvailable = new Set(listTurnTasks(state).map(task => task.id));
@@ -110,9 +117,9 @@ export function validateTurnFlowSave(state) {
   for (const id of t.skipped) {
     if (typeof id !== 'string') fail();
     const colon = id.indexOf(':'), kind = id.slice(0, colon), entityId = id.slice(colon + 1);
-    const records = { party: state.parties, unit: state.units, production: state.cities, bombardment: state.cities, research: state.kingdoms }[kind];
+    const records = { expedition: state.chronicle?.dungeon?.runs, party: state.parties, unit: state.units, production: state.cities, bombardment: state.cities, research: state.kingdoms }[kind];
     if (!records || !Object.hasOwn(records, entityId)) fail();
-    if ((kind === 'research' ? entityId : records[entityId].ownerId) !== t.playerId) fail();
+    if ((kind === 'research' ? entityId : kind === 'expedition' ? state.parties[entityId]?.ownerId : records[entityId].ownerId) !== t.playerId) fail();
   }
   for (const c of state.commandLog) if (['SkipTurnAction', 'ResumeTurnAction'].includes(c.type) && typeof c.payload.taskId !== 'string') fail();
 }

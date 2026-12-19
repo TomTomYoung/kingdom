@@ -77,3 +77,52 @@
 @media(max-height:590px) {
   .chronicle #hud-drawer[data-view="research"]:has(.exp) {inset:0}
 }
+
+/* Share the existing research drawer. Only the map and orders scroll. */
+.chron.exp {grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}
+.exp-fleet,.exp-progress,.exp-footer,.exp-queue {display:flex;align-items:center;gap:6px}
+.exp-fleet {overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.exp-fleet button {flex:1 0 auto;min-height:48px;text-align:left;padding:6px 12px}
+.exp-fleet button b,.exp-fleet button small {display:block;font-size:13px}
+.exp-fleet button small {margin-top:2px;font-size:12px;color:#b6d8d1}
+.exp .exp-ready {font-size:14px;color:#98e6cf;font-weight:600;margin-bottom:8px}
+.exp .exp-footer {justify-content:space-between;border-top:1px solid #3c5566;padding-top:6px}
+.exp .exp-note {border:none;overflow:auto;max-height:48px;padding:2px}
+.exp-progress {white-space:nowrap;font-size:13px;color:#ffe2aa}
+.exp .exp-room em {position:absolute;top:-9px;right:-12px;padding:2px 4px;font:600 11px/1.2 sans-serif;color:#05222b;background:#93e7d4;border-radius:4px;max-width:80px}
+.exp .exp-room.danger {border-color:#f3886a;color:#ffcbb7}
+.exp .exp-paths .planned {stroke:#fcda72;stroke-width:3}
+.exp .exp-plan {border:1px solid #496579;border-radius:5px;margin:10px 0;padding:3px 9px;background:#122c39}
+.exp .exp-plan label {display:flex;align-items:center;justify-content:space-between;margin:7px 0;font-size:13px}
+.exp .exp-plan select,.exp .exp-plan input {width:auto;min-width:0;max-width:56%;padding:5px}
+.exp .exp-plan button {margin:4px 4px 4px 0}
+.exp .exp-plan button[type=submit] {width:100%}
+.exp .exp-queue {font-size:13px;color:#c3e4d6;flex-wrap:wrap;margin:8px 0}
+.exp .exp-queue button {font-size:12px;padding:5px}
+.hud-nav #exp-open {color:#ffe2aa;border-color:#a18b5c}
+@media(max-width:780px) {
+  .chron.exp {gap:5px}
+  .exp .exp-footer {display:block}
+  .exp .exp-note {max-height:34px;line-height:1.25}
+  .exp-progress {justify-content:space-between;font-size:11px;gap:3px}
+  .exp-progress button {font-size:12px;padding:7px 5px}
+  .exp-fleet button {padding:4px 8px;min-height:42px}
+  .exp-fleet button b,.exp-fleet button small {font-size:11px}
+}
+@media(max-width:600px){
+  .chronicle .hud-nav {gap:3px}
+  .chronicle .hud-nav button {padding:5px;font-size:11px}
+}
+@media(max-width:365px){.chronicle .hud-nav button {padding:4px 2px}}
+
+@media(max-width:780px){
+  .exp-fleet[data-count="2"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  .exp-fleet[data-count="2"] .staging {grid-column:1/-1;min-height:25px;text-align:center;font-size:12px}
+  .exp-fleet[data-count="2"] button {padding:3px}
+  .exp-fleet[data-count="2"] button small {font-size:10px;letter-spacing:0}
+  .exp .exp-room em {right:-6px}
+}
+@media(min-width:781px) and (max-height:840px){
+  .exp .exp-map {height:clamp(220px,32vh,278px)}
+  .exp .exp-units {margin:5px 0}
+}

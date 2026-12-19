@@ -29,7 +29,7 @@ export function taskName(task) {
 
 export function taskButton(task) {
   if (!task) return '次の行動';
-  return { party:'部隊に指示', unit:'部隊を編成', production:'生産を選ぶ', research:'研究を選ぶ',
+  return { expedition:'遠征隊に指示',party:'部隊に指示', unit:'部隊を編成', production:'生産を選ぶ', research:'研究を選ぶ',
     bombardment:'都市の指示' }[task.kind] ?? '次の行動';
 }
 

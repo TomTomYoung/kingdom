@@ -1,3 +1,5 @@
+import { runs, capacity } from '../systems/sorties.js';
+import { needsOrders } from '../systems/expedition-orders.js';
 import { openGuide } from './field-guide.js';
 import { enableLand } from '../systems/land-system.js';
 import { installYieldControls } from './yield-symbols.js';
@@ -92,14 +94,15 @@ if (params.get('edition') === '1') $('#crown-edition').value = '1';
 landMode.value = params.get('land') === 'classic' ? 'classic' : 'layers';
 $('#land-seed').value=$('#battle-seed').value;
 const describeMode = () => {
+  $('#parallel-start').hidden=modePicker.value!=='chronicle';
   $('#land-settings').hidden = modePicker.value==='crown' || !useLayers();
   $('#load').textContent = modePicker.value==='chronicle' ? '年代記をロード' : 'ロード';
   $('#crown-settings').hidden = modePicker.value !== 'crown'; $('#mode-description').textContent = modePicker.value === 'crown' && $('#crown-edition').value === '1'
   ? '初版は名声24または全都市制圧で勝利。名声6・12・18で王印を獲得します。' : scenarios[modePicker.value]; };
 modePicker.onchange = landMode.onchange = $('#crown-edition').onchange = describeMode;
 describeMode();
-const atEntrance = modePicker.value==='chronicle' && params.get('expedition')==='1';
-let state = atEntrance ? prepareExpedition(newGame('chronicle',true)) : newGame(modePicker.value), selectedPartyId = 'party-1', selectedUnitId = 'unit-1', selectedTileKey = state.parties['party-1']?.location ?? '0,0,0', hoveredKey = null, reachable = new Map(), selectedEnemyId = null, selectedCityId = 'city-1';
+const atEntrance = modePicker.value==='chronicle' && ['1','2'].includes(params.get('expedition'));
+let state = atEntrance ? prepareExpedition(newGame('chronicle',true),params.get('expedition')==='2') : newGame(modePicker.value), selectedPartyId = 'party-1', selectedUnitId = 'unit-1', selectedTileKey = state.parties['party-1']?.location ?? '0,0,0', hoveredKey = null, reachable = new Map(), selectedEnemyId = null, selectedCityId = 'city-1';
 const destinations = new Map();
 let nextWork = [];
 let march = null, danger = false, intel, intelState, intelParty, noticeTimer;
@@ -202,6 +205,7 @@ function openTurnTask(task, action) {
   if (!task || !canAct()) return;
   directing = null;
   let section = '#map';
+  if (task.kind === 'expedition')return openExpeditions(task.entityId);
   if (task.kind === 'party') {
     selectParty(task.entityId, false);
     if (!action && !task.actions.includes('移動') && task.actions.length === 1) action = task.actions[0];
@@ -211,13 +215,24 @@ function openTurnTask(task, action) {
       : ['補充', '合流', '分割'].includes(action) ? '#party-reorganization' : action === '都市建設' ? '#founding-panel'
       : action?.includes('攻城') || action === '都市占領' ? '#capture-panel' : action?.includes('攻撃') ? '#combat-panel' : '#map';
   } else if (task.kind === 'unit') { selectUnit(task.entityId, false); section = '#cell-view'; }
-  else if (task.kind === 'research') section = '#research-panel';
+  else if (task.kind === 'research') {if(chroniclePanel.tab==='expedition')chroniclePanel.reset();section = '#research-panel';}
   else { selectCity(task.entityId, false); section = task.kind === 'production' ? '#production-panel' : '#city-bombardment'; }
   hud.openFor(section);
   if (section === '#map') { directing = task.id; renderHud(); }
 }
 
 const hud = new HudShell({ onLeave: () => audio.stopPreview(), onView: view => { if (view==='research' && state.chronicle) chroniclePanel.render(state,currentCity()); if (['city', 'production', 'bombardment'].includes(view)) contextKind = 'city'; renderHud(); } });
+
+function openExpeditions(id){
+  chroniclePanel.party=id??runs(state).find(r=>needsOrders(state,r))?.partyId??runs(state)[0]?.partyId??'lobby';
+  chroniclePanel.tab='expedition';
+  chroniclePanel.message='';
+  hud.open('research');
+}
+$('#exp-open').onclick=()=>openExpeditions();
+document.querySelector('.hud-nav [data-hud-open="research"]').addEventListener('click',()=>{
+  if(state.chronicle&&chroniclePanel.tab==='expedition'){chroniclePanel.reset();chroniclePanel.render(state,currentCity())}
+});
 
 // Previewing a path is presentation only. MoveParty still requires a separate confirmation.
 let guiding = true, directing = null;
@@ -291,13 +306,14 @@ function applyResult(result, command, success) {
   if (command.type === 'EndTurn' || command.type === 'AdvanceChronicle' || command.type === 'MoveParty') directing = null;
   const previousPlayer = controller.playerId, previous = state;
   state = result.state;
+  if(command.type==='Expedition'&&command.payload.action==='enter')destinations.delete(command.payload.partyId);
   if (isCrown(state) && state.gameResult && !previous.gameResult) {
     awards = recordVictory(state, collections[state.crown.version], storage);
     collections[state.crown.version] = awards.records;
   }
   if (command.type === 'MoveParty' && destinations.get(command.payload.partyId) === command.payload.path.at(-1)) destinations.delete(command.payload.partyId);
   if (viewerId() !== previousPlayer) {
-    hud.close(false); contextKind = 'party'; controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedPartyId = Object.values(state.parties).find(p => p.ownerId === controller.playerId && p.status === 'active')?.id ?? null;
+    hud.close(false); contextKind = 'party'; controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedPartyId = Object.values(state.parties).find(p => p.ownerId === controller.playerId && p.status === 'active'&&!p.deployment)?.id ?? null;
     selectedUnitId = state.parties[selectedPartyId]?.leaderUnitId ?? null; selectedEnemyId = null; selectedTileKey = state.parties[selectedPartyId]?.location ?? homeLocation();
     formationPanel.clear(); inspection.clear(); hoveredKey = null;
   }
@@ -539,8 +555,12 @@ function renderRoster() {
       row.append(button, details); root.append(row);
     } else root.append(button);
   };
-  for (const party of Object.values(state.parties).filter((p) => p.ownerId === controller.playerId)) append(`${partyName(party)}${party.restOrder ? '（休養中）' : ''}${party.status === 'defeated' ? '（敗北記録・占有なし）' : ''} · ${party.unitIds.length}体 · 移動 ${party.movementRemaining}/${party.movementMaximum} · (${party.location})`, 'selectParty', party.id, selectedPartyId === party.id, () => selectParty(party.id));
+  for (const party of Object.values(state.parties).filter((p) => p.ownerId === controller.playerId&&!p.deployment)) append(`${partyName(party)}${party.restOrder ? '（休養中）' : ''}${party.status === 'defeated' ? '（敗北記録・占有なし）' : ''} · ${party.unitIds.length}体 · 移動 ${party.movementRemaining}/${party.movementMaximum} · (${party.location})`, 'selectParty', party.id, selectedPartyId === party.id, () => selectParty(party.id));
   for (const unit of Object.values(state.units).filter((u) => u.ownerId === controller.playerId && !u.partyId)) append(`${isActiveUnit(unit) ? '待機' : '戦闘不能の記録'} ${unitName(unit)} ${unit.id} · HP ${unit.currentHp}/${unit.maxHp} · (${unit.location})`, 'selectUnit', unit.id, selectedUnitId === unit.id, () => selectUnit(unit.id));
+  for(const p of Object.values(state.parties).filter(p=>p.deployment&&p.ownerId===controller.playerId)){
+    const r=state.chronicle.dungeon.runs[p.id];
+    append(partyName(p)+' · '+(r?'遠征中　地下'+r.floor+'階':'地上復帰待ち')+' · '+p.unitIds.length+'人　迷宮へ', 'openExpedition',p.id,false,()=>openExpeditions(r?p.id:'lobby'));
+  }
   if (!root.childNodes.length) root.textContent = 'Unitがいません。都市でUnitを生産・購入してください。';
 }
 function selectCity(id, focus = true) {
@@ -650,7 +670,8 @@ function render() {
   bombardmentPanel.render(state, controller.playerId, city?.id, selectedEnemyId, canAct());
   productionQueue.render(state, city, controller.playerId, canAct());
   $('#city-defense').textContent = cityDefenseLabel(state, city); $('#city-defense').hidden = !hasCityDefense(state) || !city;
-  if (!state.parties[selectedPartyId]) selectedPartyId = null;
+  if (!state.parties[selectedPartyId]||state.parties[selectedPartyId].deployment) selectedPartyId = null;
+  if (state.parties[state.units[selectedUnitId]?.partyId]?.deployment)selectedUnitId=null;
   if (!state.units[selectedUnitId]) selectedUnitId = null;
   if (!state.world.tiles[selectedTileKey]) selectedTileKey = homeLocation();
   const party = state.parties[selectedPartyId];
@@ -663,8 +684,14 @@ function render() {
   const eta = t => t === null ? '停止' : 'あと' + t + 'T';
   $('#work-outlook').hidden = !city;
   $('#work-outlook').textContent = city ? city.name + '　' + (job ? allItems[job.itemId].name + ' · ' + eta(job.turns) : '生産を選択') : '';
+  $('#exp-open').hidden=!state.chronicle;
+  if(state.chronicle){
+    const fleet=runs(state),pending=fleet.filter(r=>needsOrders(state,r)).length;
+    $('#exp-open').textContent='遠征 '+fleet.length+'/'+capacity(state)+(pending?' 要'+pending:'');
+    $('#exp-open').title='遠征一覧　要指示 '+pending+'隊';
+  }
   $('#study-outlook').hidden = !k.research && !state.chronicle;
-  $('#study-outlook').textContent = state.chronicle?.dungeon?.run ? '遠征を再開 · 地下' + state.chronicle.dungeon.run.floor + '階' : state.chronicle ? '発展 ' + state.chronicle.completed.length + '/90 · ' + Object.values(state.chronicle.goals).filter(Boolean).length + '系統進行中' : study ? RULESET.technologies[k.research.currentTechnologyId].name + ' · ' + eta(study.turns) :
+  $('#study-outlook').textContent = state.chronicle ? '発展 ' + state.chronicle.completed.length + '/90 · ' + Object.values(state.chronicle.goals).filter(Boolean).length + '系統進行中' : study ? RULESET.technologies[k.research.currentTechnologyId].name + ' · ' + eta(study.turns) :
     k.research?.completedTechnologyIds.length === Object.keys(RULESET.technologies).length ? '全研究完了' : '研究を選択';
   renderScenario();
   renderCrown(state, controller.playerId, canAct(), key => {
@@ -691,7 +718,7 @@ function render() {
     $('#yields').replaceChildren(...Object.entries(yields).map(([name, value]) => { const node = document.createElement('span'); node.append(assets.icon(assetId(name)), `${labels[name]} +${value}`); return node; }));
     if (state.world.landVersion) {
       $('#city-development').value = policyFor(city);
-      $('#city-development').disabled = !canAct() || !!state.chronicle?.dungeon?.run;
+      $('#city-development').disabled = !canAct();
       renderDevelopment($('#development-note'), $('#development-impact'), state, projectedCity, yields, rates);
     }
     const foodCost = growthCost(city);
@@ -840,7 +867,7 @@ $('#zoom-in').onclick = () => map.zoomBy(1); $('#zoom-out').onclick = () => map.
 $('#focus-city').onclick = () => { selectedTileKey = homeLocation(); renderInspection(); renderHud(); drawMap(); map.focus(selectedTileKey); };
 $('#focus-party').onclick = () => map.focus(state.parties[selectedPartyId]?.location ?? state.units[selectedUnitId]?.location);
 $('#next-party').onclick = () => {
-  const parties = Object.values(state.parties).filter((p) => p.ownerId === controller.playerId && p.status === 'active');
+  const parties = Object.values(state.parties).filter((p) => p.ownerId === controller.playerId && p.status === 'active'&&!p.deployment);
   if (!parties.length) return reject('操作できる部隊がいません。待機Unitから部隊を作成してください。');
   const index = parties.findIndex((p) => p.id === selectedPartyId); selectParty(parties[(index + 1) % parties.length].id);
 };
@@ -866,10 +893,15 @@ function loadSave(slot) {
     $('#land-view').value = 'natural';
     if (isCrown(restored)) { $('#crown-edition').value = restored.crown.version; $('#difficulty').value = restored.crown.level; $('#battle-seed').value = restored.seed; }
     hud.close(false); contextKind = 'city'; cancelAi(); directing = null; state = restored; chroniclePanel.reset(); controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; modePicker.value = Object.hasOwn(factories, state.scenarioId) ? state.scenarioId : state.turnOrder.length > 1 ? 'duel' : 'single'; selectedPartyId = null; selectedUnitId = null; selectedTileKey = homeLocation(); hoveredKey = null;
-    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render(); map.focus(selectedTileKey); describeMode(); if (state.chronicle) hud.open('research'); show(state.world.landVersion ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
+    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render(); map.focus(selectedTileKey); describeMode(); if(runs(state).length||state.chronicle?.dungeon?.queue.length)openExpeditions();else if (state.chronicle) hud.open('research'); show(state.world.landVersion ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
   } catch (error) { state = before; ({ selectedCityId, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, selectedEnemyId, contextKind } = selection); controller.playerId = selection.playerId; render(); reject(error.message || 'セーブをロードできませんでした'); }
 };
-$('#reset').onclick = () => {
+$('#reset').onclick = () => restart(false);
+$('#parallel-start').onclick = () => {
+  modePicker.value='chronicle';landMode.value='layers';$('#land-seed').value=117;
+  restart(true);
+};
+function restart(parallel) {
   if (modePicker.value!=='crown' && useLayers() && (!$('#land-seed').value || !$('#land-seed').reportValidity())) {
     reject('地図番号には1から999999の整数を入れてください。'); return;
   }
@@ -877,10 +909,11 @@ $('#reset').onclick = () => {
     reject('戦場番号には1から999999の整数を入れてください。'); return;
   }
   awards = null; destinations.clear(); effects.clear(); audio.stop(); $('#achievement').hidden = true;
-  hud.close(false); contextKind = 'party'; cancelAi(); guiding = true; directing = null; describeMode(); state = newGame($('#game-mode').value); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; selectedPartyId = 'party-1'; selectedUnitId = 'unit-1'; selectedTileKey = state.parties[selectedPartyId].location; hoveredKey = null;
+  hud.close(false); contextKind = 'party'; cancelAi(); guiding = true; directing = null; describeMode(); state = parallel?prepareExpedition(newGame('chronicle',true),true):newGame($('#game-mode').value); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; selectedPartyId = 'party-1'; selectedUnitId = 'unit-1'; selectedTileKey = state.parties[selectedPartyId].location; hoveredKey = null;
   reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render();
   map.focus(isCrown(state) && window.innerWidth >= 850 ? '0,0,0' : selectedTileKey);
   chroniclePanel.reset();
+  if(parallel){openExpeditions();show('2隊が入場しました。各隊を選び、隣の部屋へ進みましょう。');return}
   if (state.chronicle) hud.open('research');
   show(state.chronicle ? '年代記を開始。三つの分野で行き先を選びます。' : isCrown(state) ? (revised(state) ? '聖域を選んで進軍。王冠戦を開いて国是を選べます。' : '聖域に部隊を置き、隣接マスを含む兵の合計HPで敵を上回れば得点です。') : state.scenarioId === 'ai-conquest' ? '都市争奪戦を開始しました。敵都市の城壁と耐久を0にし、中心へ部隊を進めて都市占領を実行します。全都市を支配すると勝利です。' : state.scenarioId === 'ai-reinforcements' ? 'AIとの増援戦を開始しました。AIは国庫の範囲で兵を生産・購入し、増援部隊を編成します。敵の全活動部隊を撃破すると勝利です。' : state.scenarioId === 'ai-skirmish' ? 'AIとの遭遇戦を開始しました。敵の全活動部隊を撃破すると勝利です。ターン終了でAIが行動します。' : state.scenarioId === 'settlement' ? '開拓者と護衛で開始しました。部隊を既存都市から4ヘクス以上離れた未所有の土地へ移動し、移動力を1以上残して都市を建設してください。' : state.scenarioId === 'two-cities' ? '二都市の運営を開始しました。操作都市を切り替えると、生産・購入・領土取得の対象が変わります。' : state.turnOrder.length > 1 ? '二国対戦を開始しました。敵部隊を選んで攻撃できます。ターン終了で操作する王国を交代します。' : '331セルの新規マップで開始しました。最初の部隊を操作できます。'); void audio.play('se-turn-start');
 };
@@ -1016,7 +1049,7 @@ document.addEventListener('keydown', event => {
   }
 });
 updateAudioControls(); render();
-if (state.chronicle) hud.open('research');
+if(atEntrance)openExpeditions();else if (state.chronicle) hud.open('research');
 if (isCrown(state)) {
   show((revised(state) ? '聖域を選んで進軍。王冠戦を開いて国是を選べます。' : '聖域に部隊を置き、隣接マスを含む兵の合計HPで敵を上回れば得点です。'));
   if (window.innerWidth < 650) map.focus(selectedTileKey);

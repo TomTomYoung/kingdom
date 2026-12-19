@@ -1,3 +1,4 @@
+import { runs } from '../systems/sorties.js';
 import { portrait } from './unit-art.js';
 import { relief, landYields, landName, geology } from '../world/land.js';
 import { renderExpedition } from './expedition-panel.js';
@@ -165,7 +166,6 @@ export class ChroniclePanel {
     this.root.querySelector('.chron-grid .selected')?.scrollIntoView({block:'nearest'});
   }
   render(state,city) {
-    if (state.chronicle.dungeon?.run) this.tab='expedition';
     const c=state.chronicle,k=state.kingdoms[city.ownerId],rate=income(state,k,c);
     const node=knowledge.get(this.chosen), t=this.tab,root=this.root;
     const old=root.querySelector('.chron-scroll')?.scrollTop??0;
@@ -175,7 +175,7 @@ export class ChroniclePanel {
       return btn('track',key,`<b style="color:${tone[key]}">${tracks[key]} <em>+${rate[key]}</em></b><small>${caption}</small>`,'branch '+(t===key?'selected':''));
     }).join('');
     const town=btn('track','list','<b>総覧</b><small>建設と登用</small>','branch '+(t==='list'?'selected':''))+
-      btn('track','expedition','<b>迷宮</b><small>'+(c.dungeon?.run?'遠征中':'遠征隊')+'</small>','branch '+(t==='expedition'?'selected':''));
+      btn('track','expedition','<b>迷宮</b><small>'+(runs(state).length?runs(state).length+'隊遠征中':'遠征隊')+'</small>','branch '+(t==='expedition'?'selected':''));
     if (t==='expedition') {
       this.observer.disconnect();
       return renderExpedition(this,state,city,tabs+town);
@@ -196,7 +196,7 @@ export class ChroniclePanel {
       <p class="chron-hint">先行版　兵種は基礎能力で編成。固有技能・施設の特殊効果は順次追加。</p></section></div>
       <footer><div><b>${townPicker}　${cityJob?.name??'生産なし'}</b>　習得 ${c.completed.length}/90
       <small role="status">${text(this.message||'未行動を保留し、研究か生産の完了まで最大12ターン進めます。')}</small></div>
-      ${btn('advance','yes','次の完成まで進む','primary',!Object.values(c.goals).some(Boolean)&&!k.cityIds.some(x=>state.cities[x].production.currentItemId))}</footer></div>`;
+      ${btn('advance','yes',runs(state).length?'次の報告まで進む':'次の完成まで進む','primary',!runs(state).length&&!Object.values(c.goals).some(Boolean)&&!k.cityIds.some(x=>state.cities[x].production.currentItemId))}</footer></div>`;
     const scroll=root.querySelector('.chron-scroll');
     if (!node && plans.get(this.chosen)?.kind==='unit') root.querySelector('.chron-info h2').prepend(portrait(itemId(this.chosen)));
     const list=()=>{
@@ -247,7 +247,7 @@ export class ChroniclePanel {
       const r=this.send(type,p,notice);
       this.message=r.ok?notice:r.reason;
       if(r.ok&&type==='AdvanceChronicle') {
-        const gains=r.events.flatMap(e=>e.type==='DiscoveryCompleted'?[e.name]:e.type==='ItemCompleted'?[allItems[e.itemId].name]:[]);
+        const gains=r.events.flatMap(e=>e.type==='DiscoveryCompleted'?[e.name]:e.type==='ItemCompleted'?[allItems[e.itemId].name]:e.type==='ExpeditionDecision'?[e.message]:e.type==='ExpeditionCredited'?['遠征収入を精算']:[]);
         this.message=(r.state.currentTurn-state.currentTurn)+'T経過　'+(gains.join('・')||'研究・生産を継続中');
       }
       root.querySelector('footer small').textContent=this.message;

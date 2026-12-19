@@ -489,7 +489,7 @@ Expedition は partyUnits、inventory、supplies、position、visibility、retre
 
 ### 11.6 競合
 
-初期実装では一つのダンジョンに同時に入れる遠征隊を一隊とし、占有状態を明示します。複数王国が同一ダンジョンへ同時侵入する共有インスタンスは、マルチプレイ競合解決とPvP規則が必要なため後続仕様とします。
+年代記では一つのダンジョンに同一王国の2隊、施設整備後は最大4隊が同時に入れます。階の調査と遭遇を共有し、隊別に荷物と残り行動を管理します。複数王国が同一ダンジョンへ同時侵入する共有インスタンスは、マルチプレイ競合解決とPvP規則が必要なため後続仕様とします。
 
 ## 12. イベント
 
@@ -565,7 +565,7 @@ WorldMap は次を扱います。
 
 PartyはArmy／Expeditionとも最大5Unit、配置は3×3の9Slotです。UnitはIndividual、Detachment、Construct、Monster、Swarmの尺度を持ちます。地上・DungeonでUnit、Party、行動・Combat Resolverを共有し、GridはDamage配分専用です。
 
-国外人材はExposure、Affiliation、Availability、Recruitment、Integrationを経ます。加入時に人心等を支払い、相手国の対抗策を設ける構造は確定しています。初期Dungeonは一入口一遠征隊で、複数勢力同時侵入は後続です。これらを未確定の構造として再提案しません。
+国外人材はExposure、Affiliation、Availability、Recruitment、Integrationを経ます。加入時に人心等を支払い、相手国の対抗策を設ける構造は確定しています。年代記では一入口に自国の複数隊を送れます。複数勢力同時侵入は後続です。これらを未確定の構造として再提案しません。
 
 ### 17.2 未確定・調整が必要なもの
 

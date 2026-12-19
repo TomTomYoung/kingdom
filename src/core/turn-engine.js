@@ -1,3 +1,4 @@
+import { creditExpeditions, closeFloors, stranded } from '../systems/sorties.js';
 import { developmentContext, growthCost } from '../systems/city-development.js';
 import { isChronicle, settleStudies } from './chronicle.js';
 import { revised, settleCouncil } from '../systems/council.js';
@@ -59,7 +60,9 @@ export function processTurnEnd(state, events, completedTurn) {
   if (!hasTurnTasks(state) || state.lastSettledTurn >= completedTurn) return;
   const start = events.length;
   events.push({ type: 'TurnSettlementStarted', turn: completedTurn });
+  creditExpeditions(state,events);
   collectRound(state, events);
+  closeFloors(state,events);
   state.lastSettledTurn = completedTurn;
   events.push({ type: 'TurnSettled', turn: completedTurn });
   for (let i = start; i < events.length; i++) events[i].turn = completedTurn;
@@ -74,11 +77,13 @@ export function processTurnStart(state, events) {
   }
   for (const kingdom of Object.values(state.kingdoms)) {
     for (const party of Object.values(state.parties).filter(({ ownerId }) => ownerId === kingdom.id)) {
-      const active = party.status === 'active' && hasActiveUnits(state, party);
+      const run=state.chronicle?.dungeon?.runs?.[party.id];
+      const active = party.status === 'active' && hasActiveUnits(state, party) &&
+        (!party.deployment || (run && !stranded(run)));
       party.movementRemaining = active ? party.movementMaximum : 0;
       party.attacksRemaining = active ? party.attacksMaximum : 0;
       party.activationState = active ? 'ready' : 'ended';
-      party.hasMoved = false; party.hasAttacked = false; party.reactionCharges = active ? 1 : 0;
+      party.hasMoved = false; party.hasAttacked = false; party.reactionCharges = active && !party.deployment ? 1 : 0;
       for (const unitId of party.unitIds) {
         const unit = state.units[unitId];
         if (unit) unit.guardCapacityRemaining = active && isActiveUnit(unit) ? unit.guardCapacityMax : 0;
