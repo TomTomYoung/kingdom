@@ -9,7 +9,7 @@
     <span id="dawn-score"></span><strong id="crown-center">王冠戦</strong><span id="dusk-score"></span>
   </button>
   <div class="hud-turn"><span>ターン <strong id="turn">1</strong></span><small id="active-kingdom"></small></div>
-  <nav class="hud-nav" aria-label="管理メニュー"><button data-hud-open="city">都市</button><button data-hud-open="roster">部隊</button><button data-hud-open="research">研究</button><button data-hud-open="log">履歴</button><button data-hud-open="help" aria-label="操作ガイド">？</button><button data-hud-open="menu">メニュー</button></nav>
+  <nav class="hud-nav" aria-label="管理メニュー"><button data-hud-open="city">都市</button><button data-hud-open="roster">部隊</button><button data-hud-open="research">研究</button><button id="exp-open" hidden>遠征</button><button data-hud-open="log">履歴</button><button data-hud-open="help" aria-label="操作ガイド">？</button><button data-hud-open="menu">メニュー</button></nav>
 </header>
 <main class="hud-stage" aria-label="王領地図">
   <div class="map-viewport"><canvas id="map" tabindex="0" aria-label="王領地図。ドラッグまたは矢印キーで移動、左クリックでセルとユニットを確認、右クリックで部隊移動" aria-describedby="map-help"></canvas><canvas id="effects" aria-hidden="true"></canvas><div class="minimap-box"><span>全体図 · クリックで移動</span><canvas id="minimap" width="168" height="148" aria-label="マップ全体図"></canvas></div></div>
@@ -72,7 +72,7 @@
   <label>対局ルール<select id="crown-edition"><option value="2">改訂版 · 名声・繁栄・制圧</option><option value="1">初版 · 名声・制圧</option></select></label>
   <label>難易度<select id="difficulty"><option value="scout">騎士 · 都市への侵攻</option><option value="regent" selected>国王 · 二正面作戦</option><option value="sovereign">覇王 · 全聖域争奪と集中攻撃</option></select></label>
   <label>戦場番号（1〜999999）</label><div class="seed-row"><input aria-label="戦場番号" id="battle-seed" type="number" min="1" max="999999" step="1" value="117"><button id="reroll" class="secondary">別の戦場</button></div>
-  </div><p id="mode-description" class="hint"></p><p class="hint">新規開始で今のプレイをやり直します。保存した記録は残ります。</p></section><div class="save-actions"><button id="save">セーブ</button><button id="load">ロード</button><button id="reset">新規開始</button></div><button id="continue-crown" hidden>王冠戦の自動保存から再開</button><section class="audio-controls" aria-label="音声設定"><button id="audio-toggle" class="secondary" aria-pressed="false">音声をオン</button><label for="volume">全体 <output id="volume-value">50%</output></label><input id="volume" type="range" min="0" max="100" step="5" value="50"><label for="music-volume">BGM <output id="music-percent"></output></label>
+  </div><button type="button" id="parallel-start" hidden>遠征2隊で新規開始　T18・地図117</button><p id="mode-description" class="hint"></p><p class="hint">新規開始で今のプレイをやり直します。保存した記録は残ります。</p></section><div class="save-actions"><button id="save">セーブ</button><button id="load">ロード</button><button id="reset">新規開始</button></div><button id="continue-crown" hidden>王冠戦の自動保存から再開</button><section class="audio-controls" aria-label="音声設定"><button id="audio-toggle" class="secondary" aria-pressed="false">音声をオン</button><label for="volume">全体 <output id="volume-value">50%</output></label><input id="volume" type="range" min="0" max="100" step="5" value="50"><label for="music-volume">BGM <output id="music-percent"></output></label>
 <input id="music-volume" type="range" min="0" max="100" step="5">
 <label for="effect-volume">効果音 <output id="effect-percent"></output></label>
 <input id="effect-volume" type="range" min="0" max="100" step="5">

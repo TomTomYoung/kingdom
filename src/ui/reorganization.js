@@ -37,7 +37,7 @@ export class ReorganizationPanel {
     const ids = [...this.recruits];
     action(reinforce, 'reinforce-party', `選択した${ids.length}体を補充`, validateReinforceParty(state, playerId, party.id, ids), () => this.callbacks.onReinforce(party.id, ids));
 
-    const merge = section('隣接部隊へ合流'), neighbors = Object.values(state.parties).filter(other => other.id !== party.id && other.ownerId === playerId && other.status === 'active' && Hex.fromKey(party.location).distance(Hex.fromKey(other.location)) === 1);
+    const merge = section('隣接部隊へ合流'), neighbors = Object.values(state.parties).filter(other => other.id !== party.id && other.ownerId === playerId && other.status === 'active' && !other.deployment && Hex.fromKey(party.location).distance(Hex.fromKey(other.location)) === 1);
     if (!neighbors.some(other => other.id === this.targetId)) this.targetId = '';
     const target = node('select'); target.id = 'merge-target'; target.setAttribute('aria-label', '合流先の部隊');
     const option = (select, value, text) => { const entry = node('option', text); entry.value = value; select.append(entry); };

@@ -41,6 +41,7 @@ export function frontier(run) {
 }
 export function entryError(state,party) {
   if (!state.chronicle.completed.includes('狩猟団')) return '文化の「狩猟団」を習得してください';
+  if (party.deployment) return 'すでに遠征中か復帰待ちです';
   if (party.location!==ruin) return '地上の入口まで進んでください';
   if (party.activationState!=='ready' || !party.attacksRemaining || party.restOrder) return '次のターンに行動できます';
   if (!fighters(state,party).length) return 'HPが2以上の戦闘員が必要です。休養か補充を行ってください';
@@ -65,7 +66,7 @@ function random(state,max) {
   return n;
 }
 function setHp(u,hp) { u.hp=u.currentHp=Math.max(1,Math.min(hp,u.maxHp)); }
-function recover(state,party,amount) {
+export function recover(state,party,amount) {
   for (const u of members(state,party)) setHp(u,u.currentHp+amount);
 }
 function wound(state,party,run,hit,events) {
@@ -78,7 +79,7 @@ function wound(state,party,run,hit,events) {
   events.push({type:'ExpeditionStranded',partyId:party.id});
   return true;
 }
-function collect(run,b,events) {
+export function collect(run,b,events) {
   const kind=currentRoom(run), loot={kind,floor:run.floor};
   if (run.cargo.length<b.slots) run.cargo.push(loot);
   else run.pending=loot;
@@ -106,12 +107,12 @@ export function duel(state,party,run,b,guard) {
   const loss=Math.max(1,Math.ceil(hit*(foe.heavy?2:1)*(guard ? .3 : 1)));
   return {damage,loss};
 }
-function fight(state,party,run,b,guard,events) {
-  const foe=run.encounter, {damage,loss}=duel(state,party,run,b,guard);
+export function fight(state,party,run,b,guard,events,draw=max=>random(state,max),assist=0) {
+  const foe=run.encounter, {damage,loss}=assist ? {damage:assist} : duel(state,party,run,b,guard);
   foe.hp=Math.max(0,foe.hp-damage);
   events.push({type:'ExpeditionAttack',kind:foe.kind,damage,remaining:foe.hp,guard});
   if (foe.hp>0) {
-    if (!wound(state,party,run,loss+random(state,4),events)) foe.heavy=!foe.heavy;
+    if (!assist && !wound(state,party,run,loss+draw(4),events)) foe.heavy=!foe.heavy;
     return;
   }
   if (foe.kind==='keeper') {
@@ -122,11 +123,11 @@ function fight(state,party,run,b,guard,events) {
   run.encounter=null;
   collect(run,b,events);
 }
-function trap(state,party,run,b,avoid,events) {
+export function trap(state,party,run,b,avoid,events,draw=max=>random(state,max)) {
   if (avoid && !run.food) return '迂回には食料1が必要です';
   run.encounter=null;
   if (avoid) { run.food--; events.push({type:'TrapBypassed'}); return; }
-  const success=random(state,100)<b.disarm;
+  const success=draw(100)<b.disarm;
   events.push({type:'TrapDisarmed',success});
   if (success) collect(run,b,events);
   else wound(state,party,run,15+run.floor*4,events);
@@ -179,7 +180,8 @@ export function validOrder(p) {
     (targeted.includes(p.action) ? Object.keys(p).length===3 && Object.hasOwn(p,'target') && Number.isSafeInteger(p.target)
       : Object.keys(p).length===2);
 }
-export function resolveExpedition(state,playerId,p,events) {
+// Only for replaying and validating saves from the original single-sortie game.
+export function resolveLegacyExpedition(state,playerId,p,events) {
   if (!isChronicle(state) || !validOrder(p)) return '年代記の遠征指示が不正です';
   const {partyId,action,target}=p, c=state.chronicle, run=c.dungeon?.run;
   const party=Object.hasOwn(state.parties,partyId) && state.parties[partyId];

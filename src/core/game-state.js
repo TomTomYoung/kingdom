@@ -1,3 +1,5 @@
+import { verifySortieReplay } from './sortie-replay.js';
+import { initializeDungeon } from '../systems/sorties.js';
 import { expandChronicle } from './chronicle-save.js';
 import { hasResearch, createResearch } from '../systems/research-system.js';
 import { RULESET, RULESET_VERSION } from './ruleset.js';
@@ -44,7 +46,10 @@ export function restoreGameState(json) {
   try { value = JSON.parse(json); } catch { throw new Error('セーブデータが不正です: JSONを読み取れません'); }
   if (!value || value.schemaVersion !== 1 || value.rulesetVersion !== RULESET_VERSION) throw new Error('未対応のセーブ形式です');
   expandChronicle(value);
-  return migrateAndValidateSave(value);
+  migrateAndValidateSave(value);
+  if (value.chronicle?.dungeon?.version===1) initializeDungeon(value);
+  else if (value.chronicle?.dungeon?.version===2) verifySortieReplay(value);
+  return value;
 }
 
 export function addKingdom(state, { id, name, cityId, cityName, centerHex, controllerType = 'human' }) {

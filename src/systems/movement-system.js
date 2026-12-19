@@ -14,7 +14,7 @@ export function terrainMovementCost(tile) {
 }
 
 export function validatePartyPath(state, party, path) {
-  if (party.status !== 'active' || party.activationState === 'ended' || !hasActiveUnits(state, party)) return { ok: false, reason: '移動可能なPartyではありません' };
+  if (!occupiesMapTile(party) || party.activationState === 'ended' || !hasActiveUnits(state, party)) return { ok: false, reason: '移動可能なPartyではありません' };
   if (!Array.isArray(path) || path.length === 0) return { ok: false, reason: '移動経路が必要です' };
   let previous = Hex.fromKey(party.location); let cost = 0;
   for (const key of path) {
@@ -34,7 +34,7 @@ export function validatePartyPath(state, party, path) {
 // the UI never teleports units or changes movement costs itself.
 export function getReachablePartyPaths(state, party) {
   const paths = new Map();
-  if (!party || party.status !== 'active' || party.activationState === 'ended' || !hasActiveUnits(state, party)) return paths;
+  if (!party || !occupiesMapTile(party) || party.activationState === 'ended' || !hasActiveUnits(state, party)) return paths;
   const queue = [{ key: party.location, cost: 0, path: [] }], visited = new Set();
   while (queue.length) {
     queue.sort((a, b) => a.cost - b.cost || a.key.localeCompare(b.key));
@@ -57,7 +57,7 @@ export function getReachablePartyPaths(state, party) {
 // or more unspent movement in the same turn, dominates every later arrival.
 // Occupancy is a snapshot. The caller must execute only this turn's prefix.
 export function planMarch(state, party, destination) {
-  if (!party || party.status !== 'active' || party.activationState !== 'ready'
+  if (!party || !occupiesMapTile(party) || party.activationState !== 'ready'
     || !hasActiveUnits(state,party) || !party.movementRemaining || destination === party.location
     || !Object.hasOwn(state.world.tiles,destination)) return null;
   const blocked = new Set(Object.values(state.parties).filter(p => p.id !== party.id && occupiesMapTile(p)).map(p => p.location));

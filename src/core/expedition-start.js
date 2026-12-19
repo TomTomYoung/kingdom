@@ -5,7 +5,7 @@ import { planMarch } from '../systems/movement-system.js';
 
 // Optional playable opening for ?mode=chronicle&expedition=1. The caller
 // supplies the normal seed-117 game after StartTurn. No free units or funds.
-export function prepareExpedition(initial) {
+export function prepareExpedition(initial, parallel=false) {
   let state=initial;
   const cityId='city-1', partyId='party-1', owner=state.activePlayerId;
   function perform(type,payload) {
@@ -28,5 +28,16 @@ export function prepareExpedition(initial) {
   perform('MoveParty',{partyId,path:planMarch(state,state.parties[partyId],ruin).prefix});
   perform('Expedition',{action:'survey',partyId});
   perform('Expedition',{action:'enter',partyId,target:1});
+  if(parallel){
+    // Use the same production prices and movement checks as a normal game.
+    const first=state.nextIds.unit;
+    for(const itemId of ['warrior','洞窟案内人'])
+      perform('PurchaseCityItem',{cityId,itemId,currency:'gold'});
+    const second='party-'+state.nextIds.party;
+    perform('CreateParty',{unitIds:['unit-'+first,'unit-'+(first+1)],location:state.cities[cityId].centerHex});
+    perform('MoveParty',{partyId:second,path:planMarch(state,state.parties[second],ruin).prefix});
+    perform('Expedition',{action:'enter',partyId:second,target:1});
+    perform('AdvanceChronicle',{skipPending:true,turns:1});
+  }
   return state;
 }
