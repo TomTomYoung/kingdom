@@ -1,3 +1,4 @@
+import { SearchQueue, pathKeys } from '../world/search.js';
 import { frontierEntryError } from '../systems/frontier.js';
 import { forecastAssault } from '../systems/frontier-combat.js';
 import { command as order } from './commands.js';
@@ -37,19 +38,32 @@ const attackTypeAt = (state, party, enemy) => ['ranged', 'melee'].find(kind => v
 // Search the whole map for a firing position, then take the affordable prefix.
 // This permits detours around Void and occupied tiles without reading any RNG.
 export function approachPath(state, party, enemies) {
-  return pathToward(state, party, key => enemies.some(enemy => attackTypeAt(state, { ...party, location: key }, enemy)));
+  if (!enemies.length) return null;
+  const near=firingPositions(party,state,enemies.map(p=>p.location));
+  return pathToward(state, party, key => near.has(key) && enemies.some(enemy => attackTypeAt(state, { ...party, location: key }, enemy)));
+}
+
+// Geometric shortlist only. Final calls still validate range, formation,
+// city defenses, retaliation and occupancy with the actual combat rules.
+function firingPositions(party,state,targets) {
+  const range=Math.max(1,...party.unitIds.map(id=>state.units[id].range));
+  if (range>8 || !Number.isInteger(range)) return {has:()=>true};
+  const keys=new Set();
+  for (const key of targets) for(const h of Hex.range(Hex.fromKey(key),range)) keys.add(h.key);
+  return keys;
 }
 
 export function pathToward(state, party, isGoal, { preserveGoal = false } = {}) {
   if (party.movementRemaining <= 0 || party.activationState !== 'ready' || !participatingUnits(state, party, 'melee').length) return null;
   const occupied = new Set(Object.values(state.parties).filter(other => other.id !== party.id && occupiesMapTile(other)).map(other => other.location));
-  const queue = [{ key: party.location, cost: 0, path: [] }], costs = new Map([[party.location, 0]]), visited = new Set();
+  const queue = new SearchQueue((a,b)=>a.cost-b.cost || a.key.localeCompare(b.key));
+  queue.push({key:party.location,cost:0,previous:null});
+  const costs = new Map([[party.location, 0]]), visited = new Set();
   while (queue.length) {
-    queue.sort((a, b) => a.cost - b.cost || a.key.localeCompare(b.key));
-    const current = queue.shift(); if (visited.has(current.key)) continue; visited.add(current.key);
-    if (current.path.length && isGoal(current.key)) {
+    const current = queue.pop(); if (visited.has(current.key)) continue; visited.add(current.key);
+    if (current.previous && isGoal(current.key)) {
       const prefix = []; let budget = party.movementRemaining;
-      for (const key of current.path) {
+      for (const key of pathKeys(current)) {
         const cost = terrainMovementCost(state.world.tiles[key]);
         if (cost > budget) break; prefix.push(key); budget -= cost;
       }
@@ -62,7 +76,7 @@ export function pathToward(state, party, isGoal, { preserveGoal = false } = {}) 
       if (!tile || tile.terrainId === 'void' || occupied.has(key) || frontierEntryError(state,party,key) || cityEntryError(state, party.ownerId, key) || visited.has(key)) continue;
       const stepCost = terrainMovementCost(tile), cost = current.cost + stepCost;
       if (stepCost > party.movementMaximum || cost >= (costs.get(key) ?? Infinity)) continue;
-      costs.set(key, cost); queue.push({ key, cost, path: [...current.path, key] });
+      costs.set(key, cost); queue.push({ key, cost, previous:current });
     }
   }
   return null;
@@ -131,7 +145,9 @@ export class AIController {
     }
     for (const party of own) {
       if (holdingSite(state, party)) continue;
-      const path = (conquest ? pathToward(state, party, key => enemyCities.some(city => isCityDefended(state, city) ? cityAttackTypeAt(state, { ...party, location: key }, city) : city.centerHex === key), { preserveGoal: true }) : null) ?? approachPath(state, party, enemies);
+      if (!party.movementRemaining) continue;
+      const near=conquest && firingPositions(party,state,enemyCities.map(c=>c.centerHex));
+      const path = (conquest ? pathToward(state, party, key => near.has(key) && enemyCities.some(city => isCityDefended(state, city) ? cityAttackTypeAt(state, { ...party, location: key }, city) : city.centerHex === key), { preserveGoal: true }) : null) ?? approachPath(state, party, enemies);
       if (path?.length) return moveParty(this.playerId, state.currentTurn, party.id, path, id);
     }
     if (recruits) {

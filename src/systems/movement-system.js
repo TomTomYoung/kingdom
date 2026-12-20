@@ -1,3 +1,4 @@
+import { SearchQueue } from '../world/search.js';
 import { frontierEntryError } from './frontier.js';
 import { vegetation, relief } from '../world/land.js';
 import { cityEntryError } from '../models/city-defense.js';
@@ -65,11 +66,12 @@ export function planMarch(state, party, destination, { adjacent = false } = {}) 
   const target=Hex.fromKey(destination);
   if (!adjacent && (blocked.has(destination) || cityEntryError(state,party.ownerId,destination))) return null;
   const first = { key:party.location, turn:1, left:party.movementRemaining, previous:null };
-  const best = new Map([[first.key, first]]), open = [first];
-  const compare = (a,b) => a.turn-b.turn || b.left-a.left;
+  const best = new Map([[first.key, first]]);
+  const compare = (a,b)=>a.turn-b.turn || b.left-a.left;
+  const open = new SearchQueue(compare);
+  open.push(first);
   while (open.length) {
-    open.sort(compare);
-    const current = open.shift();
+    const current = open.pop();
     if (best.get(current.key) !== current) continue;
     if (adjacent ? target.distance(Hex.fromKey(current.key))===1 : current.key === destination) {
       const steps = [];

@@ -21,6 +21,7 @@ function collectRound(state, events) {
   // expands territory; kingdom iteration order must not decide recovery.
   for (const party of Object.values(state.parties)) processPartyRest(state, party, events);
   for (const kingdom of Object.values(state.kingdoms)) {
+    if (state.scenarioId==='continent' && !kingdom.cityIds.length) continue;
     const rates = revised(state) ? settleCouncil(state, kingdom, events) : null;
     if (!rates) {
       const paid = Math.min(kingdom.stockpiles.popularSupport, kingdom.supportUpkeep);

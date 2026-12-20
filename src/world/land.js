@@ -148,7 +148,7 @@ export function generateLand(state, entrance, sacred = []) {
     if (state.crown.version===1 || state.seed===117)
       for (let q=-5;q<=5;q++) set(new Hex(q,0).key,'plain','gravel','grass');
     for (const key of sacred) set(key,'basin','shale','grass',true);
-  } else if (state.scenarioId?.startsWith('ai-') || state.turnOrder.length>1) {
+  } else if (state.scenarioId!=='continent' && (state.scenarioId?.startsWith('ai-') || state.turnOrder.length>1)) {
     for(let q=1;q<=6;q++) set(new Hex(q,-q).key,'plain','gravel','grass');
   }
   if (state.scenarioId==='settlement' || state.chronicle)

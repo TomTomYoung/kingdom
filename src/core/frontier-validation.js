@@ -14,7 +14,7 @@ export function validateFrontier(s) {
     check(!commands.length && s.scenarioObjective?.type!=='demon-king');
     return;
   }
-  check(f?.version===1 && ['chronicle','ai-conquest','crown'].includes(s.scenarioId));
+  check(f?.version===1 && ['chronicle','ai-conquest','crown','continent'].includes(s.scenarioId));
   check(s.chronicle ? s.scenarioObjective?.type==='demon-king' : s.scenarioObjective?.type==='control-cities');
   const site=citadelSite(s);
   check(f.castle===site.castle && f.vault===site.vault && valid(f.serial,0) && valid(f.era,1,s.chronicle?10:3));

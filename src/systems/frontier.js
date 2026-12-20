@@ -28,15 +28,21 @@ export const soldiers = (s,p) => (p?.unitIds ?? []).map(id=>s.units[id])
   .filter(u=>isActiveUnit(u) && !allUnits[u.typeId].civilian);
 
 export function citadelSite(s) {
+  if (s.scenarioId==='continent') {
+    const rng=new SeededRng(Math.imul(s.seed,0x9e3779b1)^0x543f24ab);
+    const castle=rng.pick(Hex.range(new Hex(0,0),2)).key;
+    return {castle,vault:rng.pick(neighbors(s,castle)).key};
+  }
   // Ring 7 keeps both sites and their full approaches off the void rim.
   // Use original starts, never the ownership of a possibly captured capital.
   const starts = s.crown ? ['-5,0,5','5,0,-5'] : s.chronicle ? [origin] : [origin,'4,-4,0'];
-  const candidates = Hex.range(new Hex(0,0),7).map(h=>h.key).filter(key=>
-    distance(origin,key)===7 && starts.every(start=>distance(start,key)>=6) &&
+  const ring=s.chronicle ? s.world.radius-3 : 7;
+  const candidates = Hex.range(new Hex(0,0),ring).map(h=>h.key).filter(key=>
+    distance(origin,key)===ring && starts.every(start=>distance(start,key)>=6) &&
     (!s.crown || Math.abs(distance(key,starts[0])-distance(key,starts[1]))<=1));
   const rng = new SeededRng(Math.imul(s.seed,0x9e3779b1)^0x543f24ab);
   const castle = rng.pick(candidates);
-  const vault = rng.pick(neighbors(s,castle).filter(t=>distance(origin,t.key)===6)).key;
+  const vault = rng.pick(neighbors(s,castle).filter(t=>distance(origin,t.key)===ring-1)).key;
   return { castle, vault };
 }
 
@@ -96,6 +102,7 @@ export function resistance(s,ownerId) {
     RULESET.aiExpansion.maxCities*(d.maximumHp+d.wallHp));
   return s.turnOrder.filter(id=>id!==ownerId).reduce((sum,id)=>{
     const k=s.kingdoms[id];
+    if (s.scenarioId==='continent' && !k.cityIds.length) return sum;
     const army = k.unitIds.map(uid=>s.units[uid]).filter(u=>isActiveUnit(u)&&!allUnits[u.typeId].civilian)
       .reduce((hp,u)=>hp+u.currentHp,0);
     const cities = k.cityIds.reduce((hp,cid)=>{

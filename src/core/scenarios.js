@@ -19,8 +19,8 @@ export function createTwoCityGameState(seed = 117) {
   return state;
 }
 
-export function createSettlementGameState(seed = 117) {
-  const state = createInitialGameState(seed, { startingParty: true });
+export function createSettlementGameState(seed = 117, radius) {
+  const state = createInitialGameState(seed, { radius, startingParty: true });
   state.scenarioId = 'settlement';
   const id = `unit-${state.nextIds.unit++}`, party = state.parties['party-1'];
   state.units[id] = createUnit(id, party.ownerId, 'settler', party.location);
@@ -32,8 +32,9 @@ export function createSettlementGameState(seed = 117) {
 }
 
 // Independent, untimed single-player campaign. Never upgrade an existing save.
-export function createChronicleGameState(seed = 117, { layers = true } = {}) {
-  const state = createSettlementGameState(seed);
+export function createChronicleGameState(seed = 117, { layers = true, radius = 10 } = {}) {
+  if (![10,18,24].includes(radius)) throw Error('地図の大きさが不正です');
+  const state = createSettlementGameState(seed,radius);
   state.scenarioId = 'chronicle';
   delete state.researchVersion;
   delete state.kingdoms['kingdom-1'].research;

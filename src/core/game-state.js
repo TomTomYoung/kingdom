@@ -78,7 +78,7 @@ export function addCity(state, { ownerId, id, name = '新都', centerHex }) {
   const city = createCity(ownerId, center.key, id, name);
   initializeCityDefense(state, city);
   state.cities[id] = city; kingdom.cityIds.push(id); advanceCityId(state, id);
-  claimTileForCity(state, city, tile); tile.cityId = id;
+  claimTileForCity(state, city, tile).cityId = id;
   for (let direction = 0; direction < 6; direction++) {
     const neighbor = state.world.tiles[center.neighbor(direction).key];
     if (neighbor?.ownerId === null && neighbor.territoryCityId === null && neighbor.cityId === null && neighbor.terrainId !== 'void') claimTileForCity(state, city, neighbor);

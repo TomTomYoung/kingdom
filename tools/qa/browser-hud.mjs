@@ -80,6 +80,28 @@ try {
   checks.push('desktop, laptop, mobile and short landscape fit the viewport; only the detail body scrolls and opening panels preserves map geometry/camera');
   await page.setViewportSize({width:1440,height:900});
   for (const view of await page.locator('#hud-view-select option').evaluateAll(options=>options.map(o=>o.value))) {
+    if (view==='continent') {
+      // The diplomatic overview exists only in games with four or six countries.
+      assert.ok(await page.locator('#hud-view-select option[value=continent]').evaluate(o=>o.hidden));
+      const campaign=await context.newPage();
+      campaign.on('pageerror',err=>errors.push(err.message));
+      await campaign.goto(page.url()+'?mode=continent&radius=24&nations=6');
+      await campaign.click('#crown-score');
+      assert.equal(await campaign.locator('[data-hud-view]:visible').count(),1);
+      assert.equal(await campaign.getAttribute('#hud-drawer','data-view'),view);
+      assert.equal(await campaign.locator('#nations button').count(),6);
+      const before=await campaign.locator('#map').evaluate(c=>c._layout.center);
+      await campaign.locator('#nations button').nth(2).click();
+      assert.ok(await campaign.isHidden('#hud-drawer'));
+      assert.notDeepEqual(await campaign.locator('#map').evaluate(c=>c._layout.center),before);
+      await campaign.click('#skip-rest');
+      await campaign.click('#end-turn');
+      await campaign.waitForFunction(()=>document.querySelector('#turn').textContent==='2');
+      assert.match(await campaign.innerText('#active-kingdom'),/黎明王国/);
+      await campaign.close();
+      checks.push('continent overview, cross-map navigation and a complete six-country round');
+      continue;
+    }
     await open(view); assert.equal(await page.locator('[data-hud-view]:visible').count(),1);
     assert.equal(await page.locator('#hud-drawer').getAttribute('data-view'),view); await close();
   }

@@ -4,12 +4,12 @@ import { tileYields } from '../systems/yield-system.js';
 import { drawOverlay, landColor } from './land-map.js';
 import { districtAt, ruin, allItems } from '../core/chronicle.js';
 import { SITES } from '../systems/crown.js';
-import { drawGround, drawSites, drawTerritory, label, ally, hostile } from './atlas.js';
+import { flagColor, drawGround, drawSites, drawTerritory, label, ally, hostile } from './atlas.js';
 import { hasCityDefense } from '../models/city-defense.js';
 import { Hex } from '../world/hex.js';
 import { RULESET } from '../core/ruleset.js';
 import { occupiesMapTile, hasPartyRecovery, isActiveUnit } from '../models/party.js';
-import { MapCamera, HEX_SIZE, hexPosition } from './map-camera.js';
+import { visibleTiles, MapCamera, HEX_SIZE, hexPosition } from './map-camera.js';
 
 function hexPath(ctx, x, y, size) {
   ctx.beginPath();
@@ -137,7 +137,7 @@ export class MapView {
     }
     const worked = new Set((state.world.landVersion ? this.options.worked : city?.workedTiles) ?? []);
     const { attacks, threats, crown } = this.options.intel;
-    const tiles = Object.values(state.world.tiles).filter(tile => visible(project(tile)));
+    const tiles = visibleTiles(state.world,camera,rect.width,rect.height);
     for (const tile of tiles) drawGround(ctx, tile, project(tile), scale, hexPath);
     drawWastes(ctx,state,tiles,project,size,hexPath);
     const occupiedSites=new Set(frontierMarks(state).map(t=>t.key));
@@ -147,7 +147,7 @@ export class MapView {
       hexPath(ctx, p.x, p.y, size);
       ctx.strokeStyle = '#182f324d'; ctx.lineWidth = 1; ctx.stroke();
       if (tile.ownerId) {
-        ctx.fillStyle = tile.ownerId === playerId ? '#3ac3ec30' : '#ed46543b'; ctx.fill();
+        ctx.fillStyle = state.scenarioId==='continent' ? flagColor(state,tile.ownerId,playerId)+'42' : tile.ownerId === playerId ? '#3ac3ec30' : '#ed46543b'; ctx.fill();
         drawTerritory(ctx, tile, p, size, state, playerId);
       }
       if (threats.has(tile.key)) {
@@ -188,7 +188,7 @@ export class MapView {
         const p = project(tile);
 
         const city = state.cities[tile.cityId];
-        label(ctx, city.name + '  ' + city.population, p.x, p.y - 42 * scale, city.ownerId === playerId ? ally : hostile, scale);
+        label(ctx, city.name + '  ' + city.population, p.x, p.y - 42 * scale, flagColor(state,city.ownerId,playerId), scale);
         if (hasCityDefense(state)) {
           const barY = p.y - 31 * scale; ctx.fillStyle = '#172432'; ctx.fillRect(p.x - 20 * scale, barY, 40 * scale, 8 * scale);
           ctx.fillStyle = '#eebf68'; ctx.fillRect(p.x - 20 * scale, barY, 40 * scale * city.defense.hp / RULESET.cityDefense.maximumHp, 4 * scale);
@@ -235,7 +235,7 @@ export class MapView {
       const x = p.x + offset * scale, y = p.y + (tile.cityId ? 12 : 0) * scale;
       const targeted = marker.kind === 'party' && marker.id === this.options.targetPartyId;
       const selected = marker.kind === 'party' ? marker.id === selectedPartyId : units.some((u) => u.id === selectedUnitId);
-      const color = ownerId === playerId ? ally : hostile;
+      const color = flagColor(state,ownerId,playerId);
       ctx.save(); ctx.beginPath(); ctx.arc(x, y, 23*scale, 0, Math.PI*2);
       ctx.fillStyle = ownerId === playerId ? '#113947ed' : '#582136ed'; ctx.fill();
       ctx.strokeStyle = selected ? '#fff3ac' : color; ctx.lineWidth = selected ? 3 : 2; ctx.stroke();
@@ -291,11 +291,31 @@ export class MapView {
     const { minimap, state, camera } = this, ctx = minimap.getContext('2d');
     const scale = Math.min(minimap.width / ((state.world.radius + 1) * Math.sqrt(3) * HEX_SIZE * 2), minimap.height / ((state.world.radius * 1.5 + 1.5) * HEX_SIZE * 2));
     ctx.clearRect(0, 0, minimap.width, minimap.height);
-    for (const tile of Object.values(state.world.tiles)) {
-      const p = hexPosition(tile), x = minimap.width / 2 + p.x * scale, y = minimap.height / 2 + p.y * scale;
-      hexPath(ctx, x, y, HEX_SIZE * scale); ctx.fillStyle = tile.ownerId ? (tile.ownerId === this.options.playerId ? ally : hostile) : tile.land ? landColor(tile) : RULESET.terrain[tile.terrainId].color; ctx.fill();
+    // The tile dictionary changes on any territory/ownership edit. Units,
+    // objectives and the camera rectangle are drawn live over this bitmap.
+    const layer=this.miniTerrain, playerId=this.options.playerId;
+    if (!layer || layer.tiles!==state.world.tiles || layer.playerId!==playerId ||
+      layer.image.width!==minimap.width || layer.image.height!==minimap.height) {
+      const image=document.createElement('canvas');
+      image.width=minimap.width; image.height=minimap.height;
+      const base=image.getContext('2d');
+      for (const tile of Object.values(state.world.tiles)) {
+        const p=hexPosition(tile);
+        hexPath(base,image.width/2+p.x*scale,image.height/2+p.y*scale,HEX_SIZE*scale);
+        base.fillStyle=tile.ownerId ? flagColor(state,tile.ownerId,playerId)
+          : tile.land ? landColor(tile) : RULESET.terrain[tile.terrainId].color;
+        base.fill();
+      }
+      this.miniTerrain={image,tiles:state.world.tiles,playerId};
     }
-    for (const unit of Object.values(state.units)) { if (unit.partyId && !occupiesMapTile(state.parties[unit.partyId])) continue; const tile = state.world.tiles[unit.location]; if (!tile) continue; const p = hexPosition(tile); ctx.fillStyle = unit.ownerId === this.options.playerId ? '#dafbff' : '#ff4637'; ctx.fillRect(minimap.width / 2 + p.x * scale - 2, minimap.height / 2 + p.y * scale - 2, 4, 4); }
+    ctx.drawImage(this.miniTerrain.image,0,0);
+    for (const unit of Object.values(state.units)) { if (!isActiveUnit(unit) || unit.partyId && !occupiesMapTile(state.parties[unit.partyId])) continue; const tile = state.world.tiles[unit.location]; if (!tile) continue; const p = hexPosition(tile); ctx.fillStyle = state.scenarioId==='continent' ? flagColor(state,unit.ownerId,playerId) : unit.ownerId === this.options.playerId ? '#dafbff' : '#ff4637'; ctx.fillRect(minimap.width / 2 + p.x * scale - 2, minimap.height / 2 + p.y * scale - 2, 4, 4); }
+    if (state.scenarioId==='continent') for (const c of Object.values(state.cities)) {
+      const p=hexPosition(state.world.tiles[c.centerHex]);
+      const x=minimap.width/2+p.x*scale, y=minimap.height/2+p.y*scale;
+      ctx.fillStyle='#0f1c27';ctx.fillRect(x-3,y-3,6,6);
+      ctx.fillStyle=flagColor(state,c.ownerId,playerId);ctx.fillRect(x-2,y-2,4,4);
+    }
     drawMiniFrontier(ctx,state,t=>{
       const p=hexPosition(t);
       return {x:minimap.width/2+p.x*scale,y:minimap.height/2+p.y*scale};

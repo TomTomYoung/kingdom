@@ -60,7 +60,7 @@ export function resolveFoundCity(state, playerId, partyId, settlerUnitId, events
       claimTileForCity(state, city, candidate); claimedTileKeys.push(candidate.key);
     }
   }
-  tile.cityId = city.id;
+  state.world.tiles[tile.key].cityId = city.id;
   delete state.units[settlerUnitId];
   kingdom.unitIds = kingdom.unitIds.filter(id => id !== settlerUnitId);
   party.unitIds = party.unitIds.filter(id => id !== settlerUnitId);
