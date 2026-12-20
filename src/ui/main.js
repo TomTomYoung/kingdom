@@ -2,7 +2,8 @@ import { openGuide } from './field-guide.js';
 import { enableLand } from '../systems/land-system.js';
 import { installYieldControls } from './yield-symbols.js';
 import { landName, geology } from '../world/land.js';
-import { renderWorkers, amounts } from './land-panel.js';
+import { developmentPolicies, growthCost, policyFor } from '../systems/city-development.js';
+import { renderDevelopment, renderWorkers, amounts } from './land-panel.js';
 import { expeditionOrders } from '../systems/expedition-data.js';
 import { prepareExpedition } from '../core/expedition-start.js';
 import { packChronicle } from '../core/chronicle-save.js';
@@ -550,6 +551,8 @@ function selectCity(id, focus = true) {
 }
 function renderCityDetails(city) {
   const projected = isCrown(state) || !!state.world.landVersion || !!state.chronicle;
+  $('#yield-heading').textContent = projected ? '次ターンの予測産出' : 'ターン精算時の産出';
+  $('#development-panel').hidden = $('#development-impact').hidden = !city || !state.world.landVersion;
   renderWorkers($('#worker-panel'),state,city,canAct(),payload=>{
     run(command('SetWorkPriority',controller.playerId,state.currentTurn,payload,controller.nextId(state)),
       payload.priority?'作業先を優先指定しました':'優先指定を解除しました');
@@ -686,7 +689,12 @@ function render() {
       yields.production = Math.max(0,yields.production + rates.production);
     }
     $('#yields').replaceChildren(...Object.entries(yields).map(([name, value]) => { const node = document.createElement('span'); node.append(assets.icon(assetId(name)), `${labels[name]} +${value}`); return node; }));
-    const foodCost = RULESET.growthFoodBase + city.population * RULESET.growthFoodPerPopulation;
+    if (state.world.landVersion) {
+      $('#city-development').value = policyFor(city);
+      $('#city-development').disabled = !canAct() || !!state.chronicle?.dungeon?.run;
+      renderDevelopment($('#development-note'), $('#development-impact'), state, projectedCity, yields, rates);
+    }
+    const foodCost = growthCost(city);
     $('#food-label').textContent = `${city.foodStorage} / ${foodCost}`; $('#food-bar').style.width = `${Math.min(100, city.foodStorage / foodCost * 100)}%`;
     $('#culture-label').textContent = `${city.localCultureProgress} / ${RULESET.cultureExpansionCost}`; $('#culture-bar').style.width = `${Math.min(100, city.localCultureProgress / RULESET.cultureExpansionCost * 100)}%`;
     $('#city-art').replaceChildren(assets.icon('building-city', 'unit-art')); $('#buildings').replaceChildren();
@@ -814,6 +822,16 @@ $('#found-city').onclick = () => {
     formationPanel.clear(); inspection.clear(); selectCity(event.cityId);
     show(`${state.cities[event.cityId].name}を建設しました。収入は全プレイヤーの行動後のターン精算から発生します。`);
   }
+};
+for (const [id, policy] of Object.entries(developmentPolicies)) {
+  $('#city-development').add(new Option(policy.name, id));
+}
+$('#city-development').onchange = event => {
+  const city = currentCity(), policy = event.target.value;
+  const result = run(command('SetCityDevelopment', controller.playerId, state.currentTurn,
+    { cityId: city.id, policy }, controller.nextId(state)), city.name + 'の発展方針を「' + developmentPolicies[policy].name + '」に変更しました。');
+  if (!result.ok) event.target.value = policyFor(city);
+  else $('#development-impact').scrollIntoView({ block: 'nearest' });
 };
 $('#city-select').onchange = event => selectCity(event.target.value);
 $('#deselect-party').onclick = deselect;

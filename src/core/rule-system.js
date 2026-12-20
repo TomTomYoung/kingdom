@@ -1,3 +1,4 @@
+import { setCityDevelopment } from '../systems/city-development.js';
 import { setWorkPriority } from '../systems/land-system.js';
 import { resolveExpedition } from '../systems/expedition.js';
 import { itemsFor, isChronicle, competingMajors, chooseStudy, startDistrict, releaseSites } from './chronicle.js';
@@ -100,6 +101,9 @@ export class RuleSystem {
       const kingdom = state.kingdoms[command.playerId]; if ((kingdom.stockpiles[command.payload.currency] ?? 0) < cost) return reject(`${command.payload.currency}が不足しています`);
       if (item.category === 'building' && city.buildings.includes(item.itemId)) return reject('建設済みです');
       kingdom.stockpiles[command.payload.currency] -= cost; completeItem(state, city, item.itemId, 'purchase', events); updateDerivedCapabilities(kingdom, state);
+    } else if (command.type === COMMAND_TYPES.SET_CITY_DEVELOPMENT) {
+      const error = setCityDevelopment(state, city, command.payload.policy, events);
+      if (error) return reject(error);
     } else if (command.type === COMMAND_TYPES.SET_WORK_PRIORITY) {
       const error = setWorkPriority(state,city,command.payload,events);
       if (error) return reject(error);

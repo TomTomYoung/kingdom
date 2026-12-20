@@ -1,3 +1,4 @@
+import { validDevelopmentPolicy } from '../systems/city-development.js';
 import { validLand } from '../world/land.js';
 import { isChronicle, itemsFor, typesFor, districtAt, ruin } from './chronicle.js';
 import { validateChronicle } from './chronicle-validation.js';
@@ -163,6 +164,7 @@ export function migrateAndValidateSave(state) {
     check(tile.cityId === id && tile.ownerId === city.ownerId, `cities.${id}.centerHex`);
     integer(city.population, `cities.${id}.population`, 1);
     fields(city, ['foodStorage', 'localCultureProgress'], `cities.${id}`);
+    if (Object.hasOwn(city, 'developmentPolicy')) check(layered && validDevelopmentPolicy(city.developmentPolicy), `cities.${id}.developmentPolicy`);
     ids(city.workedTiles, `cities.${id}.workedTiles`);
     check(city.workedTiles.length <= city.population, `cities.${id}.workedTiles: 作業人数が人口を超えています`);
     for (const key of city.workedTiles) {
