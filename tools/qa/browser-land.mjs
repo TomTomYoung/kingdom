@@ -202,17 +202,33 @@ try {
       assert.equal(await page.inputValue('#city-development'),'science');
     }
     await menu(); await click('#save');
-    const game=mode==='chronicle' ? await page.evaluate(()=>JSON.parse(localStorage.getItem('kingdom-chronicle-v1'))) : await readSingle();
+    await page.waitForFunction(()=>!document.querySelector('#save').disabled);
+    const game=await page.evaluate(async mode=>{
+      const slot=mode==='continent'?'kingdom-continent-v1':mode==='chronicle'?'kingdom-chronicle-v1':'kingdom-m1-save';
+      const raw=localStorage.getItem(slot);
+      if (mode!=='continent') return JSON.parse(raw);
+      if (!raw?.startsWith('kingdom-gz1:')) throw Error('Missing compressed continent save');
+      const {decompressSave}=await import('./src/ui/large-save.js');
+      return JSON.parse(await decompressSave(raw));
+    },mode);
+    if (mode==='continent') {
+      assert.equal(game.scenarioId,mode);
+      assert.equal(game.turnOrder.length,4);
+      assert.equal(Object.keys(game.world.tiles).length,1027);
+      assert.notEqual((await readSingle()).scenarioId,mode);
+    }
     assert.equal(game.seed,3024,mode);
     assert.equal(game.world.landVersion,1,mode);
     const land=Object.values(game.world.tiles).filter(tile=>tile.terrainId!=='void');
     assert.ok(land.length && land.every(tile=>tile.land?.relief && tile.land.geology && tile.land.vegetation),mode);
     assert.ok(land.some(tile=>tile.land.deposit),mode);
     await click('#load');
+    await page.waitForFunction(()=>!document.querySelector('#load').disabled);
     assert.match(await page.locator('#message').textContent(),/ロードしました/);
+    assert.equal(await page.inputValue('#game-mode'),mode);
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS • 7 yield symbols, 3 display styles, toggle + Y, persistence, zoom, 12 overlays, 2 work priorities, cell detail and glossary, mobile, legacy map switch, save/load in all 10 modes');
+  console.log('PASS • 7 yield symbols, 3 display styles, toggle + Y, persistence, zoom, 12 overlays, 2 work priorities, cell detail and glossary, mobile, legacy map switch, save/load in all 11 modes, including the compressed continent slot');
 } finally {
   await browser?.close();
   server.close();
