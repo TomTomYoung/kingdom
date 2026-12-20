@@ -3,6 +3,7 @@ import { COMMAND_TYPES } from './commands.js';
 const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const identifier = (value) => typeof value === 'string' && value.trim().length > 0;
 const fields = {
+  AssaultFrontier: ['partyId','tileKey'],
   SetCityDevelopment: ['cityId', 'policy'],
   SetPolicy: ['choice'], IssueEdict: ['choice'],
   SkipTurnAction: ['taskId'], ResumeTurnAction: ['taskId'],
@@ -42,6 +43,9 @@ export function validateCommand(state, command) {
   for (const field of fields[command.type]) {
     if (!Object.hasOwn(payload, field) || !identifier(payload[field])) return `${field}が必要です`;
   }
+  if (command.type === COMMAND_TYPES.ASSAULT_FRONTIER && (typeof payload.ward!=='boolean' ||
+      Object.hasOwn(payload,'shortcut') && typeof payload.shortcut!=='boolean' ||
+      Object.keys(payload).some(k=>!['partyId','tileKey','ward','shortcut'].includes(k)))) return '討伐の指示が不正です';
   if (command.type === COMMAND_TYPES.SET_CITY_DEVELOPMENT && Object.keys(payload).length !== 2) return '都市と発展方針を一つずつ指定してください';
   if (command.type === COMMAND_TYPES.SET_WORK_PRIORITY && (typeof payload.priority !== 'boolean' || Object.keys(payload).length !== 3)) return '作業の指定が不正です';
   if (command.type === COMMAND_TYPES.STUDY && (Object.keys(payload).length !== 2 || !Object.hasOwn(payload, 'goal'))) return '研究の指定が不正です';

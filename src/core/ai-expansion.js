@@ -1,3 +1,4 @@
+import { frontierEntryError } from '../systems/frontier.js';
 import { landYields } from '../world/land.js';
 import { RULESET } from './ruleset.js';
 import { COMMAND_TYPES, createParty, reinforceParty, setFormation, setGuardOrder, moveParty, foundCity, purchaseCityItem, setCityProduction } from './commands.js';
@@ -68,7 +69,7 @@ export function findSettlementSite(state, playerId, party) {
     }
     for (let direction = 0; direction < 6; direction++) {
       const key = Hex.fromKey(current.key).neighbor(direction).key;
-      if (visited.has(key) || occupied.has(key) || !guard.safe(key)) continue;
+      if (visited.has(key) || occupied.has(key) || !guard.safe(key) || frontierEntryError(state,party,key)) continue;
       const step = terrainMovementCost(state.world.tiles[key]), cost = current.cost + step;
       if (step > party.movementMaximum || cost > policy.maxPathCost || cost >= (costs.get(key) ?? Infinity)) continue;
       costs.set(key, cost); queue.push({ key, cost, path: [...current.path, key] });

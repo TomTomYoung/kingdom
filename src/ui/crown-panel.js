@@ -112,7 +112,7 @@ export function renderCrown(state, playerId, canAct, focus, issue, records, awar
   $('dusk-score').textContent = them.score + ' 夕映';
   $('crown-center').textContent = modern ? '王冠戦 · 国是' : '王冠戦 · 初版';
   const status = result ? result.outcome === 'draw' ? '引き分け' : result.winnerId === playerId ? '勝利' : '敗北' : '';
-  const subtitle = result ? status + '　' + (result.reason === 'renown' ? '名声決着' : result.reason === 'prosperity' ? '繁栄勝利' : '全都市制圧') :
+  const subtitle = result ? status + '　' + (result.reason === 'demon-king' ? '魔王討伐' : result.reason === 'renown' ? '名声決着' : result.reason === 'prosperity' ? '繁栄勝利' : '全都市制圧') :
     '名声 ' + GOAL + '　' + LEVELS[state.crown.level];
   $('crown-result').textContent = subtitle + '　' + you.score + ' 対 ' + them.score + '　／　第' + state.currentTurn + 'ターン';
   if (result) {
@@ -122,7 +122,7 @@ export function renderCrown(state, playerId, canAct, focus, issue, records, awar
     summary.append(node('strong', status), node('span', you.score + '　対　' + them.score),
       node('small', '大祭 ' + festivals + '回　偉業 ' + you.feats.length + '件　都市 ' + cities));
     summary.prepend(node('small', LEVELS[state.crown.level] + '　戦場' + state.seed + '　第' + result.turn + 'ターン　' +
-      (result.reason === 'renown' ? '名声決着' : result.reason === 'prosperity' ? '繁栄勝利' : '全都市制圧')));
+      (result.reason === 'demon-king' ? '魔王討伐' : result.reason === 'renown' ? '名声決着' : result.reason === 'prosperity' ? '繁栄勝利' : '全都市制圧')));
     if (result.reason === 'prosperity') {
       summary.append(node('small', '都市・技術・建物・人心の4条件を2回連続で達成' +
         (you.prosperity === 2 && them.prosperity === 2 ? '。両国が達成したため名声で判定' : '')));

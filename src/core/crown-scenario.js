@@ -1,3 +1,4 @@
+import { enableFrontier } from '../systems/frontier.js';
 import { createAiConquestGameState } from './scenarios.js';
 import { enableTurnFlow } from './turn-tasks.js';
 import { initializeUnitAbilities } from './abilities.js';
@@ -40,7 +41,7 @@ function layOutFrontier(state) {
 
 export function createCrownGameState(seed = 117, level = 'regent', version = 2) {
   if (![1,2].includes(version) || !Number.isSafeInteger(seed) || seed < 1 || seed > 999999 || !Object.hasOwn(LEVELS, level)) throw new Error('戦場または難易度が不正です');
-  const state = enableTurnFlow(createAiConquestGameState(seed));
+  const state = enableTurnFlow(createAiConquestGameState(seed,{frontier:false}));
   state.scenarioId = 'crown';
   state.scenarioObjective.turnLimit = LIMIT;
   state.crown = { version, level, rounds: [] };
@@ -68,5 +69,5 @@ export function createCrownGameState(seed = 117, level = 'regent', version = 2) 
     state.parties[id] = createParty(id, ownerId, ids, location);
     updateDerivedCapabilities(k, state);
   }
-  return state;
+  return enableFrontier(state);
 }

@@ -1,3 +1,4 @@
+import { frontierEntryError } from './frontier.js';
 import { vegetation, relief } from '../world/land.js';
 import { cityEntryError } from '../models/city-defense.js';
 import { Hex } from '../world/hex.js';
@@ -22,7 +23,7 @@ export function validatePartyPath(state, party, path) {
     if (!next || next.terrainId === 'void') return { ok: false, reason: '進入できないタイルです' };
     if (previous.distance(Hex.fromKey(key)) !== 1) return { ok: false, reason: '移動経路が連続していません' };
     if (Object.values(state.parties).some((other) => other.id !== party.id && occupiesMapTile(other) && other.location === key)) return { ok: false, reason: '他のPartyが占有しています' };
-    const entryError = cityEntryError(state, party.ownerId, key); if (entryError) return { ok: false, reason: entryError };
+    const entryError = frontierEntryError(state,party,key,previous.key) || cityEntryError(state, party.ownerId, key); if (entryError) return { ok: false, reason: entryError };
     cost += terrainMovementCost(next);
     previous = Hex.fromKey(key);
   }
@@ -56,12 +57,13 @@ export function getReachablePartyPaths(state, party) {
 // Earliest arrival over several turns. For a given tile an earlier turn,
 // or more unspent movement in the same turn, dominates every later arrival.
 // Occupancy is a snapshot. The caller must execute only this turn's prefix.
-export function planMarch(state, party, destination) {
+export function planMarch(state, party, destination, { adjacent = false } = {}) {
   if (!party || !occupiesMapTile(party) || party.activationState !== 'ready'
     || !hasActiveUnits(state,party) || !party.movementRemaining || destination === party.location
     || !Object.hasOwn(state.world.tiles,destination)) return null;
   const blocked = new Set(Object.values(state.parties).filter(p => p.id !== party.id && occupiesMapTile(p)).map(p => p.location));
-  if (blocked.has(destination) || cityEntryError(state,party.ownerId,destination)) return null;
+  const target=Hex.fromKey(destination);
+  if (!adjacent && (blocked.has(destination) || cityEntryError(state,party.ownerId,destination))) return null;
   const first = { key:party.location, turn:1, left:party.movementRemaining, previous:null };
   const best = new Map([[first.key, first]]), open = [first];
   const compare = (a,b) => a.turn-b.turn || b.left-a.left;
@@ -69,7 +71,7 @@ export function planMarch(state, party, destination) {
     open.sort(compare);
     const current = open.shift();
     if (best.get(current.key) !== current) continue;
-    if (current.key === destination) {
+    if (adjacent ? target.distance(Hex.fromKey(current.key))===1 : current.key === destination) {
       const steps = [];
       for (let step=current; step.previous; step=step.previous) steps.push({key:step.key,turn:step.turn});
       steps.reverse();
@@ -80,7 +82,7 @@ export function planMarch(state, party, destination) {
     const hex = Hex.fromKey(current.key);
     for (let d=0; d<6; d++) {
       const key=hex.neighbor(d).key, tile=state.world.tiles[key];
-      if (!tile || blocked.has(key) || cityEntryError(state,party.ownerId,key)) continue;
+      if (!tile || blocked.has(key) || frontierEntryError(state,party,key,current.key) || cityEntryError(state,party.ownerId,key)) continue;
       const cost=terrainMovementCost(tile);
       if (cost === null || cost > party.movementMaximum) continue;
       const wait = current.left < cost;

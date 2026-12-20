@@ -49,7 +49,13 @@ try {
   await select('#game-mode', 'ai-conquest'); await click('#reset'); const initial = await save();
   assert.equal(initial.cityDefenseVersion, 3); assert.equal(initial.cities['city-1'].defense.bombardmentsRemaining, 1);
   assert.match(await page.locator('#bombard-status').innerText(), /城壁/); assert.equal(await page.locator('#bombard-party').isDisabled(), true);
-  const base = structuredClone(initial); base.scenarioId = 'city-bombardment-qa'; base.kingdoms['kingdom-1'].stockpiles.gold = 120; base.kingdoms['kingdom-2'].controllerType = 'human';
+  // The hot-seat fixture has no AI campaign objectives of its own. Keep
+  // the original conquest save intact and remove its optional world events.
+  assert.equal(initial.frontier.version, 1);
+  const base = structuredClone(initial);
+  base.scenarioId = 'city-bombardment-qa';
+  delete base.frontier;
+  base.kingdoms['kingdom-1'].stockpiles.gold = 120; base.kingdoms['kingdom-2'].controllerType = 'human';
   relocate(base, 'party-2', '2,-2,0'); await load(base); await click('[data-buy="walls"]'); const armed = await save();
   assert.equal(armed.cities['city-1'].defense.wallHp, 60); await target();
   assert.equal(await page.locator('#bombard-party').isEnabled(), true); assert.match(await page.locator('#bombard-preview').innerText(), /肩代わり/);

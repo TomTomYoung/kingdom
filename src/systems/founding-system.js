@@ -1,3 +1,4 @@
+import { reserved } from './frontier.js';
 import { districtAt, ruin } from '../core/chronicle.js';
 import { isCrown, SITES } from './crown.js';
 import { RULESET } from '../core/ruleset.js';
@@ -12,6 +13,7 @@ const reject = reason => ({ ok: false, reason });
 
 // Placement rules shared with the expansion planner; no actions or RNG are spent.
 export function validateCitySite(state, playerId, location, partyId = null) {
+  if (reserved(state,location)) return reject('魔境や敵の占有地には建設できません');
   if (isCrown(state) && SITES.some(site => site.key === location)) return reject('聖域の中心には都市を建設できません');
   if (state.chronicle && (location === ruin || districtAt(state, location))) return reject('区画・迷宮入口には建設できません');
   const tile = Object.hasOwn(state.world.tiles, location) && state.world.tiles[location];
@@ -54,7 +56,7 @@ export function resolveFoundCity(state, playerId, partyId, settlerUnitId, events
   const center = Hex.fromKey(city.centerHex), tile = state.world.tiles[center.key], claimedTileKeys = [];
   for (const hex of [center, ...Array.from({ length: 6 }, (_, direction) => center.neighbor(direction))]) {
     const candidate = state.world.tiles[hex.key];
-    if (candidate?.ownerId === null && candidate.territoryCityId === null && candidate.cityId === null && candidate.terrainId !== 'void') {
+    if (candidate?.ownerId === null && candidate.territoryCityId === null && candidate.cityId === null && candidate.terrainId !== 'void' && !reserved(state,candidate.key)) {
       claimTileForCity(state, city, candidate); claimedTileKeys.push(candidate.key);
     }
   }

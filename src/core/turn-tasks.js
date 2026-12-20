@@ -1,3 +1,4 @@
+import { forecastAssault } from '../systems/frontier-combat.js';
 import { runs, stranded } from '../systems/sorties.js';
 import { needsOrders, skipEffect } from '../systems/expedition-orders.js';
 import { allItems, isChronicle, tracks, active, knowledge } from './chronicle.js';
@@ -44,6 +45,7 @@ export function listTurnTasks(state, playerId = state.activePlayerId) {
   };
   for (const party of parties.filter(p => p.ownerId === playerId && occupiesMapTile(p) && hasActiveUnits(state, p))) {
     const actions = [], neighbors = Array.from({ length: 6 }, (_, d) => Hex.fromKey(party.location).neighbor(d).key);
+    if (state.frontier && neighbors.some(key=>!forecastAssault(state,party,key).reason)) actions.push('討伐');
     if (neighbors.some(key => validatePartyPath(state, party, [key]).ok)) actions.push('移動');
     for (const [type, label] of [['melee', '近接攻撃'], ['ranged', '遠隔攻撃']]) {
       if (parties.some(p => p.ownerId !== playerId && validatePartyAttack(state, party, p, type).ok)) actions.push(label);

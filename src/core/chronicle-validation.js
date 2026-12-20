@@ -15,7 +15,7 @@ export function validateChronicle(state) {
   const c = state.chronicle, k = state.kingdoms['kingdom-1'];
   check(state.turnOrder.length === 1 && k?.controllerType==='human' && state.cityDefenseVersion===1 &&
     !Object.hasOwn(state,'researchVersion') && !Object.hasOwn(k,'research') &&
-    !state.scenarioObjective && !state.crown,'rules');
+    (state.frontier ? state.scenarioObjective?.type==='demon-king' : !state.scenarioObjective) && !state.crown,'rules');
   check(Array.isArray(c.completed) && record(c.goals) && record(c.pending) && record(c.sites),'shape');
   check(Number.isSafeInteger(c.reserve) && c.reserve>=0 && c.reserve<=9999, 'reserve');
   const done = new Set();

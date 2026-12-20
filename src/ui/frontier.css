@@ -1,0 +1,46 @@
+#frontier-open { color:#ffdaac; border-color:#a16e53; background:#3b282a }
+#frontier-panel { font-size:13px; line-height:1.5; padding:2px 0 10px; color:#d9e4e8 }
+#frontier-panel h2,#frontier-panel h3,#frontier-panel p { margin:6px 0; letter-spacing:normal }
+#frontier-panel h3 { font-size:15px; color:#f3ddad }
+#frontier-panel small { display:block; font-size:11px; color:#bad0da; letter-spacing:0; margin:3px 0 }
+.hunt-head {background:linear-gradient(125deg,#4b2735,#231e30); border:1px solid #986055; border-radius:6px; padding:10px 13px}
+.hunt-head h2 { color:#ffdb99; font-size:21px }
+.hunt-track,.hunt-picks { display:flex; gap:5px; margin:9px 0 }
+.hunt-track span { flex:1; text-align:center; color:#c8acb4; border-bottom:3px solid #735660; font-size:12px; padding-bottom:4px }
+.hunt-track .current { color:#ffdf9a; border-color:#ffa25d }
+.hunt-track .taken { color:#91dbbd; border-color:#5fae99 }
+#frontier-panel button { background:#1c3442; border-color:#476474; color:#f5e4c6; padding:7px 8px; font-size:13px }
+#frontier-panel button:hover:enabled,#frontier-panel [aria-pressed=true] { border-color:#e9c680; background:#374955 }
+#frontier-panel .hunt-picks button { flex:1 }
+.hunt-order { position:relative; padding:12px; border:1px solid #695945; border-radius:6px; background:#101f2b; margin-bottom:16px }
+.hunt-tag { color:#ddae96; font-size:12px; padding-right:85px }
+.hunt-order h3 {padding-right:84px}
+.hunt-order .secondary { position:absolute; top:10px; right:10px }
+.hunt-order progress { display:block; height:7px; width:100%; border:0; background:#524449; margin:9px 0 5px }
+.hunt-order progress::-webkit-progress-bar { background:#524449 }
+.hunt-order progress::-webkit-progress-value { background:#db7857 }
+.hunt-order progress::-moz-progress-bar { background:#db7857 }
+.hunt-order select { width:100%; margin-top:8px }
+.hunt-pass {color:#8ee6ca}
+.hunt-warn {color:#ffce85}
+#frontier-panel .hunt-loss {color:#ffb5a0}
+#frontier-panel .hunt-march,#frontier-panel [data-ward=false] {background:#704030;border-color:#b97c53}
+.hunt-march,.hunt-foe { width:100%; margin:3px 0 }
+.hunt-foe {text-align:left}
+.hunt-log {font-size:12px;color:#becbd0}
+@media(max-width:600px) {
+  .hud-app .hud-nav:has(#frontier-open:not([hidden])) { gap:3px; overflow-x:auto; justify-content:flex-start }
+  .hud-app .hud-nav:has(#frontier-open:not([hidden])) button { padding:3px 5px; font-size:11px; flex:1 0 auto }
+}
+@media(max-height:850px), (max-width:600px) {
+  .hud-drawer[data-view=frontier] .hud-switch { display:none }
+  .hud-drawer[data-view=frontier] .hud-drawer-body { padding-top:8px }
+  .hunt-head { padding:6px 10px }
+  .hunt-head h2 { font-size:16px; display:inline; margin-right:7px }
+  .hunt-head > small:first-child { float:right }
+  .hunt-head:has(.current) .hunt-instructions { display:none }
+  .hunt-track,.hunt-picks { margin:6px 0 }
+  #frontier-panel button { padding:5px }
+  .hunt-order { padding:9px }
+  #frontier-panel .hunt-order h3 {margin:3px 0}
+}

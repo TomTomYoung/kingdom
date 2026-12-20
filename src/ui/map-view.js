@@ -1,3 +1,4 @@
+import { drawWastes, drawFrontier, drawMiniFrontier, frontierMarks } from './frontier-map.js';
 import { drawSymbols, symbolRows } from './yield-symbols.js';
 import { tileYields } from '../systems/yield-system.js';
 import { drawOverlay, landColor } from './land-map.js';
@@ -138,6 +139,8 @@ export class MapView {
     const { attacks, threats, crown } = this.options.intel;
     const tiles = Object.values(state.world.tiles).filter(tile => visible(project(tile)));
     for (const tile of tiles) drawGround(ctx, tile, project(tile), scale, hexPath);
+    drawWastes(ctx,state,tiles,project,size,hexPath);
+    const occupiedSites=new Set(frontierMarks(state).map(t=>t.key));
     for (const tile of tiles) {
       const p = project(tile);
       const canMove = reachable.has(tile.key);
@@ -162,7 +165,7 @@ export class MapView {
       if (tile.terrainId!=='void' && (symbols || (tile.land && landView!=='natural'))) {
         const yields=tileYields(state,tile);
         if (tile.land) drawOverlay(ctx,tile,p,scale,landView,hexPath,yields,symbols ? (aboveBanner.has(tile.key)?11:-12) : 0);
-        if (symbols) output.push({tile,p,rows:symbolRows(yields,yieldMode)});
+        if (symbols && !occupiedSites.has(tile.key)) output.push({tile,p,rows:symbolRows(yields,yieldMode)});
       }
       if (worked.has(tile.key)) {
         ctx.beginPath(); ctx.arc(p.x, p.y + (symbols ? 28 : 22) * scale, 4 * scale, 0, Math.PI * 2); ctx.fillStyle = '#d6eac0'; ctx.fill();
@@ -178,6 +181,7 @@ export class MapView {
       const title = id ? (ready ? '' : '◇ ') + id : state.chronicle.dungeon ? '蛍石の迷宮' : '未調査の洞口';
       label(ctx, title, p.x, p.y+(symbols && !aboveBanner.has(tile.key)?-15:12)*scale, id ? ready ? ally : '#f3cf8c' : '#e3a8ff', Math.min(scale,0.9));
     }
+    drawFrontier(ctx,state,project,scale);
     drawSites(ctx, crown, project, state, scale, playerId, hexPath);
     for (const tile of tiles) {
       if (tile.cityId) {
@@ -292,6 +296,10 @@ export class MapView {
       hexPath(ctx, x, y, HEX_SIZE * scale); ctx.fillStyle = tile.ownerId ? (tile.ownerId === this.options.playerId ? ally : hostile) : tile.land ? landColor(tile) : RULESET.terrain[tile.terrainId].color; ctx.fill();
     }
     for (const unit of Object.values(state.units)) { if (unit.partyId && !occupiesMapTile(state.parties[unit.partyId])) continue; const tile = state.world.tiles[unit.location]; if (!tile) continue; const p = hexPosition(tile); ctx.fillStyle = unit.ownerId === this.options.playerId ? '#dafbff' : '#ff4637'; ctx.fillRect(minimap.width / 2 + p.x * scale - 2, minimap.height / 2 + p.y * scale - 2, 4, 4); }
+    drawMiniFrontier(ctx,state,t=>{
+      const p=hexPosition(t);
+      return {x:minimap.width/2+p.x*scale,y:minimap.height/2+p.y*scale};
+    });
     if (this.options.intel.crown) for (const { key } of SITES) {
       const p = hexPosition(state.world.tiles[key]);
       hexPath(ctx, minimap.width/2 + p.x*scale, minimap.height/2 + p.y*scale, 4);
