@@ -1,3 +1,4 @@
+import { frontierEntryError } from './frontier.js';
 import { cityEntryError } from '../models/city-defense.js';
 import { createParty, FORMATION_SLOTS, hasActiveUnits, isActiveUnit, occupiesMapTile } from '../models/party.js';
 import { Hex } from '../world/hex.js';
@@ -35,7 +36,8 @@ export function validateMergeParties(state, playerId, sourcePartyId, targetParty
   const source = ownedParty(state, playerId, sourcePartyId), target = ownedParty(state, playerId, targetPartyId);
   for (const party of [source, target]) { const check = ready(state, playerId, party); if (!check.ok) return check; }
   if (source.unitIds.length + target.unitIds.length > 5) return reject('合流後の部隊は戦闘不能者を含め最大5体です');
-  return step(state, source, target.location);
+  const reason=frontierEntryError(state,source,target.location);
+  return reason ? reject(reason) : step(state, source, target.location);
 }
 
 export function validateSplitParty(state, playerId, partyId, unitIds, location) {
@@ -43,6 +45,8 @@ export function validateSplitParty(state, playerId, partyId, unitIds, location) 
   if (!unitSelection(unitIds) || unitIds.length >= party.unitIds.length || unitIds.some(id => !party.unitIds.includes(id))) return reject('分割する部隊内のUnitを一部だけ、重複なく選択してください');
   const live = ids => ids.some(id => isActiveUnit(state.units[id]));
   if (!live(unitIds) || !live(party.unitIds.filter(id => !unitIds.includes(id)))) return reject('分割後の両部隊に活動中のUnitが必要です');
+  const reason=frontierEntryError(state,{...party,unitIds},location);
+  if (reason) return reject(reason);
   const movement = step(state, party, location); if (!movement.ok) return movement;
   if (Object.values(state.parties).some(other => occupiesMapTile(other) && other.location === location)) return reject('分割先は他の活動部隊が占有しています');
   const sequence = state.nextIds.party;

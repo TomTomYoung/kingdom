@@ -1,3 +1,4 @@
+import { enableFrontier } from '../systems/frontier.js';
 import { enableLand } from '../systems/land-system.js';
 import { initialChronicle, ruin } from './chronicle.js';
 import { initializeUnitAbilities } from './abilities.js';
@@ -40,7 +41,7 @@ export function createChronicleGameState(seed = 117, { layers = true } = {}) {
   state.world.tiles[ruin].terrainId = 'arcane';
   state.cityDefenseVersion = 1;
   initializeCityDefense(state, state.cities['city-1']);
-  return layers ? enableLand(state) : state;
+  return enableFrontier(layers ? enableLand(state) : state);
 }
 
 export function createAiSkirmishGameState(seed = 117) {
@@ -65,11 +66,11 @@ export function createAiReinforcementGameState(seed = 117) {
   return state;
 }
 
-export function createAiConquestGameState(seed = 117) {
+export function createAiConquestGameState(seed = 117, { frontier = true } = {}) {
   const state = createAiReinforcementGameState(seed);
   state.scenarioId = 'ai-conquest'; state.scenarioObjective.type = 'control-cities';
   state.cityDefenseVersion = 3; Object.values(state.cities).forEach(city => initializeCityDefense(state, city));
-  return state;
+  return frontier ? enableFrontier(state) : state;
 }
 
 function createDuel(seed, ranged) {

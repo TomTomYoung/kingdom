@@ -1,0 +1,78 @@
+import { applyPartyDamage } from './combat-system.js';
+import { isProtectionDisabled } from './damage-grid.js';
+import { physicalDamage } from './damage-mitigation.js';
+import { occupiesMapTile } from '../models/party.js';
+import { updateDerivedCapabilities } from '../models/kingdom.js';
+import { stages, stageHp, frontierTarget, soldiers, passage, gateText, distance } from './frontier.js';
+
+export const wardCost=6;
+
+// A sortie attacks one adjacent position. Compute both sides' losses here,
+// so the preview uses exactly the same participants, rounding and armour.
+export function forecastAssault(s,p,key,ward=false,shortcut=false) {
+  const target=frontierTarget(s,key,p?.ownerId);
+  const fail=reason=>({reason,target});
+  if (!target || target.cleared) return fail('討伐対象がいません');
+  if (target.locked) return fail('封竜の迷宮の地下3層を突破すると開城します');
+  if (shortcut && target.kind!=='vault') return fail('抜け道は封竜の迷宮でのみ使えます');
+  if (!occupiesMapTile(p) || p.ownerId!==s.activePlayerId) return fail('地上の自軍部隊を選択してください');
+  const army=soldiers(s,p).filter(u=>!isProtectionDisabled(u));
+  if (!army.length) return fail('戦闘員が必要です');
+  if (target.total && !passage(s,p)) return fail(gateText(s));
+  if (distance(key,p.location)!==1) return fail('隣接マスまで進軍してください');
+  if (s.phase!=='PLAYER_ACTION'||p.activationState!=='ready'||!p.attacksRemaining||p.restOrder)
+    return fail('次の手番に攻撃できます');
+  if (ward && s.kingdoms[p.ownerId].stockpiles.mana<wardCost) return fail('魔力が不足しています');
+  const power=army.reduce((n,u)=>n+Math.max(u.meleeStrength,u.rangedStrength,u.magicStrength)*
+    (.5+.5*u.currentHp/u.maxHp),0);
+  const guided=army.some(u=>["洞窟案内人","測量士","遺跡調査員"].includes(u.typeId));
+  const multiplier=(s.chronicle?1.65:1.25)*(.75+p.morale/400)*(shortcut?1.45:1);
+  const strike=Math.max(1,Math.round(power*multiplier));
+  const force=target.total ? (s.chronicle?25:13)+target.stage*3 : 7+target.era*2;
+  const hits=army.map(unit=>{
+    const raw=Math.max(1,Math.round((force-(unit.defenseStrength-15)*.45)*(ward ? .5 : 1)*(shortcut && !guided ? 1.6 : 1)));
+    return {unit,raw,loss:Math.min(unit.currentHp,physicalDamage(raw,unit))};
+  });
+  const loss=hits.reduce((n,h)=>n+h.loss,0);
+  const fallen=hits.filter(h=>h.loss===h.unit.currentHp).length;
+  const repelled=fallen===army.length;
+  const damage=Math.min(target.hp-Number(repelled),strike);
+  return {target,damage,hits,loss,fallen,repelled,guided};
+}
+
+export function resolveAssault(s,{partyId,tileKey,ward,shortcut=false},events) {
+  const p=s.parties[partyId], f=s.frontier;
+  const report=forecastAssault(s,p,tileKey,ward,shortcut);
+  if (report.reason) return report.reason;
+  const {target,damage,hits,repelled}=report;
+  const k=s.kingdoms[p.ownerId];
+  if (ward) k.stockpiles.mana-=wardCost;
+  p.hasAttacked=true;
+  p.attacksRemaining=0;
+  p.movementRemaining=0;
+  p.activationState='ended';
+  const allocations=new Map(hits.map(({unit,raw})=>[unit.id,{unit,amount:raw,roles:new Set(['area'])}]));
+  applyPartyDamage(s,p,hits[0].unit,allocations,hits.reduce((n,h)=>n+h.raw,0),events,
+    {defenderPartyId:p.id,attackType:'frontier',attackName:target.enemy,sourceKey:tileKey});
+  // A wiped-out force cannot occupy a room, collect a bounty or win.
+  const hp=target.hp-damage;
+  const event={type:'FrontierAssault',kingdomId:k.id,partyId,tileKey,enemy:target.enemy,
+    damage,hp,ward,shortcut,repelled,gold:0,mana:0};
+  if (target.total) {
+    const stage=target.stage+Number(hp===0);
+    f.siege={total:target.total,stage,hp:hp || (stage<stages.length?stageHp(target.total,stage):0)};
+    Object.assign(event,{stage:target.stage,total:target.total});
+    if (stage===stages.length) f.siege.winnerId=k.id;
+  } else {
+    if (hp) f.foes.find(x=>x.id===target.id).hp=hp;
+    else {
+      f.foes=f.foes.filter(x=>x.id!==target.id);
+      if (target.kind==='band') event.gold=12+target.era*6;
+      else event.mana=target.kind==='nest'?10+target.era*3:3+target.era;
+      k.stockpiles.gold+=event.gold;
+      k.stockpiles.mana+=event.mana;
+    }
+  }
+  events.push(event);
+  updateDerivedCapabilities(k,s);
+}

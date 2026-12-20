@@ -1,3 +1,5 @@
+import { renderFrontier, describeFrontier } from './frontier-panel.js';
+import { frontierTarget, frontierEntryError, inWaste } from '../systems/frontier.js';
 import { runs, capacity } from '../systems/sorties.js';
 import { needsOrders } from '../systems/expedition-orders.js';
 import { openGuide } from './field-guide.js';
@@ -98,7 +100,7 @@ const describeMode = () => {
   $('#land-settings').hidden = modePicker.value==='crown' || !useLayers();
   $('#load').textContent = modePicker.value==='chronicle' ? '年代記をロード' : 'ロード';
   $('#crown-settings').hidden = modePicker.value !== 'crown'; $('#mode-description').textContent = modePicker.value === 'crown' && $('#crown-edition').value === '1'
-  ? '初版は名声24または全都市制圧で勝利。名声6・12・18で王印を獲得します。' : scenarios[modePicker.value]; };
+  ? '初版は名声24、全都市制圧、魔王討伐で勝利。名声6・12・18で王印を獲得します。' : scenarios[modePicker.value]; };
 modePicker.onchange = landMode.onchange = $('#crown-edition').onchange = describeMode;
 describeMode();
 const atEntrance = modePicker.value==='chronicle' && ['1','2'].includes(params.get('expedition'));
@@ -120,6 +122,13 @@ const map = new MapView($('#map'), $('#minimap'), assets, {
   onInspect: ({ tile, marker }) => {
     if (marker?.kind === 'party') return selectParty(marker.id, false);
     if (marker?.kind === 'unit') return selectUnit(marker.id, false);
+    const encounter=frontierTarget(state,tile.key);
+    if (encounter && !encounter.cleared) {
+      selectedTileKey=tile.key;
+      contextKind=selectedPartyId?'party':'tile';
+      renderInspection(); drawMap(); hud.open('frontier');
+      return;
+    }
     if (tile.cityId && state.cities[tile.cityId]?.ownerId === controller.playerId && (!selectedPartyId || contextKind === 'city')) return selectCity(tile.cityId, false);
     selectedTileKey = tile.key; contextKind = selectedPartyId ? 'party' : selectedUnitId ? 'unit' : 'tile'; renderInspection(); renderHud(); drawMap();
   },
@@ -221,7 +230,18 @@ function openTurnTask(task, action) {
   if (section === '#map') { directing = task.id; renderHud(); }
 }
 
-const hud = new HudShell({ onLeave: () => audio.stopPreview(), onView: view => { if (view==='research' && state.chronicle) chroniclePanel.render(state,currentCity()); if (['city', 'production', 'bombardment'].includes(view)) contextKind = 'city'; renderHud(); } });
+const hud = new HudShell({ onLeave: () => audio.stopPreview(), onView: view => {
+  if (view==='research' && state.chronicle) chroniclePanel.render(state,currentCity());
+  if (['city', 'production', 'bombardment'].includes(view)) contextKind = 'city';
+  if (view==='frontier' && state.frontier) {
+    const f=state.frontier;
+    if (!frontierTarget(state,selectedTileKey)) selectedTileKey=(f.siege?.stage??0)<3?f.vault:f.castle;
+    contextKind=selectedPartyId?'party':'tile';
+    renderInspection();
+    map.focus(selectedTileKey);
+  }
+  renderHud();
+} });
 
 function openExpeditions(id){
   chroniclePanel.party=id??runs(state).find(r=>needsOrders(state,r))?.partyId??runs(state)[0]?.partyId??'lobby';
@@ -409,10 +429,14 @@ function renderScenario() {
   const result = state.gameResult;
   if (result) {
     $('#scenario-title').textContent = result.outcome === 'draw' ? '引き分け' : result.winnerId === controller.playerId ? '勝利' : '敗北';
-    const reason = result.reason === 'turn-limit' ? '制限ターンに到達しました。'
+    const reason = result.reason === 'demon-king' ? state.kingdoms[result.winnerId].name+'が魔王を討伐しました。'
+      : result.reason === 'turn-limit' ? '制限ターンに到達しました。'
       : result.reason === 'cities-controlled' ? (result.winnerId ? `${state.kingdoms[result.winnerId].name}が全都市を支配しました。` : '両国とも都市を失いました。')
       : result.winnerId ? `${state.kingdoms[result.winnerId].name}が敵部隊をすべて撃破しました。` : '両軍の部隊が全滅しました。';
     $('#scenario-detail').textContent = `${reason} ターン ${result.turn}で終了。地図・戦闘ログの確認とセーブができます。次の対局は「新規開始」から。`;
+  } else if (state.chronicle && state.frontier) {
+    $('#scenario-title').textContent='年代記　魔王討伐';
+    $('#scenario-detail').textContent='ターン制限なし。「討伐」から封竜の迷宮と魔王城を攻略します。';
   } else {
     $('#scenario-title').textContent = aiError ? 'AIを停止しました' : isAiTurn() ? 'AIが行動中' : hasCityObjective(state) ? 'AIとの都市争奪戦' : state.scenarioId === 'ai-reinforcements' ? 'AIとの増援戦' : 'AIとの遭遇戦';
     const status = aiError ?? (isAiTurn() ? 'AIの手番中も地図の確認とセーブができます。' : hasCityObjective(state) ? (hasCityDefense(state) ? (hasCityRetaliation(state) ? '城壁と都市耐久を0にして占領します。都市は近接攻城に全体ターン1回反撃し、AIも脅威に応じて城壁を建設します。' : '反撃のない旧攻城ルールです。反撃と城壁建設AIを使う場合は新規開始してください。') : '旧ルールの都市争奪戦です。敵都市中心へ進入して占領します。攻城を使う場合は新規開始してください。') : state.scenarioId === 'ai-reinforcements' ? 'AIは都市で兵を生産・購入し、増援を編成します。ターン終了でAIが行動します。' : 'ターン終了でAIが行動します。');
@@ -421,9 +445,10 @@ function renderScenario() {
   }
   if (isCrown(state)) {
     if (!result && !aiError) $('#scenario-title').textContent = '王冠戦 · 三聖域の覇権';
-    $('#scenario-detail').textContent = result ? (result.reason === 'renown' ? '名声による決着' : result.reason === 'prosperity' ? '繁栄勝利' : '全都市制圧') + ' · 第' + result.turn + 'ターン' :
-      revised(state) ? scenarios.crown : '名声24以上で単独首位、または全都市を占領すると勝利。30ターンで名声を比較します。';
+    $('#scenario-detail').textContent = result ? (result.reason === 'demon-king' ? '魔王討伐' : result.reason === 'renown' ? '名声による決着' : result.reason === 'prosperity' ? '繁栄勝利' : '全都市制圧') + ' · 第' + result.turn + 'ターン' :
+      revised(state) ? scenarios.crown.replace('魔王討伐でも即勝利です。','') : '名声24以上で単独首位、または全都市を占領すると勝利。30ターンで名声を比較します。';
   }
+  if (!result && state.frontier && !state.chronicle) $('#scenario-detail').textContent+=' 「討伐」で魔王を倒しても勝利。';
   $('#ai-resume').hidden = !aiError || !isAiTurn();
 }
 function reject(message) { show(message); void audio.play('se-ui-error'); }
@@ -464,6 +489,8 @@ function moveTo(key) {
   contextKind = 'party';
   if (!party || party.ownerId !== controller.playerId) return reject('先に自国の部隊を選択してください。待機Unitは部隊に編成すると移動できます。');
   const route = getReachablePartyPaths(state, party).get(key);
+  const blocked=frontierEntryError(state,party,key);
+  if (blocked) return reject(blocked);
   if (!route) return reject(key === party.location ? '部隊の現在位置です。' : '移動できません。残り移動力・地形・他部隊の占有を確認してください。');
   destinations.delete(party.id);
   const result = run(controller.moveParty(state, party.id, route.path), `${partyName(party)}を移動しました（移動力 ${route.cost}）`);
@@ -481,9 +508,10 @@ function renderInspection() {
   inspection.render({ state, playerId: controller.playerId, cityId: currentCity()?.id ?? null, tileKey: selectedTileKey, unitId: selectedUnitId, partyId: selectedPartyId, reachable });
   renderCapture();
   const tile = state.world.tiles[selectedTileKey], route = reachable.get(selectedTileKey);
-  $('#map-selection-name').textContent = tile ? `${landName(tile)} (${tile.q}, ${tile.r}, ${tile.s})` : 'セルを選択してください';
+  const target=frontierTarget(state,selectedTileKey);
+  $('#map-selection-name').textContent = tile ? `${target?.name??landName(tile)} (${tile.q}, ${tile.r}, ${tile.s})` : 'セルを選択してください';
   const party = state.parties[selectedPartyId];
-  march = canAct() && isCrown(state) && contextKind === 'party' && party?.ownerId === controller.playerId && !route
+  march = canAct() && (isCrown(state)||state.frontier) && contextKind === 'party' && party?.ownerId === controller.playerId && !route
     ? planMarch(state, party, selectedTileKey) : null;
   $('#march').hidden = !march;
   if (march) {
@@ -513,6 +541,13 @@ function renderInspection() {
 }
 function updateHover() {
   const tile = state.world.tiles[hoveredKey];
+  if (tile && state.frontier) {
+    const summary=describeFrontier(state,tile.key,controller.playerId);
+    if (summary || inWaste(state,tile.key)) {
+      $('#tile-info').textContent=summary ? summary+'　選択で討伐' : '魔境　'+(frontierEntryError(state,state.parties[selectedPartyId],tile.key)??'踏破可能');
+      return;
+    }
+  }
   const site = isCrown(state) && SITES.find(s => s.key === hoveredKey);
   if (site) {
     const forces = intel?.crown?.controls[SITES.indexOf(site)].force;
@@ -684,6 +719,10 @@ function render() {
   const eta = t => t === null ? '停止' : 'あと' + t + 'T';
   $('#work-outlook').hidden = !city;
   $('#work-outlook').textContent = city ? city.name + '　' + (job ? allItems[job.itemId].name + ' · ' + eta(job.turns) : '生産を選択') : '';
+  $('#frontier-open').hidden=!state.frontier;
+  for (const line of document.querySelectorAll('.hunt-rules')) line.hidden=!state.frontier;
+  $('#hud-view-select [value="frontier"]').hidden=!state.frontier;
+  $('#frontier-open').textContent=state.gameResult?.reason==='demon-king'?'魔王討伐':state.frontier?.foes.length?'討伐 '+state.frontier.foes.length:'討伐';
   $('#exp-open').hidden=!state.chronicle;
   if(state.chronicle){
     const fleet=runs(state),pending=fleet.filter(r=>needsOrders(state,r)).length;
@@ -755,7 +794,39 @@ function render() {
   renderHud();
 }
 
+function renderHunt() {
+  const inspect = key=>{
+    selectedTileKey=key; contextKind=selectedPartyId?'party':'tile';
+    renderInspection(); drawMap(); renderHud(); map.focus(key);
+    $('#hud-drawer-body').scrollTop=0;
+  };
+  renderFrontier($('#frontier-panel'),state,controller.playerId,selectedPartyId,selectedTileKey,{
+    canAct:canAct(),inspect,
+    locate:key=>{hud.close(false);inspect(key);},
+    choose:(id,key)=>{selectParty(id,false);inspect(key);},
+    march:(id,route,key)=>{
+      selectParty(id,false);
+      const r=run(controller.moveParty(state,id,route.prefix),'討伐目標へ進軍しました。');
+      if (!r.ok) return;
+      const goal=route.steps.at(-1).key;
+      destinations.delete(id);
+      if (state.parties[id].location!==goal) destinations.set(id,goal);
+      inspect(key);
+      map.focus(state.parties[id].location);
+    },
+    attack:(partyId,tileKey,ward,shortcut)=>{
+      selectParty(partyId,false);
+      selectedTileKey=tileKey;
+      const r=run(command('AssaultFrontier',controller.playerId,state.currentTurn,{partyId,tileKey,ward,shortcut},controller.nextId(state)),'討伐を実行しました。');
+      if (!r.ok) return;
+      destinations.delete(partyId);
+      if (!state.gameResult && state.frontier.siege?.stage===3 && tileKey===state.frontier.vault) selectedTileKey=state.frontier.castle;
+      render(); map.focus(tileKey);
+    },
+  });
+}
 function renderHud() {
+  if (hud.view==='frontier') renderHunt();
   const party = state.parties[selectedPartyId], unit = state.units[selectedUnitId], city = currentCity();
   const kind = contextKind === 'city' && city ? 'city' : party ? 'party' : unit ? 'unit' : 'tile';
   $('#map-mode').textContent = kind === 'city' ? '都市を操作中' : party ? `${partyName(party)} 選択中` : unit ? '待機Unit 選択中' : 'セル確認';
@@ -784,7 +855,7 @@ function renderHud() {
     if (view === 'siege') button.hidden ||= $('#capture-panel').hidden;
     if (view === 'bombardment') button.hidden ||= $('#city-bombardment').hidden;
   });
-  const orders = canAct() && isCrown(state) ? marchOrders(state,controller.playerId,destinations) : [];
+  const orders = canAct() && (isCrown(state)||state.frontier) ? marchOrders(state,controller.playerId,destinations) : [];
   $('#continue-marches').hidden = !orders.length;
   $('#continue-marches').textContent = '一括進軍 ' + orders.length + '隊';
   $('#continue-marches').title = '現在地と経路が敵の通常射程外の部隊を動かす（M）';
@@ -812,9 +883,10 @@ function renderHud() {
     if (hint) hint.hidden = !empty;
   }
   const log = $('#hud-event-log'); log.replaceChildren();
-  const names = { Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
+  const names = { AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
   for (const command of state.commandLog.slice(-40).reverse()) {
     const li = document.createElement('li'); li.textContent = `T${command.turn} ${state.kingdoms[command.playerId]?.name ?? command.playerId} · ${names[command.type] ?? command.type}`;
+    if (command.type === 'AssaultFrontier') li.textContent += ' · '+command.payload.tileKey+(command.payload.shortcut?' 抜け道':'')+(command.payload.ward?' 結界':'');
     if (command.type === 'Expedition') li.textContent += ' · ' + expeditionOrders.get(command.payload.action);
     if (command.type === 'Study') li.textContent += ' · ' + (command.payload.track==='reserve'?'最低備蓄 ':'' ) + (command.payload.goal??'一時停止');
     if (command.type === 'StartDistrict') li.textContent += ' · ' + command.payload.itemId;
@@ -915,7 +987,7 @@ function restart(parallel) {
   chroniclePanel.reset();
   if(parallel){openExpeditions();show('2隊が入場しました。各隊を選び、隣の部屋へ進みましょう。');return}
   if (state.chronicle) hud.open('research');
-  show(state.chronicle ? '年代記を開始。三つの分野で行き先を選びます。' : isCrown(state) ? (revised(state) ? '聖域を選んで進軍。王冠戦を開いて国是を選べます。' : '聖域に部隊を置き、隣接マスを含む兵の合計HPで敵を上回れば得点です。') : state.scenarioId === 'ai-conquest' ? '都市争奪戦を開始しました。敵都市の城壁と耐久を0にし、中心へ部隊を進めて都市占領を実行します。全都市を支配すると勝利です。' : state.scenarioId === 'ai-reinforcements' ? 'AIとの増援戦を開始しました。AIは国庫の範囲で兵を生産・購入し、増援部隊を編成します。敵の全活動部隊を撃破すると勝利です。' : state.scenarioId === 'ai-skirmish' ? 'AIとの遭遇戦を開始しました。敵の全活動部隊を撃破すると勝利です。ターン終了でAIが行動します。' : state.scenarioId === 'settlement' ? '開拓者と護衛で開始しました。部隊を既存都市から4ヘクス以上離れた未所有の土地へ移動し、移動力を1以上残して都市を建設してください。' : state.scenarioId === 'two-cities' ? '二都市の運営を開始しました。操作都市を切り替えると、生産・購入・領土取得の対象が変わります。' : state.turnOrder.length > 1 ? '二国対戦を開始しました。敵部隊を選んで攻撃できます。ターン終了で操作する王国を交代します。' : '331セルの新規マップで開始しました。最初の部隊を操作できます。'); void audio.play('se-turn-start');
+  show(state.chronicle ? '年代記を開始。三つの分野で行き先を選びます。' : isCrown(state) ? (revised(state) ? '聖域を選んで進軍。王冠戦を開いて国是を選べます。' : '聖域に部隊を置き、隣接マスを含む兵の合計HPで敵を上回れば得点です。') : state.scenarioId === 'ai-conquest' ? '都市争奪戦を開始しました。敵都市の城壁と耐久を0にし、中心へ部隊を進めて都市占領を実行します。全都市制圧または魔王討伐で勝利です。' : state.scenarioId === 'ai-reinforcements' ? 'AIとの増援戦を開始しました。AIは国庫の範囲で兵を生産・購入し、増援部隊を編成します。敵の全活動部隊を撃破すると勝利です。' : state.scenarioId === 'ai-skirmish' ? 'AIとの遭遇戦を開始しました。敵の全活動部隊を撃破すると勝利です。ターン終了でAIが行動します。' : state.scenarioId === 'settlement' ? '開拓者と護衛で開始しました。部隊を既存都市から4ヘクス以上離れた未所有の土地へ移動し、移動力を1以上残して都市を建設してください。' : state.scenarioId === 'two-cities' ? '二都市の運営を開始しました。操作都市を切り替えると、生産・購入・領土取得の対象が変わります。' : state.turnOrder.length > 1 ? '二国対戦を開始しました。敵部隊を選んで攻撃できます。ターン終了で操作する王国を交代します。' : '331セルの新規マップで開始しました。最初の部隊を操作できます。'); void audio.play('se-turn-start');
 };
 $('#ai-resume').onclick = () => { aiError = null; render(); scheduleAi(); };
 const library = $('#listen-track');

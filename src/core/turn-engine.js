@@ -1,3 +1,4 @@
+import { advanceFrontier } from '../systems/frontier.js';
 import { creditExpeditions, closeFloors, stranded } from '../systems/sorties.js';
 import { developmentContext, growthCost } from '../systems/city-development.js';
 import { isChronicle, settleStudies } from './chronicle.js';
@@ -90,6 +91,7 @@ export function processTurnStart(state, events) {
       }
     }
   }
+  advanceFrontier(state,events);
   rechargeAbilities(state);
   state.lastProcessedTurn = state.currentTurn; state.phase = 'PLAYER_ACTION';
 }

@@ -1,3 +1,6 @@
+import { frontierEntryError } from '../systems/frontier.js';
+import { forecastAssault } from '../systems/frontier-combat.js';
+import { command as order } from './commands.js';
 import { crownTactics, holdingSite } from './crown-ai.js';
 import { pendingTurnTasks } from './turn-tasks.js';
 import { chooseAbilityCommand } from './ai-abilities.js';
@@ -56,7 +59,7 @@ export function pathToward(state, party, isGoal, { preserveGoal = false } = {}) 
     const hex = Hex.fromKey(current.key);
     for (let direction = 0; direction < 6; direction++) {
       const key = hex.neighbor(direction).key, tile = state.world.tiles[key];
-      if (!tile || tile.terrainId === 'void' || occupied.has(key) || cityEntryError(state, party.ownerId, key) || visited.has(key)) continue;
+      if (!tile || tile.terrainId === 'void' || occupied.has(key) || frontierEntryError(state,party,key) || cityEntryError(state, party.ownerId, key) || visited.has(key)) continue;
       const stepCost = terrainMovementCost(tile), cost = current.cost + stepCost;
       if (stepCost > party.movementMaximum || cost >= (costs.get(key) ?? Infinity)) continue;
       costs.set(key, cost); queue.push({ key, cost, path: [...current.path, key] });
@@ -114,6 +117,13 @@ export class AIController {
     if (hasCityDefense(state)) for (const party of own) for (const city of enemyCities) {
       const kind = cityAttackTypeAt(state, party, city);
       if (kind) return attackCity(this.playerId, state.currentTurn, party.id, city.id, kind, id);
+    }
+    if (state.frontier) for (const party of own) {
+      const f=state.frontier;
+      for (const tileKey of [f.castle,f.vault,...f.foes.map(x=>x.key)]) {
+        const r=forecastAssault(state,party,tileKey);
+        if (!r.reason && !r.fallen) return order('AssaultFrontier',this.playerId,state.currentTurn,{partyId:party.id,tileKey,ward:false},id);
+      }
     }
     if (recruits && state.scenarioId !== 'crown') {
       const command = chooseMergeCommand(state, this.playerId, id);

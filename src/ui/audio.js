@@ -59,6 +59,8 @@ export function soundForResult(result, command, listener = command.playerId) {
   if(end) return end.outcome==='draw'?'se-draw':end.winnerId===listener?'se-victory':'se-defeat';
   const fallen=find('PartyDefeated');
   if(fallen) return result.state?.parties?.[fallen.partyId]?.ownerId===listener?'se-loss':'se-defeated';
+  if (find('FrontierAssault')) return find('FrontierAssault').hp?'se-melee':'se-breach';
+  if (own('FrontierRaided')) return 'se-distress';
   const ability=find('AbilityUsed');
   if(ability) return ({ heal:'se-recovery','arcane-bolt':'se-bolt','arcane-wave':'se-wave' })[ability.abilityId] ?? 'se-ui-confirm';
   if(find('EdictIssued'))return 'se-'+find('EdictIssued').choice;

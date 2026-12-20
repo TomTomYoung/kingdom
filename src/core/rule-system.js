@@ -1,3 +1,5 @@
+import { resolveAssault } from '../systems/frontier-combat.js';
+import { frontierEntryError } from '../systems/frontier.js';
 import { setCityDevelopment } from '../systems/city-development.js';
 import { setWorkPriority } from '../systems/land-system.js';
 import { resolveSortie, runs } from '../systems/sorties.js';
@@ -67,7 +69,10 @@ export class RuleSystem {
       if ([...parties,...units.map(id=>state.units[id]?.partyId)].some(id=>state.parties[id]?.deployment))
         return reject('遠征中と復帰待ちの部隊には迷宮から指示してください');
     }
-    if (command.type === COMMAND_TYPES.EXPEDITION) {
+    if (command.type === COMMAND_TYPES.ASSAULT_FRONTIER) {
+      const reason = resolveAssault(state,command.payload,events);
+      if (reason) return reject(reason);
+    } else if (command.type === COMMAND_TYPES.EXPEDITION) {
       const reason = resolveSortie(state,command.playerId,command.payload,events);
       if (reason) return reject(reason);
     } else if (command.type === COMMAND_TYPES.START_TURN) {
@@ -142,6 +147,8 @@ export class RuleSystem {
       if (!tile || tile.terrainId === 'void') return reject('Partyを編成できない場所です');
       if (Object.values(state.parties).some((party) => occupiesMapTile(party) && party.location === tile.key)) return reject('他のPartyが占有しています。先に移動してください');
       const entryError = cityEntryError(state, command.playerId, tile.key); if (entryError) return reject(entryError);
+      const forbidden = frontierEntryError(state,{unitIds,ownerId:command.playerId},tile.key);
+      if (forbidden) return reject(forbidden);
       const partyId = `party-${state.nextIds.party++}`;
       state.parties[partyId] = createParty(partyId, command.playerId, unitIds, command.payload.location);
       units.forEach((unit) => { unit.partyId = partyId; });

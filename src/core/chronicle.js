@@ -166,6 +166,7 @@ export function districtAt(state,key) {
 }
 export function siteError(state,city,id,key) {
   const tile = state.world.tiles[key];
+  if (state.frontier?.foes.some(x=>x.key===key)) return '敵を討伐してから建設してください';
   if (!tile || tile.territoryCityId !== city.id || tile.cityId || tile.terrainId==='void' || key===ruin) return '都市の空き領土を選んでください';
   if (['港湾区','軍港区'].includes(id) && neighbors(state,key).length===6) return '沿岸（地図の外縁）が必要です';
   if (id==='迷宮開発区' && !neighbors(state,key).some(t=>t.key===ruin)) return '迷宮入口の隣が必要です';

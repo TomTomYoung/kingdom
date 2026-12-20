@@ -1,3 +1,4 @@
+import { reserved } from './frontier.js';
 import { Hex } from '../world/hex.js';
 import { landYields } from '../world/land.js';
 import { SeededRng } from '../core/rng.js';
@@ -10,7 +11,7 @@ export function getTerritoryCandidates(state, city) {
     const hex = new Hex(tile.q, tile.r, tile.s);
     for (let d = 0; d < 6; d += 1) {
       const candidate = state.world.tiles[hex.neighbor(d).key];
-      if (candidate && candidate.ownerId === null && candidate.territoryCityId === null && candidate.cityId === null && candidate.terrainId !== 'void') keys.add(candidate.key);
+      if (candidate && candidate.ownerId === null && candidate.territoryCityId === null && candidate.cityId === null && candidate.terrainId !== 'void' && !reserved(state,candidate.key)) keys.add(candidate.key);
     }
   }
   return [...keys].map((key) => state.world.tiles[key]).sort((a, b) => a.key.localeCompare(b.key));
