@@ -1,3 +1,4 @@
+import { realmIncome, invest, finishProjects } from '../systems/realms.js';
 import { advanceFrontier } from '../systems/frontier.js';
 import { creditExpeditions, closeFloors, stranded } from '../systems/sorties.js';
 import { developmentContext, growthCost } from '../systems/city-development.js';
@@ -20,6 +21,7 @@ function collectRound(state, events) {
   // Resolve all rest orders against the same round boundary before any city
   // expands territory; kingdom iteration order must not decide recovery.
   for (const party of Object.values(state.parties)) processPartyRest(state, party, events);
+  realmIncome(state,events);
   for (const kingdom of Object.values(state.kingdoms)) {
     if (state.scenarioId==='continent' && !kingdom.cityIds.length) continue;
     const rates = revised(state) ? settleCouncil(state, kingdom, events) : null;
@@ -41,7 +43,8 @@ function collectRound(state, events) {
       const foodCost = growthCost(city);
       if (city.foodStorage >= foodCost) { city.foodStorage -= foodCost; city.population += 1; kingdom.humanResources.native += 1; events.push({ type: 'CityGrew', cityId, population: city.population }); }
       recoverCityDefense(state, city, events);
-      applyProduction(state, city, Math.max(0, city.yieldSummary.production + (rates?.production ?? 0)), events);
+      const output=Math.max(0, city.yieldSummary.production + (rates?.production ?? 0));
+      applyProduction(state, city, invest(state,cityId,output), events);
       kingdom.stockpiles.gold += city.yieldSummary.gold; kingdom.stockpiles.mana += city.yieldSummary.mana;
       if (state.world.landVersion) kingdom.progress.religion += city.yieldSummary.religion;
       kingdom.progress.science += city.yieldSummary.science; kingdom.progress.culture += city.yieldSummary.culture;
@@ -54,8 +57,9 @@ function collectRound(state, events) {
     // Science has already been collected once above. Allocate its unassigned portion.
     if (isChronicle(state)) settleStudies(state,kingdom,events);
     else applyResearch(state, kingdom, events);
-    updateDerivedCapabilities(kingdom, state);
   }
+  finishProjects(state,events);
+  for (const k of Object.values(state.kingdoms)) updateDerivedCapabilities(k,state);
 }
 
 export function processTurnEnd(state, events, completedTurn) {

@@ -1,3 +1,4 @@
+import { discover, negotiate, commission } from '../systems/realms.js';
 import { resolveAssault } from '../systems/frontier-combat.js';
 import { frontierEntryError } from '../systems/frontier.js';
 import { setCityDevelopment } from '../systems/city-development.js';
@@ -69,7 +70,11 @@ export class RuleSystem {
       if ([...parties,...units.map(id=>state.units[id]?.partyId)].some(id=>state.parties[id]?.deployment))
         return reject('遠征中と復帰待ちの部隊には迷宮から指示してください');
     }
-    if (command.type === COMMAND_TYPES.ASSAULT_FRONTIER) {
+    if (command.type === COMMAND_TYPES.FREE_CITY || command.type === COMMAND_TYPES.WONDER) {
+      const resolve=command.type===COMMAND_TYPES.FREE_CITY ? negotiate : commission;
+      const reason=resolve(state,command.playerId,command.payload,events);
+      if (reason) return reject(reason);
+    } else if (command.type === COMMAND_TYPES.ASSAULT_FRONTIER) {
       const reason = resolveAssault(state,command.payload,events);
       if (reason) return reject(reason);
     } else if (command.type === COMMAND_TYPES.EXPEDITION) {
@@ -159,6 +164,7 @@ export class RuleSystem {
         : command.type === COMMAND_TYPES.MERGE_PARTIES ? resolveMergeParties(state, command.playerId, p.sourcePartyId, p.targetPartyId, events)
         : resolveSplitParty(state, command.playerId, p.partyId, p.unitIds, p.location, events);
       if (!result.ok) return reject(result.reason);
+      if (command.type===COMMAND_TYPES.SPLIT_PARTY) discover(state,command.playerId,[p.location],events);
     } else if ([COMMAND_TYPES.REST_PARTY, COMMAND_TYPES.REMOVE_CASUALTIES].includes(command.type)) {
       const resolver = command.type === COMMAND_TYPES.REST_PARTY ? resolvePartyRest : resolveRemoveCasualties;
       const result = resolver(state, command.playerId, command.payload.partyId, events);
@@ -200,6 +206,7 @@ export class RuleSystem {
       if (!party || party.ownerId !== command.playerId) return reject('このPartyを操作できません');
       const movement = validatePartyPath(state, party, command.payload.path);
       if (!movement.ok) return reject(movement.reason);
+      discover(state,command.playerId,command.payload.path,events);
       party.location = movement.destination; party.movementRemaining -= movement.cost; party.hasMoved = true;
       party.unitIds.forEach((unitId) => { state.units[unitId].location = movement.destination; });
       events.push({ type: 'PartyMoved', partyId: party.id, path: [...command.payload.path], cost: movement.cost, movementRemaining: party.movementRemaining });

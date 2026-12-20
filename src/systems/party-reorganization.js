@@ -8,6 +8,7 @@ const reject = reason => ({ ok: false, reason });
 const ownedParty = (state, playerId, id) => Object.hasOwn(state.parties, id) && state.parties[id].ownerId === playerId ? state.parties[id] : null;
 const unitSelection = ids => Array.isArray(ids) && ids.length > 0 && ids.every(id => typeof id === 'string' && id.length > 0) && new Set(ids).size === ids.length;
 function ready(state, playerId, party) {
+  if (party?.levy) return reject('徴兵隊は合流・分割・補充ができません');
   if (state.gameResult || state.phase !== 'PLAYER_ACTION' || state.activePlayerId !== playerId) return reject('現在の手番ではありません');
   if (!party || !occupiesMapTile(party) || !hasActiveUnits(state, party)) return reject('自国の活動中の部隊を選択してください');
   if (party.activationState !== 'ready' || party.movementRemaining < 1) return reject('再編には関係する全部隊の未終了の行動と移動力1以上が必要です');

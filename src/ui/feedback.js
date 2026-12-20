@@ -1,3 +1,4 @@
+import { ports, landmarks, wonders, rewardText } from '../systems/realms.js';
 import { allItems } from '../core/chronicle.js';
 import { SITES, FEATS, EDICTS } from '../systems/crown.js';
 import { RULESET } from '../core/ruleset.js';
@@ -40,7 +41,7 @@ export class MapEffects {
       if (e.type === 'TerritoryExpanded' && city.ownerId === player) burst(e.tileKey, '領土 +1', '#fff3b0');
       if (e.type === 'ItemCompleted' && city.ownerId === player) burst(city.centerHex, allItems[e.itemId].name + ' 完成', '#ffe49b');
       if (e.type === 'CityGrew' && city.ownerId === player) burst(city.centerHex, '人口 ' + e.population, '#c7ff9b');
-      if (e.type === 'EdictRecovery' || e.type === 'AbilityUsed' && e.recoveredHp) burst(state.units[e.unitId ?? e.targetUnitId].location, '+' + (e.hp ?? e.recoveredHp), '#98ffb8');
+      if (e.type === 'EdictRecovery' || e.type === 'AbilityUsed' && e.recoveredHp) burst(state.units[e.unitId ?? e.targetUnitId]?.location, '+' + (e.hp ?? e.recoveredHp), '#98ffb8');
       if (e.type === 'SiteHeld') burst(SITES[e.site].key, (e.points > 1 ? '大祭 ' : '') + '+' + e.points, e.kingdomId === player ? '#ffe187' : '#ff9786');
     }
     for (const [key, hit] of damage) burst(key, (hit.fell ? '撃破 ' : '') + '−' + hit.amount, hit.fell ? '#ffcb74' : '#ff9872', hit.source, 'hit');
@@ -91,6 +92,10 @@ export function highlights(state, events, id) {
   const words = [];
   for (const e of events) {
     const own = e.kingdomId === id || state.cities[e.cityId]?.ownerId === id;
+    if (e.type==='LandmarkFound' && own) words.unshift(landmarks[e.siteId].name+'発見　'+rewardText(landmarks[e.siteId].find));
+    if (e.type==='WonderBuilt') words.unshift(state.cities[e.cityId].name+'で'+wonders[e.wonderId].name+'完成');
+    if (e.type==='WonderLost' && own) words.unshift(wonders[e.wonderId].name+'の補償　金＋'+e.refund);
+    if (e.type==='LevyReturned' && own) words.unshift(ports[e.siteId].name+'の徴兵隊が帰還');
     if (e.type === 'FrontierSpawned') words.push(e.enemy+' 出現');
     if (e.type === 'FrontierRaided' && own) words.unshift(state.cities[e.cityId].name+' 襲撃　金貨 −'+e.gold);
     if (e.type === 'FrontierAssault' && !e.hp) words.unshift(e.enemy+' 撃破'+(e.gold?'　金貨 +'+e.gold:e.mana?'　魔力 +'+e.mana:''));

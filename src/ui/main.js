@@ -1,6 +1,8 @@
+import { siteName, wonders, wonderShare } from '../systems/realms.js';
 import { getCityTerritoryTiles } from '../systems/city-territory.js';
 import { createContinentGameState } from '../core/continent.js';
 import { ContinentRunner } from './continent-runner.js';
+import { renderRealms } from './realms-panel.js';
 import { renderContinent } from './continent-panel.js';
 import { compressSave, packedSave, decompressSave } from './large-save.js';
 import { renderFrontier, describeFrontier } from './frontier-panel.js';
@@ -133,10 +135,20 @@ const labels = { food: '食料', production: '生産', gold: 'Gold', science: '�
 const assetId = (name) => `icon-${name === 'popularSupport' ? 'popular-support' : name}`;
 const show = (message) => { $('#message').textContent = message; $('#message').title = message; };
 
+const realmView={};
 const map = new MapView($('#map'), $('#minimap'), assets, {
   onInspect: ({ tile, marker }) => {
     if (marker?.kind === 'party') return selectParty(marker.id, false);
     if (marker?.kind === 'unit') return selectUnit(marker.id, false);
+    const site=state.realms?.sites[tile.key];
+    if (site) {
+      realmView.tab=site.kind;realmView.key=tile.key;
+      $('#hud-drawer-body').scrollTop=0;
+      selectedTileKey=tile.key;
+      contextKind=selectedPartyId?'party':'tile';
+      renderInspection();drawMap();hud.open('realms');
+      return;
+    }
     const encounter=frontierTarget(state,tile.key);
     if (encounter && !encounter.cleared) {
       selectedTileKey=tile.key;
@@ -341,6 +353,7 @@ function applyResult(result, command, success) {
   if (command.type === 'EndTurn' || command.type === 'AdvanceChronicle' || command.type === 'MoveParty') directing = null;
   const previousPlayer = controller.playerId, previous = state;
   state = result.state;
+  for (const e of result.events) if (e.type==='LevyReturned') destinations.delete(e.partyId);
   if(command.type==='Expedition'&&command.payload.action==='enter')destinations.delete(command.payload.partyId);
   if (isCrown(state) && state.gameResult && !previous.gameResult) {
     awards = recordVictory(state, collections[state.crown.version], storage);
@@ -577,6 +590,11 @@ function renderInspection() {
 }
 function updateHover() {
   const tile = state.world.tiles[hoveredKey];
+  const realm=state.realms?.sites[hoveredKey];
+  if (realm) {
+    $('#tile-info').textContent=siteName(realm)+(realm.kind==='port'?'　自由都市・選択で交渉':'　自然遺産・通過で発見、駐留で収入');
+    return;
+  }
   if (tile && state.frontier) {
     const summary=describeFrontier(state,tile.key,controller.playerId);
     if (summary || inWaste(state,tile.key)) {
@@ -664,6 +682,11 @@ function renderCityDetails(city) {
   const root = $('#city-yield-details'); root.replaceChildren();
   const add = (tag, text, className) => { const element = document.createElement(tag); element.textContent = text; if (className) element.className = className; root.append(element); return element; };
   const describe = values => Object.entries(values ?? {}).filter(([, value]) => value !== 0).map(([name, value]) => `${labels[name] ?? name} ${value > 0 ? '+' : ''}${value}`).join(' · ') || '産出なし';
+  const project=state.realms?.projects[city.id];
+  if (project) {
+    const part=wonderShare(state,city.id,city.yieldSummary.production);
+    add('p',wonders[project.id].name+'に生産 '+part+' ／ 通常生産 '+(city.yieldSummary.production-part),'city-yield-total');
+  }
   const breakdown = city.lastYieldBreakdown;
   const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   if (!record(breakdown) || !Array.isArray(breakdown.tiles) || !Array.isArray(breakdown.buildings) || !record(breakdown.center) || !record(breakdown.total)) {
@@ -779,6 +802,7 @@ function render() {
     run(setPolicy(controller.playerId, state.currentTurn, key, controller.nextId(state)), '国是を「' + policies[key].name + '」に定めました。');
   });
   const continent=state.scenarioId==='continent';
+  $('#realms-open').hidden=$('#hud-view-select [value="realms"]').hidden=!state.realms;
   $('#hud-view-select [value="continent"]').hidden=!continent;
   if (continent) {
     $('#crown-center').textContent='大陸情勢';
@@ -869,6 +893,20 @@ function renderHunt() {
   });
 }
 function renderHud() {
+  if (hud.view==='realms' && state.realms) {
+    renderRealms($('#realm-panel'),state,controller.playerId,realmView,{
+      canAct:canAct(),
+      issue(type,payload,notice) {
+        const r=run(command(type,controller.playerId,state.currentTurn,payload,controller.nextId(state)),notice);
+        const levy=r.events.find(e=>e.type==='FreeCityOrder' && e.partyId);
+        if (levy) {hud.close(false);selectParty(levy.partyId);}
+      },
+      focus(key) {
+        hud.close(false);selectedTileKey=key;contextKind=selectedPartyId?'party':'tile';
+        renderInspection();renderHud();drawMap();map.focus(key);
+      }
+    });
+  }
   if (hud.view==='continent' && state.scenarioId==='continent') {
     renderContinent($('#nations'),state,key=>{
       hud.close(false);selectedTileKey=key;contextKind='tile';
@@ -932,9 +970,12 @@ function renderHud() {
     if (hint) hint.hidden = !empty;
   }
   const log = $('#hud-event-log'); log.replaceChildren();
-  const names = { AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
+  const names = { FreeCity:'自由都市', Wonder:'世界遺産', AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
   for (const command of state.commandLog.slice(-40).reverse()) {
     const li = document.createElement('li'); li.textContent = `T${command.turn} ${state.kingdoms[command.playerId]?.name ?? command.playerId} · ${names[command.type] ?? command.type}`;
+    if (command.type==='FreeCity' && state.realms?.sites[command.payload.tileKey])
+      li.textContent+=' · '+siteName(state.realms.sites[command.payload.tileKey])+' '+({envoy:'使節',trade:'交易',levy:'徴兵'})[command.payload.action];
+    if (command.type==='Wonder') li.textContent+=' · '+(wonders[command.payload.wonderId]?.name??'中止');
     if (command.type === 'AssaultFrontier') li.textContent += ' · '+command.payload.tileKey+(command.payload.shortcut?' 抜け道':'')+(command.payload.ward?' 結界':'');
     if (command.type === 'Expedition') li.textContent += ' · ' + expeditionOrders.get(command.payload.action);
     if (command.type === 'Study') li.textContent += ' · ' + (command.payload.track==='reserve'?'最低備蓄 ':'' ) + (command.payload.goal??'一時停止');

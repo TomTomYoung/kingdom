@@ -1,3 +1,4 @@
+import { continentPlan } from './continent-strategy.js';
 import { SearchQueue, pathKeys } from '../world/search.js';
 import { frontierEntryError } from '../systems/frontier.js';
 import { forecastAssault } from '../systems/frontier-combat.js';
@@ -87,8 +88,9 @@ export class AIController {
   nextCommand(state, { forceEnd = false } = {}) {
     if (state.gameResult || state.phase !== 'PLAYER_ACTION' || state.activePlayerId !== this.playerId || state.kingdoms[this.playerId]?.controllerType !== 'ai') return null;
     const id = `ai-${this.playerId}-${state.currentTurn}-${state.commandLog.length + 1}`;
+    const actual=state;
     const finish = () => {
-      const task = pendingTurnTasks(state, this.playerId)[0];
+      const task = pendingTurnTasks(actual, this.playerId)[0];
       return task ? skipTurnAction(this.playerId, state.currentTurn, task.id, id) : endTurn(this.playerId, state.currentTurn, id);
     };
     if (forceEnd) return finish();
@@ -96,6 +98,15 @@ export class AIController {
     const enemyCities = conquest ? ordered(state.cities).filter(city => city.ownerId !== this.playerId) : [];
     if (conquest) for (const party of ordered(state.parties).filter(p => !isExpansionParty(state, p))) for (const city of enemyCities) {
       if (validateCaptureCity(state, this.playerId, party.id, city.id).ok) return captureCity(this.playerId, state.currentTurn, party.id, city.id, id);
+    }
+    if (state.realms) {
+      const reserved=new Set();
+      const order=continentPlan(state,id,reserved);
+      if (order) return order;
+      if (reserved.size) {
+        state={...state,parties:{...state.parties}};
+        for (const pid of reserved) state.parties[pid]={...state.parties[pid],activationState:'ended'};
+      }
     }
     // Capture remains first. City fire spends no garrison action and reads no RNG.
     for (const city of ordered(state.cities).filter(c => c.ownerId === this.playerId)) {

@@ -1,3 +1,4 @@
+import { enableRealms } from '../systems/realms.js';
 import { createInitialGameState, addKingdom } from './game-state.js';
 import { initializeUnitAbilities } from './abilities.js';
 import { createUnit } from '../models/unit.js';
@@ -74,5 +75,5 @@ export function createContinentGameState(seed=117,{radius=18,count=4}={}) {
   }
   s.scenarioObjective={type:'control-cities',participantIds:[...s.turnOrder],turnLimit:120};
   s.gameResult=null;
-  return enableFrontier(s);
+  return enableRealms(enableFrontier(s));
 }

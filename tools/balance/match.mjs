@@ -126,6 +126,12 @@ export async function simulate({seed, radius, lineup, limits=[120]}) {
   const left = !siege ? 0 : siege.hp + sum(stages.map((_,i)=>i>siege.stage ? stageHp(total,i) : 0));
   assert.equal(sum(Object.values(seats).map(k=>k.damage)), total-left);
   assert.equal(s.eventLog.filter(e=>e.type==='ScenarioFinished').length, 1);
-  return {node:process.version, seed, radius, cells:Object.keys(s.world.tiles).length, lineup,
+  const realms={};
+  for (const e of s.eventLog) {
+    const action=e.type==='FreeCityOrder'?e.action:e.type;
+    if (['envoy','levy','trade','LandmarkFound','WonderStarted','WonderLost','WonderBuilt','LevyReturned'].includes(action))
+      realms[action]=(realms[action]??0)+1;
+  }
+  return {node:process.version, seed, radius, realms, cells:Object.keys(s.world.tiles).length, lineup,
     limits, results, seats, total, left, attacks, forced, rounds};
 }

@@ -23,7 +23,7 @@ export const distance = (a,b) => Hex.fromKey(a).distance(Hex.fromKey(b));
 const origin = '0,0,0';
 const hostile = (s,key) => s.frontier?.foes.find(f => f.key===key);
 export const inWaste = (s,key) => !!s.frontier && distance(s.frontier.castle,key)<=2;
-export const reserved = (s,key) => inWaste(s,key) || !!hostile(s,key);
+export const reserved = (s,key) => inWaste(s,key) || !!hostile(s,key) || !!s.realms?.sites[key];
 export const soldiers = (s,p) => (p?.unitIds ?? []).map(id=>s.units[id])
   .filter(u=>isActiveUnit(u) && !allUnits[u.typeId].civilian);
 

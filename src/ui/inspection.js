@@ -12,7 +12,8 @@ import { getTerritoryCandidates, tilePurchaseCost } from '../systems/territory-s
 
 const stateLabels = { active: '活動中', downed: '戦闘不能', shattered: '壊滅', defeated: '敗北' };
 export const unitName = (unit) => allItems[unit.typeId]?.name ?? unit.typeId;
-export const partyName = (party) => `部隊 ${party.id.replace(/^party-/, '')}`;
+export const partyName = (party) => `部隊 ${party.id.replace(/^party-/, '')}`+
+  (party.levy?'（徴兵 T'+(party.levy.until-1)+'まで）':'');
 export const slotLabel = slot => slot?.replace('front', '前列').replace('middle', '中列').replace('rear', '後列').replace('left', '左').replace('center', '中央').replace('right', '右').replace('-', '・');
 const node = (tag, text, className) => { const element = document.createElement(tag); if (text !== undefined) element.textContent = text; if (className) element.className = className; return element; };
 function facts(entries) {

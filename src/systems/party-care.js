@@ -40,6 +40,7 @@ export function previewPartyRest(state, playerId, partyId) {
 }
 
 export function validateRemoveCasualties(state, playerId, partyId) {
+  if (state.parties[partyId]?.levy) return reject('徴兵隊は契約終了時に全員が帰還します');
   const check = ready(state, playerId, partyId); if (!check.ok) return check;
   const unitIds = casualtyIds(state, state.parties[partyId]);
   return unitIds.length ? { ok: true, unitIds } : reject('離脱させる戦闘不能者がいません');
