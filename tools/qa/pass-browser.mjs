@@ -42,8 +42,17 @@ export async function verifyPass(browser, url, output, checks) {
     await page.setViewportSize({width:390,height:844});
     await click('[data-act="shatter"]');await click('#next');
     assert.equal((await saved()).rounds[16].shatter,true);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),true);
-    await shot('mobile');
+    for(const width of [390,320]){
+      await page.setViewportSize({width,height:844});
+      await click('[data-pan="mine"]');
+      assert.ok(await page.locator('.viewport').evaluate(el=>el.scrollLeft>0));
+      const viewport=await page.evaluate(()=>({
+        content:document.documentElement.scrollWidth,window:window.innerWidth,
+        scores:[...document.querySelectorAll('#score div')].map(el=>el.getBoundingClientRect().right)
+      }));
+      assert.ok(viewport.content<=viewport.window+1&&viewport.scores.every(x=>x<=viewport.window),JSON.stringify(viewport));
+      await shot('mobile-'+width);
+    }
     await click('[data-panel="menu"]');await click('[data-act="load"]');
     assert.equal((await saved()).rounds.length,4);
     assert.equal(await page.evaluate(()=>localStorage.getItem('kingdom-chronicle-v1')),'preserved');

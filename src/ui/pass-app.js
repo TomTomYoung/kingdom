@@ -85,7 +85,7 @@ function guide(){
   if(s.cleared===0)return '燈火隊を骨笛の祭壇へ。守護者を倒すと地下2層へ進める。';
   if(s.cleared===1)return '水没した参道で青銅の番犬を倒し、潮読みの盃を手に入れよう。';
   if(s.broken)return '参道は永久封鎖。北の峠道で補給線を守ろう。';
-  if(!s.open)return '水門機室か大水門に1隊を置くと、地下街道を開通できる。';
+  if(!s.open)return preview.open?'開門を予約中。敵の進軍と首都の守備を確認しよう。':'水門機室か大水門に1隊を置くと、地下街道を開通できる。';
   return '参道が開通。敵の進路を見ながら鉄嶺に援軍を送ろう。';
 }
 function resultText(){
@@ -93,7 +93,7 @@ function resultText(){
 }
 function score(side){
   const k=s.realms[side];
-  return '<div class="'+(side==='dawn'?'ally':'enemy')+'">'+k.name+'　<strong>'+k.score+'</strong><small>名声　·　首都耐久 '+k.wall+'</small></div>';
+  return '<div class="'+(side==='dawn'?'ally':'enemy')+'">'+k.name+' <strong>'+k.score+'</strong><small><span class="score-caption">名声　·　</span>首都耐久 '+k.wall+'</small></div>';
 }
 function squad(p){
   const key=dest(p);
@@ -154,7 +154,7 @@ function research(){
   return out+'<div class="note">習得　'+(c.completed.join('・')||'なし')+'<br>遺物　'+(s.relics.map(r=>r.name).join('・')||'なし')+'</div>';
 }
 function render(){
-  $('score').innerHTML=score('dawn')+'<div class="date"><strong>'+s.turn+'</strong> / '+lastTurn+'<small>'+levels[s.level]+'　戦場 '+s.seed+'</small></div>'+score('dusk');
+  $('score').innerHTML=score('dawn')+'<div class="date"><strong>'+s.turn+'</strong> / '+lastTurn+'<small>'+levels[s.level]+' <span class="score-caption">戦場 </span>'+s.seed+'</small></div>'+score('dusk');
   $('objective').textContent=guide();
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
   $('orders').innerHTML=tab==='army'?army():tab==='capital'?capital():research();
@@ -170,7 +170,7 @@ function render(){
   $('next').textContent=s.result?'戦果を見る':'第'+s.turn+'ターン終了';
   $('clear').disabled=!!s.result||!Object.keys(plan).length;
   $('orders').querySelectorAll('button,select').forEach(el=>{if(s.result)el.disabled=true;});
-  $('front').innerHTML='<span>'+(s.open?'<b>参道開通</b>':s.broken?'永久封鎖':'参道水没')+'　鉄嶺と白銀の塔は各＋1 / 手</span>'+
+  $('front').innerHTML='<span>現在　'+(s.open?'<b>参道開通</b>':s.broken?'永久封鎖':'参道水没')+'　鉄嶺と白銀の塔は各＋1 / 手</span>'+
     '<span class="enemy">'+(s.turn<startOfWar(s)?'敵の出陣まで '+(startOfWar(s)-s.turn)+' 手':'夕映軍 '+Object.values(s.parties).filter(p=>p.ownerId==='dusk'&&p.location).length+' 隊が展開')+'</span>'+
     (s.turn===1?button('crisis','開門直前から遊ぶ'):button('enemy','敵情を見る'));
   $('report-title').textContent=s.history.length?'第'+s.history.at(-1).turn+'ターン':'勝利条件';
@@ -189,7 +189,7 @@ function showPanel(id){
   const titles={menu:'戦役メニュー',help:'水門の王冠の遊び方',history:'王国の戦記',summary:'戦役の結末',enemy:'夕映王国の動向',edict:'今期の王令',compare:'次の一手の予測',crisis:'第16ターンから開始',new:'新しい戦役'};
   let text='';
   if(id==='menu'){
-    text='<p>王冠戦・年代記とは別の領域に記録します。確定したターンまでがセーブ対象です。</p>'+
+    text='<p>戦場 '+s.seed+'　'+levels[s.level]+'　／　第'+s.turn+'ターン</p><p>王冠戦・年代記とは別の領域に記録します。確定したターンまでがセーブ対象です。</p>'+
       '<div class="actions">'+button('save','セーブ')+button('load','ロード')+button('resume','自動保存から再開')+'</div>'+
       '<div class="actions">'+button('new','新しい戦役')+button('crisis','第16ターンを試す')+'</div>'+
       '<div class="actions">'+button('export','記録を書き出す')+button('import','記録を読み込む')+'</div><input id="import-file" type="file" accept=".json" hidden>'+
@@ -251,13 +251,14 @@ function autoSave(){
   catch{tell('自動保存できません。メニューから記録を書き出せます。');}
 }
 function replaceGame(value,focus='b'){
-  s=value;tab='army';plan={};hover=null;
+  s=value;$('toast').hidden=true;tab='army';plan={};hover=null;
   selected=s.parties[focus]?.location?focus:ours().find(p=>p.location)?.id??'a';
   preview=s.result?s:resolvePass(s);closePanel();render();center(s.parties[selected].location);autoSave();
   if(s.result)showPanel('summary');
 }
 function finish(){
   if(s.result){showPanel('summary');return;}
+  $('toast').hidden=true;clearTimeout(toastTimer);
   const old=s;
   s=resolvePass(s,plan);plan={};preview=s.result?s:resolvePass(s);
   if(!s.parties[selected].location)selected=ours().find(p=>p.location)?.id??'a';
@@ -321,6 +322,7 @@ document.addEventListener('click',e=>{
   if(!b||b.disabled)return;
   try{
     const {party,tab:section,panel:page,act}=b.dataset;
+    if(b.dataset.pan){center(b.dataset.pan);return;}
     if(page)showPanel(page);
     else if(party){selected=party;hover=null;render();center(s.parties[party].location);}
     else if(section){tab=section;render();}
