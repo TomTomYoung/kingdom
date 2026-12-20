@@ -1,5 +1,15 @@
 # 蛍石の迷宮　試験記録
 
+## 並行遠征　2026年12月19日
+
+`node --test tests/parallel-expeditions.test.js` で17件を検証する。P01〜P04は地上の指揮、通常終了と一括進行、宝箱と帰還の競合、守護者への援護。P05〜P08は他隊の救出、異なる階の運用、研究精算、経路と委任の優先順位。P09〜P12は保存内容の改変、乱数の分離、強打と保留、他隊だけで進める遺物回収。P13〜P17は同時4隊と5隊目の拒否、撤退後の敵HP、倉庫と救助、援護による撃破報酬、委任時の強打予告を扱う。
+
+`node tools/qa/expedition-playthrough.mjs` はシード117の初期資源で10層を踏破し、遺物10種類と圧縮保存の復元を確認する。`node tools/qa/browser-chronicle.mjs` は実画面から2隊を出し、都市別方針、研究、援護、戦闘中の再開、入口の混雑、経路と援護の委任を操作する。
+
+## 旧形式の保存・移行用試験
+
+以下は旧形式の記録。E03の地上停止は当時の挙動で、現行の手番はP01〜P02を参照。E01〜E24では旧形式の保存を組み立て、新形式に移して再保存・再読込できることも確認する。
+
 2026年12月17日（日本時間）。基準は main の 31f3039。Node.js 24.24.0 と Chromium 141.0.7390.0 を使用した。試験名の E 番号は [tests/expedition.test.js](../tests/expedition.test.js) に対応する。操作は特記がなければシード117の年代記で RuleSystem に命令を渡した。拒否試験では戻り値、イベントが空であること、元のオブジェクトの同一性、乱数と履歴を含む直列化結果の一致を調べた。
 
 再現には `node --test tests/expedition.test.js` を使う。全体は `node --test tests/*.test.js`、構文は `npm run check`。ブラウザーでは Playwright のある環境で `node tools/qa/browser-chronicle.mjs` を実行する。必要に応じて KINGDOM_BROWSER と KINGDOM_QA_MODULES を指定する。

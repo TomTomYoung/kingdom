@@ -63,6 +63,8 @@ export function expeditionEffect(name) {
 }
 
 export const expeditionOrders = new Map([
+  ['hold','判断の保留を切替'], ['assist','隣室から援護'], ['extract','他隊を救出'], ['deploy','地上に配置'], ['wait','待機'],
+  ['orders','作戦変更'], ['resume','委任再開'],
   ['survey','入口調査'], ['enter','入場'], ['explore','部屋を探索'], ['attack','攻撃'],
   ['guard','防御反撃'], ['disarm','罠の解除'], ['avoid','迂回'], ['descend','下層へ移動'],
   ['ship','別送'], ['camp','野営'], ['replace','積荷の交換'], ['leave','積荷の放棄'],

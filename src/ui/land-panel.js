@@ -120,7 +120,7 @@ export function renderWorkers(root,state,city,canAct,order,inspect) {
     const pin=node('button',fixed?'解除':'優先','secondary');
     pin.dataset.pin=t.key; pin.setAttribute('aria-pressed',String(fixed));
     pin.setAttribute('aria-label',t.key+' の作業を'+pin.textContent);
-    pin.disabled=!canAct || !!state.chronicle?.dungeon?.run || (!fixed && pinned.length>=city.population);
+    pin.disabled=!canAct || (!fixed && pinned.length>=city.population);
     pin.onclick=()=>order({cityId:city.id,tileKey:t.key,priority:!fixed});
     row.append(focus,pin); list.append(row);
   }

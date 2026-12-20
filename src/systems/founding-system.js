@@ -28,7 +28,7 @@ export function validateCitySite(state, playerId, location, partyId = null) {
 export function validateFoundCity(state, playerId, partyId, settlerUnitId) {
   if (state.phase !== 'PLAYER_ACTION' || state.activePlayerId !== playerId) return reject('現在の手番ではありません');
   const party = Object.hasOwn(state.parties, partyId) && state.parties[partyId];
-  if (!party || party.ownerId !== playerId || party.status !== 'active') return reject('自国の活動中の部隊を選択してください');
+  if (!party || party.ownerId !== playerId || !occupiesMapTile(party)) return reject('自国の活動中の部隊を選択してください');
   const unit = Object.hasOwn(state.units, settlerUnitId) && state.units[settlerUnitId];
   if (!unit || unit.ownerId !== playerId || unit.typeId !== 'settler' || !isActiveUnit(unit)
     || unit.partyId !== party.id || !party.unitIds.includes(unit.id) || unit.location !== party.location) return reject('部隊内の活動中の開拓者を選択してください');

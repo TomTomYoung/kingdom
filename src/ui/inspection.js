@@ -37,9 +37,9 @@ export class InspectionView {
     if (!tile) { this.tileRoot.append(node('p', '地図のセルを選択すると、地形・産出・駐留部隊を確認できます。', 'hint')); }
     else {
       const city = state.cities[tile.cityId];
-      const parties = Object.values(state.parties).filter((p) => p.location === tile.key);
+      const parties = Object.values(state.parties).filter((p) => p.location === tile.key && !p.deployment);
       const occupants = parties.filter(occupiesMapTile);
-      const units = Object.values(state.units).filter((u) => u.location === tile.key);
+      const units = Object.values(state.units).filter((u) => u.location === tile.key && !state.parties[u.partyId]?.deployment);
       const eligible = units.filter((u) => !u.partyId && u.ownerId === playerId && isActiveUnit(u));
       if (this.draftLocation !== tile.key) { this.draft.clear(); this.draftLocation = tile.key; }
       this.draft = new Set([...this.draft].filter((id) => eligible.some((u) => u.id === id)));

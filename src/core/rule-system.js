@@ -1,6 +1,7 @@
 import { setCityDevelopment } from '../systems/city-development.js';
 import { setWorkPriority } from '../systems/land-system.js';
-import { resolveExpedition } from '../systems/expedition.js';
+import { resolveSortie, runs } from '../systems/sorties.js';
+import { delegated, reportEvent, resolveDelegates, stopReason } from '../systems/expedition-orders.js';
 import { itemsFor, isChronicle, competingMajors, chooseStudy, startDistrict, releaseSites } from './chronicle.js';
 import { changePolicy } from '../systems/council.js';
 import { isCrown, issueEdict, settleCrown } from '../systems/crown.js';
@@ -42,6 +43,15 @@ function cityFor(state, command) {
   return city?.ownerId === command.playerId ? city : null;
 }
 
+function finishRound(state,events,turn){
+  const start=events.length;
+  if(state.chronicle?.dungeon?.version===2)resolveDelegates(state,events);
+  for(let i=start;i<events.length;i++)events[i].turn=turn;
+  state.phase='TURN_END';state.currentTurn++;
+  processTurnEnd(state,events,turn);
+  processTurnStart(state,events);
+}
+
 export class RuleSystem {
   static execute(original, command) {
     const invalid = context(original, command); if (invalid) return { ...invalid, state: original, events: [] };
@@ -50,10 +60,15 @@ export class RuleSystem {
     const city = command.payload?.cityId ? cityFor(state, command) : null;
     if (command.payload?.cityId && !city && ![COMMAND_TYPES.CAPTURE_CITY, COMMAND_TYPES.ATTACK_CITY].includes(command.type)) return reject('この都市を操作できません');
 
-    if (state.chronicle?.dungeon?.run && command.type !== COMMAND_TYPES.EXPEDITION)
-      return reject('遠征中です。研究画面の「迷宮」で帰還か救助を選んでください');
+    if (command.type !== COMMAND_TYPES.EXPEDITION && state.chronicle?.dungeon?.version===2) {
+      const p=command.payload;
+      const parties=[p.partyId,p.attackerPartyId,p.defenderPartyId,p.sourcePartyId,p.targetPartyId];
+      const units=[p.casterUnitId,p.targetUnitId,p.guardUnitId,p.settlerUnitId,...(Array.isArray(p.unitIds)?p.unitIds:[])];
+      if ([...parties,...units.map(id=>state.units[id]?.partyId)].some(id=>state.parties[id]?.deployment))
+        return reject('遠征中と復帰待ちの部隊には迷宮から指示してください');
+    }
     if (command.type === COMMAND_TYPES.EXPEDITION) {
-      const reason = resolveExpedition(state,command.playerId,command.payload,events);
+      const reason = resolveSortie(state,command.playerId,command.payload,events);
       if (reason) return reject(reason);
     } else if (command.type === COMMAND_TYPES.START_TURN) {
       if (state.lastProcessedTurn === state.currentTurn) return reject('このターンは開始処理済みです');
@@ -192,16 +207,15 @@ export class RuleSystem {
       const single = command.payload.turns === 1;
       if (!isChronicle(state) || state.turnOrder.length !== 1 || !state.turnFlowVersion ||
           command.payload.skipPending !== true || Object.keys(command.payload).length !== (single ? 2 : 1)) return reject('年代記の一括進行を確認してください');
-      if (!single && !Object.values(state.chronicle.goals).some(Boolean) && !Object.values(state.cities).some(c=>c.production.currentItemId)) return reject('研究か生産を選択してください');
+      if (!single && stopReason(state)) return reject(stopReason(state));
+      if (!single && !runs(state).some(r=>delegated(state,r)) && !Object.values(state.chronicle.goals).some(Boolean) && !Object.values(state.cities).some(c=>c.production.currentItemId)) return reject('研究・生産・遠征の委任を選択してください');
       // Only the solo campaign can defer all outstanding orders. Never skip a discovery.
       for (let i=0; i<(single ? 1 : 12); i++) {
-        const turn=state.currentTurn;
+        const turn=state.currentTurn, start=events.length;
         events.push({type:'PlayerTurnEnded',turn,playerId:command.playerId},{type:'TurnEnded',turn});
-        state.phase='TURN_END'; state.currentTurn++;
-        processTurnEnd(state,events,turn);
-        processTurnStart(state,events);
+        finishRound(state,events,turn);
         resetTurnTasks(state);
-        if (events.some(e=>e.type==='DiscoveryCompleted'||e.type==='ItemCompleted')) break;
+        if (events.slice(start).some(reportEvent)||stopReason(state)) break;
       }
     } else if (command.type === COMMAND_TYPES.END_TURN) {
       if (state.phase !== 'PLAYER_ACTION') return reject('行動フェーズではありません');
@@ -213,7 +227,7 @@ export class RuleSystem {
       resolveScenario(state, events, { roundComplete });
       if (!state.gameResult) {
         state.activePlayerIndex = (state.activePlayerIndex + 1) % state.turnOrder.length; state.activePlayerId = state.turnOrder[state.activePlayerIndex];
-        if (roundComplete) { state.phase = 'TURN_END'; state.currentTurn += 1; events.push({ type: 'TurnEnded', turn: command.turn }); processTurnEnd(state, events, command.turn); processTurnStart(state, events); }
+        if (roundComplete) { events.push({ type: 'TurnEnded', turn: command.turn }); finishRound(state,events,command.turn); }
         resetTurnTasks(state);
       }
     } else return reject('不明なCommandです');

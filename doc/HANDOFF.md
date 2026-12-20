@@ -1,5 +1,7 @@
 # Kingdom 開発ハンドオフ
 
+2026-12-19　[並行遠征](EXPEDITION.md)で地上の指揮と最大4隊の迷宮行動を共通ターンに統合。`?mode=chronicle&expedition=2` で第18ターンの2隊を試せます。
+
 2026-12-17　[年代記](CHRONICLE.md)で[蛍石の迷宮](EXPEDITION.md)へ出発できるようになりました。[試験記録](EXPEDITION_TESTS.md)に再現方法があります。
 
 ## 2026-12-16　王冠戦の改訂版

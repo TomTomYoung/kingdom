@@ -4,6 +4,9 @@ import { createChronicleGameState, createSettlementGameState } from '../src/core
 import { enableTurnFlow } from '../src/core/turn-tasks.js';
 import { command } from '../src/core/commands.js';
 import { RuleSystem } from '../src/core/rule-system.js';
+import { resolveLegacyExpedition } from '../src/systems/expedition.js';
+import { migrateAndValidateSave } from '../src/core/save-validation.js';
+import { expandChronicle } from '../src/core/chronicle-save.js';
 import { prepareExpedition } from '../src/core/expedition-start.js';
 import { restoreGameState, serializeGameState } from '../src/core/game-state.js';
 import { packChronicle } from '../src/core/chronicle-save.js';
@@ -18,7 +21,21 @@ import { createUnit } from '../src/models/unit.js';
 const player='kingdom-1', partyId='party-1', town=s=>s.cities['city-1'];
 const party=s=>s.parties[partyId], bank=s=>s.kingdoms[player], run=s=>s.chronicle.dungeon.run;
 function execute(s,type,payload={}) {
-  return RuleSystem.execute(s,command(type,player,s.currentTurn,payload,'e'+s.commandLog.length));
+  return historical(s,command(type,player,s.currentTurn,payload,'e'+s.commandLog.length));
+}
+// Generate historical save fixtures with v1 rules, which are no longer
+// reachable through the live RuleSystem. Also exercise their v2 conversion.
+function historical(s,cmd) {
+  if(cmd.type!=='Expedition'){
+    if(s.chronicle?.dungeon?.run)return {ok:false,state:s,events:[]};
+    return RuleSystem.execute(s,cmd);
+  }
+  const copy=structuredClone(s),events=[];
+  const reason=resolveLegacyExpedition(copy,player,cmd.payload,events);
+  if(reason)return {ok:false,state:s,events:[],reason};
+  copy.commandLog.push(cmd);
+  copy.eventLog.push(...events.map(e=>({turn:s.currentTurn,...e})));
+  return {ok:true,state:copy,events};
 }
 function play(s,type,payload) {
   const result=execute(s,type,payload);
@@ -30,7 +47,14 @@ function deny(s,type,payload) {
   assert.ok(!r.ok); assert.equal(r.state,s); assert.deepEqual(r.events,[]); assert.equal(JSON.stringify(s),copy);
 }
 function save(s) {
-  const restored=restoreGameState(serializeGameState(packChronicle(s)));
+  const json=serializeGameState(packChronicle(s));
+  const converted=restoreGameState(json);
+  if(s.chronicle?.dungeon){
+    assert.equal(converted.chronicle.dungeon.version,2);
+    assert.deepEqual(restoreGameState(JSON.stringify(converted)),converted);
+  }
+  const restored=JSON.parse(json);
+  expandChronicle(restored);migrateAndValidateSave(restored);
   assert.deepEqual(restored,s);
   return restored;
 }
@@ -39,7 +63,8 @@ const act=(s,action,target)=>play(s,'Expedition',order(action,target));
 const no=(s,action,target)=>deny(s,'Expedition',order(action,target));
 const turn=s=>play(s,'AdvanceChronicle',{turns:1,skipPending:true});
 const start=(factory=createChronicleGameState)=>play(enableTurnFlow(factory(117)),'StartTurn');
-const opening=prepareExpedition(start());
+const historicOpening=()=>prepareExpedition(start()).commandLog.slice(1).reduce((s,cmd)=>historical(s,cmd).state,start());
+const opening=historicOpening();
 const fresh=()=>structuredClone(opening);
 function walk(s,...rooms) {
   for (const i of rooms) s=act(s,'explore',i);
@@ -64,7 +89,7 @@ function service(s,name) {
 }
 function atGate() {
   let s=start();
-  for (const cmd of opening.commandLog.slice(1,-1)) s=RuleSystem.execute(s,cmd).state;
+  for (const cmd of opening.commandLog.slice(1,-1)) s=historical(s,cmd).state;
   return s;
 }
 function cripple(s) {
@@ -87,7 +112,7 @@ test('E01 natural opening uses the original recruit, morning and movement comman
   assert.equal(s.units['unit-3'].typeId,'洞窟案内人');
   assert.equal(run(s).food,8); assert.equal(benefits(s,party(s)).slots,5);
   assert.equal(bank(s).stockpiles.gold,121);
-  assert.deepEqual(prepareExpedition(start()),s);
+  assert.deepEqual(historicOpening(),s);
 });
 test('E02 no legacy expedition or remote discovery, no injected rewards',()=>{
   const old=save(start(createSettlementGameState));
@@ -100,7 +125,7 @@ test('E02 no legacy expedition or remote discovery, no injected rewards',()=>{
   deny(g,'Expedition',{...order('enter',1),gold:999});
   deny(g,'AdvanceChronicle',{skipPending:true,turns:2});
 });
-test('E03 a sortie locks the ground, party and turn until extraction',()=>{
+test('E03 historical v1 fixture locks the ground, party and turn until extraction',()=>{
   const s=fresh();
   deny(s,'AdvanceChronicle',{skipPending:true,turns:1});
   deny(s,'EndTurn',{}); deny(s,'MoveParty',{partyId,path:['1,-1,0']});
@@ -316,7 +341,7 @@ test('E23 a single guide can form a new party, enter, and extract without escort
   let s=start();
   for (const cmd of opening.commandLog.slice(1)) {
     if (cmd.type==='ReinforceParty') break;
-    s=RuleSystem.execute(s,cmd).state;
+    s=historical(s,cmd).state;
   }
   s=play(s,'MoveParty',{partyId,path:['0,-1,1']});
   s=play(s,'CreateParty',{unitIds:['unit-3'],location:'0,0,0'});
