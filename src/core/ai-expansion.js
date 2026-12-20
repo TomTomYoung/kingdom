@@ -1,3 +1,4 @@
+import { SearchQueue, pathKeys } from '../world/search.js';
 import { frontierEntryError } from '../systems/frontier.js';
 import { landYields } from '../world/land.js';
 import { RULESET } from './ruleset.js';
@@ -59,23 +60,27 @@ export function findSettlementSite(state, playerId, party) {
   const cities = citiesFor(state, playerId), policy = RULESET.aiExpansion;
   if (!cities.length || cities.length >= policy.maxCities || party.movementMaximum < 1) return null;
   const guard = safety(state, playerId), occupied = new Set(ordered(state.parties).filter(p => p.id !== party.id && occupiesMapTile(p)).map(p => p.location));
-  const queue = [{ key: party.location, cost: 0, path: [] }], costs = new Map([[party.location, 0]]), visited = new Set(), choices = [];
+  const queue = new SearchQueue((a,b)=>a.cost-b.cost || a.key.localeCompare(b.key));
+  queue.push({key:party.location,cost:0,previous:null});
+  const costs = new Map([[party.location, 0]]), visited = new Set();
+  let best=null;
   while (queue.length) {
-    queue.sort((a, b) => a.cost - b.cost || a.key.localeCompare(b.key));
-    const current = queue.shift(); if (visited.has(current.key)) continue; visited.add(current.key);
+    const current = queue.pop(); if (visited.has(current.key)) continue; visited.add(current.key);
     if (guard.safe(current.key) && validateCitySite(state, playerId, current.key, party.id).ok
       && cities.some(c => distance(c.centerHex, current.key) <= policy.maxSiteDistance)) {
-      choices.push({ ...current, score: settlementSiteScore(state, current.key, playerId) });
+      const score=settlementSiteScore(state,current.key,playerId);
+      // The queue already breaks score ties by cost, then key.
+      if (!best || score>best.score) best={...current,score};
     }
     for (let direction = 0; direction < 6; direction++) {
       const key = Hex.fromKey(current.key).neighbor(direction).key;
       if (visited.has(key) || occupied.has(key) || !guard.safe(key) || frontierEntryError(state,party,key)) continue;
       const step = terrainMovementCost(state.world.tiles[key]), cost = current.cost + step;
       if (step > party.movementMaximum || cost > policy.maxPathCost || cost >= (costs.get(key) ?? Infinity)) continue;
-      costs.set(key, cost); queue.push({ key, cost, path: [...current.path, key] });
+      costs.set(key, cost); queue.push({key,cost,previous:current});
     }
   }
-  return choices.sort((a, b) => b.score - a.score || a.cost - b.cost || a.key.localeCompare(b.key))[0] ?? null;
+  return best ? {key:best.key,cost:best.cost,score:best.score,path:pathKeys(best)} : null;
 }
 
 function retreatCommand(state, playerId, party, commandId) {

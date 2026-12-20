@@ -5,6 +5,7 @@ import { getCityTerritoryTiles } from '../systems/city-territory.js';
 import { productionForecast } from './production-queue.js';
 
 export const scenarios = {
+  continent: '大陸争覇。自国とAI 3か国または5か国が独立して行動します。全都市を制圧するか魔王を倒せば勝利。上部の「大陸情勢」から各国の位置を確認できます。',
   chronicle: '一人用・年代記。研究／魔力／文化を並行して進め、都市に区画を置きます。Rで発展図・迷宮遠征。「討伐」から魔境に進み魔王を倒すと勝利。ターン制限なし。',
   crown: '名声36以上の単独首位、繁栄を2ターン維持、全都市制圧のいずれかで勝利。魔王討伐でも即勝利です。第30ターンは名声で決着します。',
   single: '自分のペースで都市を育てます。最初の目標はモニュメントの建設と、領土を8マスに広げることです。',

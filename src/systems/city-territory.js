@@ -1,8 +1,11 @@
+import { changeTile, territoryIndex } from '../world/snapshot.js';
 import { Hex } from '../world/hex.js';
 
 // cityId locates a city center; territoryCityId assigns land to one city.
 export function getCityTerritoryTiles(state, city) {
   if (!city) return [];
+  const index=territoryIndex(state.world);
+  if (index) return (index.cities.get(city.id)??[]).filter(t=>t.ownerId===city.ownerId);
   return Object.values(state.world.tiles).filter(tile => tile.ownerId === city.ownerId && tile.territoryCityId === city.id);
 }
 
@@ -11,8 +14,7 @@ export function claimTileForCity(state, city, tile) {
     || (tile.ownerId !== null && tile.ownerId !== city.ownerId)
     || (tile.territoryCityId !== null && tile.territoryCityId !== city.id)
     || (tile.cityId !== null && tile.cityId !== city.id)) throw new Error('この都市の領土として取得できないタイルです');
-  tile.ownerId = city.ownerId;
-  tile.territoryCityId = city.id;
+  return changeTile(state.world,tile,{ownerId:city.ownerId,territoryCityId:city.id});
 }
 
 // Called only after validation of a legacy save with no territory fields.

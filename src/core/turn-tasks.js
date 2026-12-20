@@ -96,6 +96,7 @@ export function resolveTurnTask(state, playerId, taskId, skipped, events) {
 
 export function reopenActedTasks(state, command) {
   if (!hasTurnTasks(state) || ['SkipTurnAction', 'ResumeTurnAction', 'EndTurn', 'StartTurn', 'SetCityDevelopment'].includes(command.type)) return;
+  if (!state.turnTasks.skipped.length) return;
   const p = command.payload, affected = new Set();
   for (const key of ['partyId', 'attackerPartyId', 'sourcePartyId', 'targetPartyId']) if (p[key]) affected.add(`party:${p[key]}`);
   for (const id of p.unitIds ?? []) affected.add(`unit:${id}`);

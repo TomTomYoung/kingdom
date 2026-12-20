@@ -42,3 +42,25 @@ export class MapCamera {
     this.lastFrame = { radius, width, height, zoom: this.zoom, x: this.x, y: this.y };
   }
 }
+
+// Invert the projection for each screen row. Preserve the q/r paint order
+// of the world generator, including the two-hex margin for tall sprites.
+export function visibleTiles(world,camera,width,height) {
+  const pad=2*HEX_SIZE*camera.zoom;
+  const a=camera.worldAt(-pad,-pad,width,height);
+  const b=camera.worldAt(width+pad,height+pad,width,height);
+  const row=1.5*HEX_SIZE, col=Math.sqrt(3)*HEX_SIZE;
+  const minR=Math.max(-world.radius,Math.floor(a.y/row)+1);
+  const maxR=Math.min(world.radius,Math.ceil(b.y/row)-1);
+  const tiles=[];
+  for (let q=Math.max(-world.radius,Math.floor(a.x/col-maxR/2)+1);
+       q<=Math.min(world.radius,Math.ceil(b.x/col-minR/2)-1);q++) {
+    const start=Math.max(minR,Math.floor(2*(a.x/col-q))+1);
+    const end=Math.min(maxR,Math.ceil(2*(b.x/col-q))-1);
+    for (let r=start;r<=end;r++) {
+      const tile=world.tiles[q+','+r+','+(-q-r)];
+      if (tile) tiles.push(tile);
+    }
+  }
+  return tiles;
+}

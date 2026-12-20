@@ -27,15 +27,16 @@ export class MapEffects {
     };
     for (const e of events) {
       const city = state.cities[e.cityId], party = state.parties[e.partyId];
-      if (e.type === 'PartyMoved') burst(party.location, '', party.ownerId === player ? ally : hostile, previous.parties[e.partyId].location, 'move');
+      if (e.type === 'PartyMoved' && party && previous.parties[e.partyId]) burst(party.location, '', party.ownerId === player ? ally : hostile, previous.parties[e.partyId].location, 'move');
       if (e.type === 'CombatDamage') {
-        const target = state.units[e.targetUnitId], key = target.location;
+        const target = state.units[e.targetUnitId]; if (!target) continue;
+        const key = target.location;
         const source = e.sourceKey ?? state.parties[e.attackerPartyId]?.location ?? state.cities[e.attackerCityId]?.centerHex;
         const hit = damage.get(key) ?? { amount: 0, source, fell: 0 };
         hit.amount += e.damage; hit.fell += Number(e.remainingHp === 0); damage.set(key, hit);
       }
-      if (e.type === 'FrontierAssault') burst(e.tileKey,e.hp?'−'+e.damage:'撃破','#ffd78c',party.location,'hit');
-      if (e.type === 'CityDamaged') burst(city.centerHex, (e.remainingHp || e.remainingWallHp ? '城防' : '城門突破') + ' −' + (e.wallDamage + e.cityDamage), '#ffb469', party.location, 'hit');
+      if (e.type === 'FrontierAssault' && party) burst(e.tileKey,e.hp?'−'+e.damage:'撃破','#ffd78c',party.location,'hit');
+      if (e.type === 'CityDamaged' && party) burst(city.centerHex, (e.remainingHp || e.remainingWallHp ? '城防' : '城門突破') + ' −' + (e.wallDamage + e.cityDamage), '#ffb469', party.location, 'hit');
       if (e.type === 'TerritoryExpanded' && city.ownerId === player) burst(e.tileKey, '領土 +1', '#fff3b0');
       if (e.type === 'ItemCompleted' && city.ownerId === player) burst(city.centerHex, allItems[e.itemId].name + ' 完成', '#ffe49b');
       if (e.type === 'CityGrew' && city.ownerId === player) burst(city.centerHex, '人口 ' + e.population, '#c7ff9b');
@@ -95,8 +96,9 @@ export function highlights(state, events, id) {
     if (e.type === 'FrontierAssault' && !e.hp) words.unshift(e.enemy+' 撃破'+(e.gold?'　金貨 +'+e.gold:e.mana?'　魔力 +'+e.mana:''));
     if (e.type === 'ScenarioFinished' && e.reason==='demon-king') return ['魔王討伐',e.winnerId===id?'勝利':'敗北','第'+e.turn+'ターン'];
     if (e.type === 'ScenarioFinished') return [e.outcome === 'draw' ? '引き分け' : e.winnerId === id ? '勝利' : '敗北', '第' + e.turn + 'ターン'];
-    if (e.type === 'PartyDefeated') words.push(state.parties[e.partyId].ownerId === id ? '味方部隊が全滅' : '敵部隊を撃破');
-    if (e.type === 'CityCaptured') words.push(state.cities[e.cityId].name + (own ? ' を占領' : ' を喪失'));
+    if (e.type === 'KingdomEliminated') words.push(state.kingdoms[e.kingdomId].name+'が滅亡');
+    if (e.type === 'PartyDefeated' && state.parties[e.partyId]) words.push(state.parties[e.partyId].ownerId === id ? '味方部隊が全滅' : '敵部隊を撃破');
+    if (e.type === 'CityCaptured' && (e.ownerId===id || e.previousOwnerId===id)) words.push(state.cities[e.cityId].name + (own ? ' を占領' : ' を喪失'));
     if (e.type === 'ProsperityReady') words.unshift(own ? '繁栄まであと1回' : '敵が繁栄目前');
     if (!own) continue;
     if (e.type === 'CouncilSettled' && e.unrest) words.unshift('人心低下 · 生産 −2');

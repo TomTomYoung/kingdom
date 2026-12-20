@@ -1,3 +1,5 @@
+// Hexes are frozen. Keep the working set bounded when switching maps.
+const byKey=new Map(), adjacency=new WeakMap();
 export class Hex {
   constructor(q, r, s = -q - r) {
     if (![q, r, s].every(Number.isFinite) || Math.abs(q + r + s) > 1e-9) {
@@ -11,14 +13,23 @@ export class Hex {
 
   get key() { return `${this.q},${this.r},${this.s}`; }
   add(other) { return new Hex(this.q + other.q, this.r + other.r, this.s + other.s); }
-  neighbor(direction) { return this.add(HEX_DIRECTIONS[direction]); }
+  neighbor(direction) {
+    let neighbors=adjacency.get(this);
+    if (!neighbors) { neighbors=[]; adjacency.set(this,neighbors); }
+    return neighbors[direction] ??= this.add(HEX_DIRECTIONS[direction]);
+  }
   distance(other) { return Math.max(Math.abs(this.q - other.q), Math.abs(this.r - other.r), Math.abs(this.s - other.s)); }
   equals(other) { return this.q === other.q && this.r === other.r && this.s === other.s; }
 
   static fromKey(key) {
+    const hit=byKey.get(key);
+    if (hit) return hit;
     const values = key.split(',').map(Number);
     if (values.length !== 3) throw new TypeError(`Invalid hex key: ${key}`);
-    return new Hex(...values);
+    const hex=new Hex(...values);
+    if (byKey.size>=4096) byKey.clear();
+    if (hex.key===key) byKey.set(key,hex);
+    return hex;
   }
 
   static round(q, r, s = -q - r) {

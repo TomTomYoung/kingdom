@@ -1,3 +1,4 @@
+import { changeTile } from '../world/snapshot.js';
 import { hasCityBombardment, hasCityRetaliation, hasCityDefense, isCityDefended } from '../models/city-defense.js';
 import { RULESET } from '../core/ruleset.js';
 import { occupiesMapTile } from '../models/party.js';
@@ -31,7 +32,7 @@ export function resolveCaptureCity(state, playerId, partyId, cityId, events) {
   if (hasCityRetaliation(state)) city.defense.counterattacksRemaining = 0;
   if (hasCityBombardment(state)) city.defense.bombardmentsRemaining = 0;
   const territoryKeys = [];
-  for (const tile of Object.values(state.world.tiles)) if (tile.territoryCityId === cityId) { tile.ownerId = playerId; territoryKeys.push(tile.key); }
+  for (const tile of Object.values(state.world.tiles)) if (tile.territoryCityId === cityId) { changeTile(state.world,tile,{ownerId:playerId}); territoryKeys.push(tile.key); }
   // Capturing neither collects income nor refunds/reuses the old owner's orders.
   city.production = { currentItemId: null, queue: [], progressByItem: {} };
   delete city.priorityTiles;
@@ -39,6 +40,23 @@ export function resolveCaptureCity(state, playerId, partyId, cityId, events) {
   city.workedTiles = []; city.yieldSummary = emptyYields();
   city.lastYieldBreakdown = { tiles: [], buildings: [], center: {}, modifiers: {}, total: emptyYields() };
   party.movementRemaining = 0; party.attacksRemaining = 0; party.reactionCharges = 0; party.activationState = 'ended'; party.hasAttacked = true;
+  const fallen=state.kingdoms[previousOwnerId];
+  if (state.scenarioId==='continent' && !fallen.cityIds.length) {
+    // Historical records remain addressable. A defeated army cannot block a
+    // road, found a replacement capital or take reactions in another turn.
+    for (const id of fallen.unitIds) {
+      const unit=state.units[id];
+      unit.hp=unit.currentHp=unit.guardCapacityRemaining=0;
+      unit.status=unit.scaleClass==='individual'?'downed':'shattered';
+    }
+    for (const p of Object.values(state.parties)) if (p.ownerId===previousOwnerId) {
+      delete p.restOrder;
+      p.status='defeated';
+      p.activationState='ended';
+      p.movementRemaining=p.attacksRemaining=p.reactionCharges=0;
+    }
+    events.push({type:'KingdomEliminated',kingdomId:previousOwnerId,by:playerId});
+  }
   for (const owner of [previousOwnerId, playerId]) updateDerivedCapabilities(state.kingdoms[owner], state);
   events.push({ type: 'CityCaptured', cityId, partyId, previousOwnerId, ownerId: playerId, territoryKeys });
   return { ok: true };

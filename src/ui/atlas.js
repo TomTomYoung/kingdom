@@ -88,9 +88,15 @@ export function drawGround(ctx, tile, p, scale, path) {
   ctx.restore();
 }
 
+const factionColors=[ally,hostile,'#e2bcff','#8de889','#ffcb57','#7daaff'];
+export function flagColor(state,ownerId,viewerId) {
+  if (state.scenarioId==='continent') return factionColors[state.turnOrder.indexOf(ownerId)] ?? hostile;
+  return ownerId===viewerId ? ally : hostile;
+}
+
 export function drawTerritory(ctx, tile, p, size, state, playerId) {
   if (!tile.ownerId) return;
-  const color = tile.ownerId === playerId ? ally : hostile;
+  const color = flagColor(state,tile.ownerId,playerId);
   const hex = Hex.fromKey(tile.key);
   for (let d = 0; d < 6; d++) {
     if (state.world.tiles[hex.neighbor(d).key]?.ownerId === tile.ownerId) continue;

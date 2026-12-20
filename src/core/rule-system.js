@@ -14,7 +14,7 @@ import { resolveCityBombardment } from '../systems/city-bombardment.js';
 import { resolvePartyRest, resolveRemoveCasualties, cancelPartyRest, partyCareSafetyError } from '../systems/party-care.js';
 import { hasCityDefense, cityEntryError } from '../models/city-defense.js';
 import { resolveCityAttack } from '../systems/city-siege.js';
-import { cloneGameState } from './game-state.js';
+import { commandDraft } from '../world/snapshot.js';
 import { COMMAND_TYPES } from './commands.js';
 import { processTurnStart, processTurnEnd } from './turn-engine.js';
 import { completeItem, validateProductionSelection } from '../systems/production-system.js';
@@ -26,7 +26,7 @@ import { validateCommand } from './command-validation.js';
 import { validatePartyPath } from '../systems/movement-system.js';
 import { validateGuardOrder } from '../systems/damage-grid.js';
 import { resolvePartyAttack } from '../systems/combat-system.js';
-import { resolveScenario } from '../systems/scenario-system.js';
+import { resolveScenario, nextPlayerIndex } from '../systems/scenario-system.js';
 import { resolveReinforceParty, resolveMergeParties, resolveSplitParty } from '../systems/party-reorganization.js';
 import { resolveCaptureCity } from '../systems/city-capture.js';
 import { resolveFoundCity } from '../systems/founding-system.js';
@@ -57,7 +57,7 @@ function finishRound(state,events,turn){
 export class RuleSystem {
   static execute(original, command) {
     const invalid = context(original, command); if (invalid) return { ...invalid, state: original, events: [] };
-    const state = cloneGameState(original); const events = [];
+    const state = commandDraft(original); const events = [];
     const reject = (reason) => ({ ok: false, reason, state: original, events: [] });
     const city = command.payload?.cityId ? cityFor(state, command) : null;
     if (command.payload?.cityId && !city && ![COMMAND_TYPES.CAPTURE_CITY, COMMAND_TYPES.ATTACK_CITY].includes(command.type)) return reject('この都市を操作できません');
@@ -229,11 +229,11 @@ export class RuleSystem {
       const pending = pendingTurnTasks(state, command.playerId);
       if (pending.length) return reject(`未処理の行動が${pending.length}件あります。実行するか、項目ごとにスキップしてください`);
       events.push({ type: 'PlayerTurnEnded', turn: command.turn, playerId: command.playerId });
-      const roundComplete = state.activePlayerIndex === state.turnOrder.length - 1;
+      const next=nextPlayerIndex(state), roundComplete=next===0;
       if (roundComplete && isCrown(state)) settleCrown(state, events);
       resolveScenario(state, events, { roundComplete });
       if (!state.gameResult) {
-        state.activePlayerIndex = (state.activePlayerIndex + 1) % state.turnOrder.length; state.activePlayerId = state.turnOrder[state.activePlayerIndex];
+        state.activePlayerIndex = next; state.activePlayerId = state.turnOrder[state.activePlayerIndex];
         if (roundComplete) { events.push({ type: 'TurnEnded', turn: command.turn }); finishRound(state,events,command.turn); }
         resetTurnTasks(state);
       }

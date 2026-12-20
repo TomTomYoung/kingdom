@@ -72,7 +72,7 @@ function previewRetaliation(state, party, city, attackType, strength) {
   const guards = new Set(), intercepts = new Set(); let counters = 0, simulations = 0;
   for (let raw = minimum; raw <= maximum; raw++) for (const random of [RULESET.combat.randomMinimum, RULESET.combat.randomMaximum]) {
     const clone = { crown: state.crown, world: state.world, cityDefenseVersion: state.cityDefenseVersion, phase: state.phase, activePlayerId: state.activePlayerId, currentTurn: state.currentTurn,
-      cities: { [city.id]: structuredClone(city) }, parties: { [party.id]: structuredClone(party) }, units: structuredClone(state.units) }, events = [];
+      cities: { [city.id]: structuredClone(city) }, parties: { [party.id]: structuredClone(party) }, units: Object.fromEntries(party.unitIds.map(id=>[id,structuredClone(state.units[id])])) }, events = [];
     let first = true;
     resolveCityAttack(clone, party.ownerId, party.id, city.id, attackType, events, (_state, attack, defense) => { if (first) { first = false; return raw; } return boundedDamage(attack, defense, random); });
     simulations++; if (events.some(event => event.type === 'CityCounterattacked')) counters++;

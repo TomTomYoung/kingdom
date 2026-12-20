@@ -304,3 +304,17 @@ canvas.ore-icon { display:inline-block;width:24px;height:24px }
 #development-impact .gain { color:#8fe5bf }
 #development-impact .loss { color:#ffb69f }
 .worker-row small.worker-reason { letter-spacing:0; color:#9bdacc }
+
+#size-controls, #nation-controls { display:grid;gap:6px;margin-block:8px }
+#size-controls[hidden], #nation-controls[hidden] { display:none }
+#nations { display:grid;grid-template-columns:minmax(0,1fr);gap:6px }
+#nations h2 { margin:2px 0;color:var(--pale);font-size:17px }
+#nations p { margin:0;font-size:12px;line-height:1.65;color:#ccdae1 }
+#nations .nation-guide { display:grid;grid-template-columns:50% 1fr;align-items:center;gap:10px;background:#0d202d;padding:4px 10px;border-radius:5px }
+#nations .nation-guide strong { font-size:13px;color:var(--pale) }
+#nations canvas { display:block;width:100%;min-width:0;height:auto;margin:auto;image-rendering:pixelated }
+#nations button { display:grid;grid-template-columns:1fr auto;gap:2px;padding:6px 10px;text-align:left;
+  background:#182d3d;border:1px solid #405761;border-left:4px solid var(--flag);color:#e4e9e9;font-size:13px }
+#nations button:hover {background:#2b4659}
+#nations strong { color:var(--flag) }
+#nations small { grid-column:1/-1;color:#b7cdd5 }
