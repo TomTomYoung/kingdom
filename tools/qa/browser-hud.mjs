@@ -1,3 +1,4 @@
+import { verifyPass } from './pass-browser.mjs';
 import { verifyPartyDetails } from './party-details.mjs';
 import { verifySoundRoom } from './crown-audio-browser.mjs';
 import { verifyCrown } from './crown-browser.mjs';
@@ -151,6 +152,7 @@ try {
   checks.push('NPC progress is visible in the persistent footer and returns to the player without camera jumps');
   await verifyPartyDetails({ page, fresh, save, close, checks });
   await verifyOpening(browser, page.url(), checks);
+  await verifyPass(browser, page.url(), output, checks);
   await verifyCrown(browser, page.url(), output, checks);
   await verifySoundRoom(browser, page.url(), output, checks);
   assert.deepEqual(errors,[]); assert.deepEqual(failures,[]);

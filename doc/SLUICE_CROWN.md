@@ -27,7 +27,7 @@
 <details>
 <summary>再現試験で勝てた手順の要点</summary>
 
-第16ターンに鍛冶場を急造し、全軍救護を発令。白盾隊と青銅隊を北へ向けます。再編した若葉隊も投入し、第18ターンに目標を鉄嶺へ変更。機室は確保したまま第22ターンに水を抜き、燈火隊を援軍として東へ送ります。全命令は tests/pass.test.mjs の最終試験にあります。名声34対30で勝利します。
+第16ターンに鍛冶場を急造し、全軍救護を発令。白盾隊と青銅隊を北へ向けます。再編した若葉隊も投入し、第18ターンに目標を鉄嶺へ変更。機室は確保したまま第22ターンに水を抜き、燈火隊を援軍として東へ送ります。全命令は tests/pass.test.js の最終試験にあります。名声34対30で勝利します。
 
 </details>
 
@@ -41,7 +41,7 @@
 - src/ui/pass-app.js と pass-map.js が命令と描画を担当します。地図上の道と輸送・進軍の道は同じ定義を参照します。
 - kingdom-pass-v1 が手動、kingdom-pass-v1-auto が自動保存です。初期条件と最大30手の確定命令を保存し、ロード時に再実行します。端末間で移す場合はメニューからJSONを書き出して読み込めます。
 
-ローカルでは npm run dev で配信し、/pass.html を開きます。node --test tests/pass.test.mjs で戦役の検査、node tools/qa/expedition-playthrough.mjs で年代記の全階層攻略を実行できます。
+ローカルでは npm run dev で配信し、/pass.html を開きます。node --test tests/pass.test.js で戦役の検査、node tools/qa/expedition-playthrough.mjs で年代記の全階層攻略を実行できます。
 
 ## 次の拡張候補
 
