@@ -79,6 +79,8 @@
     <select id="field-size"><option value="10">標準　331マス</option><option value="18">大　1,027マス</option><option value="24">特大　1,801マス</option></select>
     <div id="nation-controls" hidden><label for="nation-count">参加国</label>
       <select id="nation-count"><option value="4">4か国　自国とAI 3か国</option><option value="6">6か国　自国とAI 5か国</option></select>
+      <label for="realm-mode">自由都市・遺産</label><select id="realm-mode"><option value="draw">地図に応じて抽選</option><option value="all">全54件を配置</option><option value="classic">従来の18件</option></select>
+      <a class="realm-link" href="./realms.html" target="_blank" rel="noopener">全54件の一覧を開く ↗</a>
     </div>
   </div>
   <label for="land-mode">地図の種類</label><select id="land-mode"><option value="layers" selected>三層 · 地形／地質／植生（標準）</option><option value="classic">従来の地図</option></select><div id="land-settings" hidden><label for="land-seed">地図番号（1〜999999）</label><input id="land-seed" type="number" min="1" max="999999" step="1" value="117"></div><div id="crown-settings" hidden>

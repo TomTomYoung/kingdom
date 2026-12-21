@@ -78,7 +78,7 @@ function strike(state, sourceParty, targetParty, kind, events, counter = false, 
   const { definition } = targeting;
   if (!participatingUnits(state, sourceParty, kind, distance, definition).length) return null;
   const metadata = { attackerPartyId: sourceParty.id, defenderPartyId: targetParty.id, attackType: kind, attackId: definition.id, attackName: definition.name, counter };
-  const rawDamage = damageRoll(state, partyCombatStrength(state, sourceParty, kind, distance, definition), partyCombatStrength(state, targetParty, 'defense'));
+  const rawDamage = damageRoll(state, partyCombatStrength(state, sourceParty, kind, distance, definition)+(sourceParty.levy?.rival===targetParty.ownerId ? 6 : 0), partyCombatStrength(state, targetParty, 'defense'));
   for (const taunter of targeting.taunts) events.push({ type: 'CombatTaunt', ...metadata, tauntUnitId: taunter.id, targetUnitId: targeting.primary.id });
   let targets = targeting.targets;
   if (definition.targeting === 'unit-or-slot' && !hitRoll(state, targeting.hitChance)) {

@@ -18,7 +18,7 @@ import { chooseCityExitCommand, chooseDeploymentCommand, chooseSupplyCommand, ch
 import { RuleSystem } from './rule-system.js';
 import { validatePartyAttack } from '../systems/combat-system.js';
 import { participatingUnits } from '../systems/combat-attacks.js';
-import { terrainMovementCost, validatePartyPath } from '../systems/movement-system.js';
+import { marchCost, validatePartyPath } from '../systems/movement-system.js';
 import { isActiveUnit, occupiesMapTile, hasActiveUnits } from '../models/party.js';
 import { hasCityObjective, validateCaptureCity } from '../systems/city-capture.js';
 import { Hex } from '../world/hex.js';
@@ -65,7 +65,7 @@ export function pathToward(state, party, isGoal, { preserveGoal = false } = {}) 
     if (current.previous && isGoal(current.key)) {
       const prefix = []; let budget = party.movementRemaining;
       for (const key of pathKeys(current)) {
-        const cost = terrainMovementCost(state.world.tiles[key]);
+        const cost = marchCost(state,party,state.world.tiles[key]);
         if (cost > budget) break; prefix.push(key); budget -= cost;
       }
       if (!prefix.length) return preserveGoal ? [] : null;
@@ -75,7 +75,7 @@ export function pathToward(state, party, isGoal, { preserveGoal = false } = {}) 
     for (let direction = 0; direction < 6; direction++) {
       const key = hex.neighbor(direction).key, tile = state.world.tiles[key];
       if (!tile || tile.terrainId === 'void' || occupied.has(key) || frontierEntryError(state,party,key) || cityEntryError(state, party.ownerId, key) || visited.has(key)) continue;
-      const stepCost = terrainMovementCost(tile), cost = current.cost + stepCost;
+      const stepCost = marchCost(state,party,tile), cost = current.cost + stepCost;
       if (stepCost > party.movementMaximum || cost >= (costs.get(key) ?? Infinity)) continue;
       costs.set(key, cost); queue.push({ key, cost, previous:current });
     }

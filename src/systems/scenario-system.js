@@ -65,7 +65,7 @@ export function validateScenarioSave(state) {
       || !state.kingdoms[state.activePlayerId].cityIds.length) invalid('continent');
     for (const [i,id] of state.turnOrder.entries()) {
       const k=state.kingdoms[id];
-      if (id!=='kingdom-'+(i+1) || ids?.[i]!==id || !state.cities['city-'+(i+1)]
+      if (id!=='kingdom-'+(i+1) || ids?.[i]!==id || (!state.cities['city-'+(i+1)] && !state.realms?.separated?.['city-'+(i+1)])
         || k.controllerType!==(i?'ai':'human') || (i && k.aiPolicy!=='reinforcements')) invalid('kingdom');
       if (!k.cityIds.length && (k.unitIds.some(uid=>state.units[uid].currentHp>0)
         || Object.values(state.parties).some(p=>p.ownerId===id && p.status==='active'))) invalid('elimination');

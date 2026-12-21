@@ -1,4 +1,5 @@
-import { siteName, wonders, wonderShare } from '../systems/realms.js';
+import { actionNames } from '../systems/realm-actions.js';
+import { siteName, wonders, wonderShare, siteAt, siteKey } from '../systems/realms.js';
 import { getCityTerritoryTiles } from '../systems/city-territory.js';
 import { createContinentGameState } from '../core/continent.js';
 import { ContinentRunner } from './continent-runner.js';
@@ -78,7 +79,7 @@ const audio = new GameAudio(assets, { storage, onStatus: (text) => { $('#audio-s
 const runner=new ContinentRunner();
 const fieldSize=()=>Number($('#field-size').value);
 const factories = {
-  continent: seed => createContinentGameState(seed,{radius:fieldSize(),count:Number($('#nation-count').value)}),
+  continent: seed => createContinentGameState(seed,{radius:fieldSize(),count:Number($('#nation-count').value),atlas:$('#realm-mode').value}),
   'ai-conquest': createAiConquestGameState, 'ai-reinforcements': createAiReinforcementGameState,
   'ai-skirmish': createAiSkirmishGameState, 'two-cities': createTwoCityGameState,
   'ranged-duel': createRangedDuelGameState, duel: createDuelGameState, settlement: createSettlementGameState,
@@ -106,6 +107,7 @@ if (params.get('edition') === '1') $('#crown-edition').value = '1';
 landMode.value = params.get('land') === 'classic' ? 'classic' : 'layers';
 $('#land-seed').value=$('#battle-seed').value;
 if (['chronicle','continent'].includes(modePicker.value) && ['18','24'].includes(params.get('radius'))) $('#field-size').value=params.get('radius');
+if (['classic','all'].includes(params.get('atlas'))) $('#realm-mode').value=params.get('atlas');
 if (params.get('nations')==='6') $('#nation-count').value='6';
 const describeMode = () => {
   const continent=modePicker.value==='continent';
@@ -140,9 +142,9 @@ const map = new MapView($('#map'), $('#minimap'), assets, {
   onInspect: ({ tile, marker }) => {
     if (marker?.kind === 'party') return selectParty(marker.id, false);
     if (marker?.kind === 'unit') return selectUnit(marker.id, false);
-    const site=state.realms?.sites[tile.key];
+    const site=siteAt(state,tile.key);
     if (site) {
-      realmView.tab=site.kind;realmView.key=tile.key;
+      realmView.tab=site.kind;realmView.key=siteKey(state,tile.key);
       $('#hud-drawer-body').scrollTop=0;
       selectedTileKey=tile.key;
       contextKind=selectedPartyId?'party':'tile';
@@ -590,7 +592,7 @@ function renderInspection() {
 }
 function updateHover() {
   const tile = state.world.tiles[hoveredKey];
-  const realm=state.realms?.sites[hoveredKey];
+  const realm=siteAt(state,hoveredKey);
   if (realm) {
     $('#tile-info').textContent=siteName(realm)+(realm.kind==='port'?'　自由都市・選択で交渉':'　自然遺産・通過で発見、駐留で収入');
     return;
@@ -898,8 +900,8 @@ function renderHud() {
       canAct:canAct(),
       issue(type,payload,notice) {
         const r=run(command(type,controller.playerId,state.currentTurn,payload,controller.nextId(state)),notice);
-        const levy=r.events.find(e=>e.type==='FreeCityOrder' && e.partyId);
-        if (levy) {hud.close(false);selectParty(levy.partyId);}
+        const levy=r.events.find(e=>['FreeCityOrder','RealmAction'].includes(e.type) && e.partyId);
+        if (levy) {destinations.delete(levy.partyId);hud.close(false);selectParty(levy.partyId);map.focus(state.parties[levy.partyId].location);}
       },
       focus(key) {
         hud.close(false);selectedTileKey=key;contextKind=selectedPartyId?'party':'tile';
@@ -970,11 +972,12 @@ function renderHud() {
     if (hint) hint.hidden = !empty;
   }
   const log = $('#hud-event-log'); log.replaceChildren();
-  const names = { FreeCity:'自由都市', Wonder:'世界遺産', AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
+  const names = { RealmAction:'特別行動', FreeCity:'自由都市', Wonder:'世界遺産', AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
   for (const command of state.commandLog.slice(-40).reverse()) {
     const li = document.createElement('li'); li.textContent = `T${command.turn} ${state.kingdoms[command.playerId]?.name ?? command.playerId} · ${names[command.type] ?? command.type}`;
     if (command.type==='FreeCity' && state.realms?.sites[command.payload.tileKey])
       li.textContent+=' · '+siteName(state.realms.sites[command.payload.tileKey])+' '+({envoy:'使節',trade:'交易',levy:'徴兵'})[command.payload.action];
+    if (command.type==='RealmAction') li.textContent+=' · '+actionNames[command.payload.action];
     if (command.type==='Wonder') li.textContent+=' · '+(wonders[command.payload.wonderId]?.name??'中止');
     if (command.type === 'AssaultFrontier') li.textContent += ' · '+command.payload.tileKey+(command.payload.shortcut?' 抜け道':'')+(command.payload.ward?' 結界':'');
     if (command.type === 'Expedition') li.textContent += ' · ' + expeditionOrders.get(command.payload.action);
@@ -1078,6 +1081,7 @@ async function loadSave(slot) {
     if (restored.chronicle || restored.scenarioId==='continent') {
       $('#field-size').value=String(restored.world.radius);
       if (restored.scenarioId==='continent') {
+        $('#realm-mode').value=restored.realms?.all?'all':restored.realms?.version===2?'draw':'classic';
         $('#nation-count').value=String(restored.turnOrder.length);
         $('#land-seed').value=restored.seed;
       }

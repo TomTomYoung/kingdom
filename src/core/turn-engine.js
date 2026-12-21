@@ -1,3 +1,5 @@
+import { resetAtlasParty } from '../systems/realm-effects.js';
+import { policeCities } from '../systems/realm-independence.js';
 import { realmIncome, invest, finishProjects } from '../systems/realms.js';
 import { advanceFrontier } from '../systems/frontier.js';
 import { creditExpeditions, closeFloors, stranded } from '../systems/sorties.js';
@@ -21,6 +23,7 @@ function collectRound(state, events) {
   // Resolve all rest orders against the same round boundary before any city
   // expands territory; kingdom iteration order must not decide recovery.
   for (const party of Object.values(state.parties)) processPartyRest(state, party, events);
+  policeCities(state,events);
   realmIncome(state,events);
   for (const kingdom of Object.values(state.kingdoms)) {
     if (state.scenarioId==='continent' && !kingdom.cityIds.length) continue;
@@ -86,6 +89,7 @@ export function processTurnStart(state, events) {
       const run=state.chronicle?.dungeon?.runs?.[party.id];
       const active = party.status === 'active' && hasActiveUnits(state, party) &&
         (!party.deployment || (run && !stranded(run)));
+      resetAtlasParty(state,party);
       party.movementRemaining = active ? party.movementMaximum : 0;
       party.attacksRemaining = active ? party.attacksMaximum : 0;
       party.activationState = active ? 'ready' : 'ended';

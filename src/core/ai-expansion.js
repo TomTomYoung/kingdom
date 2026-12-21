@@ -6,7 +6,7 @@ import { COMMAND_TYPES, createParty, reinforceParty, setFormation, setGuardOrder
 import { isActiveUnit, occupiesMapTile } from '../models/party.js';
 import { validateCitySite, validateFoundCity } from '../systems/founding-system.js';
 import { validateReinforceParty } from '../systems/party-reorganization.js';
-import { terrainMovementCost, validatePartyPath, getReachablePartyPaths } from '../systems/movement-system.js';
+import { marchCost, validatePartyPath, getReachablePartyPaths } from '../systems/movement-system.js';
 import { validateGuardOrder } from '../systems/damage-grid.js';
 import { Hex } from '../world/hex.js';
 
@@ -75,7 +75,7 @@ export function findSettlementSite(state, playerId, party) {
     for (let direction = 0; direction < 6; direction++) {
       const key = Hex.fromKey(current.key).neighbor(direction).key;
       if (visited.has(key) || occupied.has(key) || !guard.safe(key) || frontierEntryError(state,party,key)) continue;
-      const step = terrainMovementCost(state.world.tiles[key]), cost = current.cost + step;
+      const step = marchCost(state,party,state.world.tiles[key]), cost = current.cost + step;
       if (step > party.movementMaximum || cost > policy.maxPathCost || cost >= (costs.get(key) ?? Infinity)) continue;
       costs.set(key, cost); queue.push({key,cost,previous:current});
     }
@@ -129,7 +129,7 @@ export function chooseExpeditionCommand(state, playerId, commandId) {
       continue;
     }
     const prefix = []; let budget = party.movementRemaining;
-    for (const key of site.path) { const cost = terrainMovementCost(state.world.tiles[key]); if (cost > budget) break; prefix.push(key); budget -= cost; }
+    for (const key of site.path) { const cost = marchCost(state,party,state.world.tiles[key]); if (cost > budget) break; prefix.push(key); budget -= cost; }
     if (prefix.length && validatePartyPath(state, party, prefix).ok) return moveParty(playerId, state.currentTurn, party.id, prefix, commandId);
   }
   for (const unit of ownUnits.filter(u => u.partyId === null && settler(u))) {

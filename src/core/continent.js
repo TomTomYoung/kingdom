@@ -40,7 +40,8 @@ function deploy(s,ownerId,location) {
 }
 
 // Independent starts. Never resize or reseed a game in progress.
-export function createContinentGameState(seed=117,{radius=18,count=4}={}) {
+export function createContinentGameState(seed=117,{radius=18,count=4,atlas='draw'}={}) {
+  if (!['classic','draw','all'].includes(atlas)) throw Error('自由都市と遺産の設定が不正です');
   const starts=capitals(radius,count);
   if (!Number.isSafeInteger(seed)||seed<1||seed>999999) throw Error('地図番号が不正です');
   const s=createInitialGameState(seed,{radius});
@@ -75,5 +76,5 @@ export function createContinentGameState(seed=117,{radius=18,count=4}={}) {
   }
   s.scenarioObjective={type:'control-cities',participantIds:[...s.turnOrder],turnLimit:120};
   s.gameResult=null;
-  return enableRealms(enableFrontier(s));
+  return enableRealms(enableFrontier(s),atlas);
 }

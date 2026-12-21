@@ -1,3 +1,4 @@
+import { fallsProduction } from './realm-effects.js';
 import { developmentContext, planWorkers, policyFor } from './city-development.js';
 import { landYields, hasLand } from '../world/land.js';
 import { allItems, isChronicle, districtAt, neighbors, startDistrict } from '../core/chronicle.js';
@@ -80,6 +81,8 @@ function computeYields(state, city, context) {
     total[name] = Math.max(0, before + (city.yieldModifiers?.[name] ?? 0));
     if (Object.hasOwn(city.yieldModifiers ?? {}, name)) modifiers[name] = total[name] - before;
   });
+  const falls=fallsProduction(state,city);
+  if (falls) {total.production+=falls;modifiers.production=(modifiers.production??0)+falls;}
   city.yieldSummary = total;
   city.lastYieldBreakdown = { tiles, buildings, center: { ...center }, modifiers, total: { ...total } };
   return plan;

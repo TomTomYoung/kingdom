@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大陸図鑑｜Kingdom</title>
+<link rel="stylesheet" href="./src/ui/realm-atlas.css">
+</head>
+<body>
+<header>
+<div class="mast">
+<div class="brand"><span>♜</span> KINGDOM <small>大陸争覇</small></div>
+<a class="play" href="./index.html?mode=continent&amp;radius=24&amp;nations=6&amp;atlas=all">全54件で遊ぶ　→</a>
+</div>
+<div class="cover">
+<svg viewBox="0 0 720 220" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+<defs>
+<linearGradient id="sea" x2="0%" y2="100%"><stop stop-color="#b6935e"/><stop offset="1" stop-color="#325862"/></linearGradient>
+<linearGradient id="shade"><stop stop-color="#102e37"/><stop offset=".62" stop-color="#102e37" stop-opacity="0"/></linearGradient>
+<g id="keep"><path d="M-9 0v-37h-2v-5h2v-3l9-24 9 24v3h2v5H9V0" fill="#163642"/><path d="M0-40h8v40H0z" fill="#204750"/><path d="M-1-68v-14h15l-5 3 5 3H0v8m-6 42v-6h3v6m7 7v-6h2v6" fill="#f6c575"/></g>
+<g id="fir"><path d="M0 0v-9h-9l6-9h-5l6-8h-4l6-14 6 14H2l6 8H3l6 9H2V0" fill="#0b2931"/></g>
+</defs>
+<circle cx="515" cy="95" r="70" fill="#e3bc7d" opacity=".13"/><circle cx="515" cy="95" r="60" fill="#f6d494"/>
+<path fill="#6f8f83" d="m0 165 119-88 66 40 86-95 57 71 16-15 28 33 38-26 55 52 44-13 83-56 36 31 55-57 37 24v154H0z"/>
+<path fill="#dbd4b8" d="m230 68 41-46 36 45-22-14 4 17-20-24-19 26 6-19zM650 77l33-35 31 21-27-7-6 14-6-12z"/>
+<path fill="#335b5d" d="M0 184 220 79l68 40 36-8 26 18 32-24 41 38 46-14 27 19 108-34 71 8 45-29v127H0z"/>
+<path fill="url(#sea)" d="M0 158h720v62H0z"/>
+<path stroke="#e4c58d" stroke-width="2" d="M410 164h118m-75 6h89m-106 7h47m5-15h16m-42 22h53m-62 10h13m40-14h23m-95 21h15"/>
+<g transform="translate(572 134)"><use href="#keep" x="-33" y="12"/><use href="#keep" x="44" y="13"/><use href="#keep" transform="scale(1.35 1.55)"/><use href="#keep" x="22" y="-8"/><path d="M-65 20V-5h8v-5h6v5h10v-4h6v4H6v-5h6v5h15v-5h5v5h26V6h11v18z" fill="#153643"/><path fill="#efbe72" d="M-45 7h17v2h-17zm60-4h17v2H15z"/></g>
+<path fill="#102e37" d="M0 145 258 127l54 23 53-6 76 35-99-3-6 9 68 3-43 15-4 17H0zM720 106l-66 37-46-7-79 10-48 17 87 1 19 9-27 9 46 6-122 32h236z"/>
+<use href="#fir" x="629" y="179"/><use href="#fir" x="646" y="168"/><use href="#fir" transform="translate(672 183) scale(1.8)"/><use href="#fir" transform="translate(707 164) scale(2.4)"/><use href="#fir" x="342" y="167"/><use href="#fir" x="376" y="179"/>
+<path fill="#0b2931" d="M545 220q63-70 175-79v79z"/><path fill="url(#shade)" d="M0 0h720v220H0z"/>
+</svg>
+<div><h1>大陸図鑑</h1><p>自由都市・自然遺産・世界遺産</p><b>全54件　／　新規36件</b></div>
+</div>
+</header>
+<main>
+<div class="filters">
+<nav aria-label="図鑑の分類"></nav>
+<div class="search"><input type="search" aria-label="図鑑内を検索" placeholder="名前・効果・研究で検索"><label><input type="checkbox"> 新規のみ</label></div>
+</div>
+<div class="lead"><p id="hint"></p><output aria-live="polite"></output></div>
+<section id="entries"></section>
+<details class="rules">
+<summary>使節・協定・都市の独立と、遺産のルール</summary>
+<p>使節に人心6を使うと支持が1上昇。単独首位の国は収入を受け、交易（人心5・5ターンごと）や徴兵（人心12・6ターン契約）を行えます。帰還後は2ターン休止します。</p>
+<p>支持首位の国は技術者招聘（人心15）、防衛協定（20）、共同遠征（25）、禁輸（25）、軍事同盟（35）、保護国化（60）も選べます。防衛は敵が自国都市の3マス以内にいて、都市中心が空いているときに使えます。軍事同盟の派遣隊は指定国との戦闘で攻撃力＋6、攻城ダメージ1.5倍です。</p>
+<p>人心10未満で隣接守備隊がいない状態が5回の決算まで続くと、占領都市は独立します。最後の都市、世界遺産を持つ都市、千柱の大神殿の保有国は免除。独立した都市は支持3・人心20で再編入できます。</p>
+<p>自然遺産は通過した国ごとに初回報酬があり、決算で区域を単独で占めると1件につき1回の駐留収入を得ます。世界遺産には建設都市の生産力の半分を使い、他国が先に完成すると投資分を金で受け取ります。完成済みの遺産は都市と一緒に移ります。</p>
+<p>地図に応じた抽選では、1,027マスで自由都市6・自然遺産6・世界遺産10、1,801マスで9・10・14が登場します。全54件を選ぶと各18件がそろいます。従来の18件では新しい協定と独立は発生しません。</p>
+</details>
+</main>
+<footer>KINGDOM　／　大陸争覇　　<a href="#top">先頭へ ↑</a></footer>
+<script type="module" src="./src/ui/realm-atlas.js"></script>
+</body>
+</html>

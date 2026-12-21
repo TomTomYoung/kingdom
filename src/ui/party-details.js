@@ -1,3 +1,4 @@
+import { ports } from '../systems/realm-catalog.js';
 import { RULESET } from '../core/ruleset.js';
 import { isActiveUnit } from '../models/party.js';
 import { revised } from '../systems/council.js';
@@ -126,6 +127,14 @@ function effectsPanel(state, party, summary, terrain) {
     effect('敗北', '有効な補正なし');
     return panel;
   }
+  const city=state.realms?.sites[party.levy?.tileKey];
+  if (city) {
+    const corps=ports[city.id];
+    effect(corps.corps??'徴兵', (city.title??corps.name)+'　T'+(party.levy.until-1)+'まで');
+    if (party.levy.guide) effect('共同遠征','魔境通行・抜け道案内','pd-plus');
+    if (party.levy.rival) effect('軍事同盟',state.kingdoms[party.levy.rival].name+'に攻撃＋6・攻城×1.5','pd-plus');
+  }
+  if (state.units[party.leaderUnitId]?.hero) effect('円卓の英雄','得意攻撃＋6・最大HP＋20','pd-plus');
   if (defense.cohesion !== 1) effect('結束', '基礎戦闘力 ×' + number(defense.cohesion));
   if (revised(state)) {
     const [melee, ranged] = attacks;

@@ -1,3 +1,5 @@
+import { specialOrders } from '../systems/realm-actions.js';
+import { buildingPool } from '../systems/realm-catalog.js';
 import { command } from './commands.js';
 import { isExpansionParty } from './ai-expansion.js';
 import { occupiesMapTile } from '../models/party.js';
@@ -7,7 +9,7 @@ import { previewPartyRest } from '../systems/party-care.js';
 import { planMarch } from '../systems/movement-system.js';
 import { distance, passage, soldiers, stages } from '../systems/frontier.js';
 import { forecastAssault, wardCost } from '../systems/frontier-combat.js';
-import { diplomacyError, patron, projectError, wonders } from '../systems/realms.js';
+import { diplomacyError, patron, projectError } from '../systems/realms.js';
 
 function policy(s,k,issue,armies,threatened) {
   const cities=k.cityIds.map(id=>s.cities[id]);
@@ -18,23 +20,44 @@ function policy(s,k,issue,armies,threatened) {
     issue('FreeCity',{tileKey,action});
   const support=k.stockpiles.popularSupport;
   const underArms=armies.some(p=>p.levy);
+  const expanded=s.realms.version===2;
+  if (expanded && s.cities[s.realms.built.tower]?.ownerId===k.id) {
+    const shot=specialOrders(s,k.id,'tower').find(o=>!o.error);
+    if (shot) return issue('RealmAction',shot.payload);
+  }
   for (const [key,site] of ports.slice(0,2)) {
     if (patron(s,site)!==k.id && support>=18) {
       const order=transact(key,'envoy');
       if (order) return order;
     }
+    if (expanded && patron(s,site)===k.id && (support>=15 || site.id==='lion')) {
+      const choice=specialOrders(s,k.id,key).find(o=>{
+        if (o.error) return false;
+        switch(o.payload.action) {
+          case 'annex': return true;
+          case 'guard': return threatened && !underArms;
+          case 'extend': return k.stockpiles.gold>=40;
+          case 'expedition': return !underArms && s.currentTurn>=36;
+          case 'alliance': return !underArms && support>=42 && !threatened;
+          case 'engineers': return support>=24 && k.cityIds.some(cid=>s.realms.projects[cid]);
+          case 'sabotage': return support>=20;
+          default: return false;
+        }
+      });
+      if (choice) return issue('RealmAction',choice.payload);
+    }
     if (!underArms && (threatened || s.currentTurn>=9 || armies.length<2 && s.currentTurn>=5)) {
       const order=transact(key,'levy');
       if (order) return order;
     }
-    if (support>=22 && s.currentTurn>=3) {
+    if (support>=(expanded && underArms?12:22) && s.currentTurn>=3) {
       const order=transact(key,'trade');
       if (order) return order;
     }
   }
   if (threatened || s.currentTurn<9 || s.currentTurn>85) return;
   if (k.cityIds.some(id=>s.realms.projects[id])) return;
-  const ids=Object.keys(wonders), index=(s.seed+s.turnOrder.indexOf(k.id))%ids.length;
+  const ids=buildingPool(s), index=(s.seed+s.turnOrder.indexOf(k.id))%ids.length;
   for (const wonderId of [...ids.slice(index),...ids.slice(0,index)]) {
     const cityId=cities.find(c=>c.yieldSummary.production>=2 && !projectError(s,k.id,{cityId:c.id,wonderId}))?.id;
     if (cityId) return issue('Wonder',{cityId,wonderId});
@@ -127,7 +150,7 @@ export function continentPlan(s,id,reserved) {
     if (c.type!=='CaptureCity' || c.playerId!==k.id) continue;
     captured=true;
     const city=s.cities[c.payload.cityId];
-    if (city.ownerId!==k.id || c.turn<s.currentTurn-3) continue;
+    if (city?.ownerId!==k.id || c.turn<s.currentTurn-3) continue;
     const guard=own.find(p=>p.location===city.centerHex);
     if (guard && !enemies.some(p=>distance(p.location,guard.location)<=2)) reserved.add(guard.id);
   }

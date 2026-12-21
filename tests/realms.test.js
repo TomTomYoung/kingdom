@@ -11,7 +11,7 @@ import { validateSplitParty, validateMergeParties, validateReinforceParty } from
 import { forecastAssault } from '../src/systems/frontier-combat.js';
 import { distance, reserved } from '../src/systems/frontier.js';
 import { planMarch } from '../src/systems/movement-system.js';
-import { ports, landmarks, wonders, patron, invest, finishProjects, realmIncome, term } from '../src/systems/realms.js';
+import { ports, landmarks, wonders, classic, patron, invest, finishProjects, realmIncome, term } from '../src/systems/realms.js';
 import { renderRealms } from '../src/ui/realms-panel.js';
 import { Hex } from '../src/world/hex.js';
 
@@ -27,7 +27,7 @@ function pass(s) {
   return act(s,'EndTurn');
 }
 const save=s=>restoreGameState(serializeGameState(s));
-const begin=()=>act(enableTurnFlow(enableLand(createContinentGameState(117))),'StartTurn');
+const begin=()=>act(enableTurnFlow(enableLand(createContinentGameState(117,{atlas:'classic'}))),'StartTurn');
 const keyFor=(s,id)=>Object.keys(s.realms.sites).find(key=>s.realms.sites[key].id===id);
 function relocate(s,p,key) {
   p.location=key;
@@ -38,13 +38,13 @@ function study(s,id) {
   s.kingdoms[id].progress.science=52;
 }
 
-test('all maps have twelve reproducible, independent sites outside the initial capitals and waste',()=>{
+test('all classic maps have twelve reproducible, independent sites outside the initial capitals and waste',()=>{
   for (const radius of [18,24]) for (const count of [4,6]) for (const seed of [1,117,999999]) {
-    const s=createContinentGameState(seed,{radius,count});
-    assert.deepEqual(s.realms,createContinentGameState(seed,{radius,count}).realms);
+    const s=createContinentGameState(seed,{radius,count,atlas:'classic'});
+    assert.deepEqual(s.realms,createContinentGameState(seed,{radius,count,atlas:'classic'}).realms);
     assert.equal(Object.keys(s.cities).length,count);
     const sites=Object.entries(s.realms.sites);
-    assert.deepEqual(sites.map(([,t])=>t.id).sort(),Object.keys({...ports,...landmarks}).sort());
+    assert.deepEqual(sites.map(([,t])=>t.id).sort(),[...classic[0],...classic[1]].sort());
     for (const [key] of sites) {
       assert.ok(reserved(s,key));
       assert.equal(s.world.tiles[key].ownerId,null);
@@ -146,7 +146,7 @@ test('shared construction diverts only the invested half and compensates every l
   s=act(s,'Wonder',{cityId:'city-2',wonderId:'harbor'});
   s=act(s,'Wonder',{cityId:'city-2',wonderId:'cancel'});
   assert.deepEqual(save(s).realms.projects,{});
-  assert.equal(Object.keys(wonders).length,6);
+  assert.equal(classic[2].length,6);
 });
 
 test('capture transfers completed bonuses, discards work and leaves the free cities independent',()=>{
@@ -205,7 +205,7 @@ test('an AI with zero prior damage takes the last point and wins immediately',()
 });
 
 test('the three drawer views enumerate all entries and emit playable orders',t=>{
-  const s=begin(), view={};
+  const s=act(enableTurnFlow(enableLand(createContinentGameState(117,{atlas:'all'}))),'StartTurn'), view={};
   class Node {
     children=[];
     append(...items){this.children.push(...items);}

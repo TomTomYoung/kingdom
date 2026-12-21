@@ -1,3 +1,5 @@
+import { performRealmAction } from '../systems/realm-actions.js';
+import { recordDeaths } from '../systems/realm-effects.js';
 import { discover, negotiate, commission } from '../systems/realms.js';
 import { resolveAssault } from '../systems/frontier-combat.js';
 import { frontierEntryError } from '../systems/frontier.js';
@@ -70,7 +72,10 @@ export class RuleSystem {
       if ([...parties,...units.map(id=>state.units[id]?.partyId)].some(id=>state.parties[id]?.deployment))
         return reject('遠征中と復帰待ちの部隊には迷宮から指示してください');
     }
-    if (command.type === COMMAND_TYPES.FREE_CITY || command.type === COMMAND_TYPES.WONDER) {
+    if (command.type===COMMAND_TYPES.REALM_ACTION) {
+      const reason=performRealmAction(state,command.playerId,command.payload,events);
+      if (reason) return reject(reason);
+    } else if (command.type === COMMAND_TYPES.FREE_CITY || command.type === COMMAND_TYPES.WONDER) {
       const resolve=command.type===COMMAND_TYPES.FREE_CITY ? negotiate : commission;
       const reason=resolve(state,command.playerId,command.payload,events);
       if (reason) return reject(reason);
@@ -252,6 +257,7 @@ export class RuleSystem {
     if (state.partyRecoveryVersion === 1 && events.some(event => ['CombatDamage', 'PartyCasualtiesRemoved'].includes(event.type))) {
       for (const kingdom of Object.values(state.kingdoms)) updateDerivedCapabilities(kingdom, state);
     }
+    recordDeaths(state,original,events);
     resolveScenario(state, events);
     reopenActedTasks(state, command);
     if (state.gameResult && state.turnTasks) state.turnTasks.skipped = [];
