@@ -1,3 +1,4 @@
+import { allUnits, allItems } from './chronicle.js';
 import { COMMAND_TYPES, purchaseCityItem, setCityProduction } from './commands.js';
 import { RULESET } from './ruleset.js';
 import { isActiveUnit, occupiesMapTile } from '../models/party.js';
@@ -6,13 +7,13 @@ import { Hex } from '../world/hex.js';
 
 // An opt-in saved version, separate from research. Never upgrade old AI saves.
 export const hasInfrastructureAi = state => state.aiInfrastructureVersion === 1 && hasResearch(state);
-const military = unit => isActiveUnit(unit) && !RULESET.unitTypes[unit.typeId].civilian;
+const military = unit => isActiveUnit(unit) && !allUnits[unit.typeId].civilian;
 const ordered = records => Object.values(records).sort((a, b) => a.id.localeCompare(b.id));
 const isOrder = command => [COMMAND_TYPES.SET_CITY_PRODUCTION, COMMAND_TYPES.PURCHASE_CITY_ITEM].includes(command.type);
 
 export function infrastructureOrdersThisTurn(state, playerId) {
   return state.commandLog.filter(command => command.playerId === playerId && command.turn === state.currentTurn
-    && isOrder(command) && RULESET.items[command.payload.itemId]?.requiredTechnology).length;
+    && isOrder(command) && allItems[command.payload.itemId]?.requiredTechnology).length;
 }
 
 // Deterministic, deliberately small vertical-slice policy. Low food/production
@@ -44,7 +45,7 @@ export function chooseInfrastructureCommand(state, playerId, commandId) {
     const pending = [city.production.currentItemId, ...city.production.queue];
     const itemId = infrastructurePriority(city, kingdom).find(id => !city.buildings.includes(id) && !pending.includes(id) && !itemResearchError(state, playerId, id));
     if (!itemId) continue;
-    const price = RULESET.items[itemId].purchaseOptions.gold;
+    const price = allItems[itemId].purchaseOptions.gold;
     const purchases = state.commandLog.filter(command => command.playerId === playerId && command.turn === state.currentTurn
       && command.type === COMMAND_TYPES.PURCHASE_CITY_ITEM && command.payload.cityId === city.id).length;
     // Retain the old reserve AND enough for one emergency warrior. Purchases

@@ -151,7 +151,7 @@ export function generateLand(state, entrance, sacred = []) {
   } else if (state.scenarioId!=='continent' && (state.scenarioId?.startsWith('ai-') || state.turnOrder.length>1)) {
     for(let q=1;q<=6;q++) set(new Hex(q,-q).key,'plain','gravel','grass');
   }
-  if (state.scenarioId==='settlement' || state.chronicle)
+  if (state.scenarioId==='settlement' || state.chronicle && !state.unified)
     for(let q=1;q<=4;q++) set(new Hex(q,0).key,'plain','gravel','grass');
   for (const city of Object.values(state.cities)) {
     const center=Hex.fromKey(city.centerHex);
@@ -165,7 +165,10 @@ export function generateLand(state, entrance, sacred = []) {
     local(0,1,'plain','sandstone','scrub');
     local(1,0,'terrace','sandstone','grass');
   }
-  if (entrance) {
+  if (state.unified) {
+    for(const c of [state.chronicle,...Object.values(state.unified.others)])
+      set(c.entrance,'plain','shale','bare',true);
+  } else if (entrance) {
     set(entrance,'plain','shale','bare',true);
     // The introduction at 117 has three low-production research outcrops.
     // Preserve the original recruitment schedule for the guided expedition.

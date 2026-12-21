@@ -1,3 +1,4 @@
+import { allItems, plans } from './chronicle.js';
 import { ports, landmarks, wonders, classic, buildingPool, sizes } from '../systems/realms.js';
 import { Hex } from '../world/hex.js';
 import { inWaste } from '../systems/frontier.js';
@@ -29,7 +30,10 @@ export function validateRealms(s) {
     requireValid(Object.entries(r.unrest).every(([id,v])=>s.cities[id]?.id===id && range(v,4,0)),'unrest');
     for (const [id,c] of Object.entries(r.separated)) requireValid(/^city-\d+$/.test(id) && !s.cities[id] &&
       r.sites[c?.key]?.origin===id && typeof c.name==='string' && range(c.population,100000) &&
-      Array.isArray(c.buildings) && c.buildings.every(x=>['library','monument','walls','granary','workshop'].includes(x)),'autonomy');
+      Array.isArray(c.buildings) && (s.unified
+        ? c.buildings.every(x=>allItems[x]?.category==='building') && dict(c.plots) &&
+          Object.entries(c.plots).every(([name,key])=>plans.get(name)?.kind==='district' && c.buildings.includes(name) && s.world.tiles[key]?.terrainId && s.world.tiles[key].terrainId!=='void')
+        : c.buildings.every(x=>['library','monument','walls','granary','workshop'].includes(x))),'autonomy');
   } else requireValid(!r.zones && !r.pool && !r.effects && !r.separated && !s.commandLog.some(c=>c.type==='RealmAction'),'legacy');
   for (const [key,t] of Object.entries(r.sites)) {
     const tile=s.world.tiles[key];

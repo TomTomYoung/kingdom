@@ -9,7 +9,29 @@ export const knowledge = new Map(discoveries.map(([name, track, era, cost, needs
   [name, { name, track, era, cost, needs, notes }]));
 export const plans = new Map(unlocks.map(([name, kind, era, needs, detail]) =>
   [name, { name, kind, era, needs, detail }]));
-export const isChronicle = state => state?.scenarioId === 'chronicle' && state.chronicle?.version === 1;
+export const isChronicle = state => (state?.scenarioId === 'chronicle' || state?.unified?.version===1) && state.chronicle?.version === 1;
+
+// The map, parties, cities and turn order are shared. Only the development
+// ledger and the underground rooms belong to a single nation. The human
+// ledger keeps its historical location so existing interface code and saves
+// use the same representation. A view is transient and never stored.
+export function developmentOf(s,id) {
+  return s.unified?.others[id] ?? s.homeChronicle ?? s.chronicle;
+}
+export function nationView(s,id) {
+  const chronicle=developmentOf(s,id);
+  return s.chronicle===chronicle?s:{...s,chronicle,homeChronicle:s.homeChronicle??s.chronicle};
+}
+export function expeditionViews(s) {
+  if (!s.unified) return [s];
+  return s.turnOrder.filter(id=>s.kingdoms[id].cityIds.length && developmentOf(s,id).dungeon)
+    .map(id=>nationView(s,id));
+}
+export const entranceOf = s => s.chronicle?.entrance ?? ruin;
+export const isEntrance = (s,key) => !!s.chronicle && (s.unified
+  ? s.turnOrder.some(id=>developmentOf(s,id).entrance===key) : key===ruin);
+export const unlockedTechs = c => Object.values(RULESET.technologies)
+  .filter(t=>c.completed.includes(t.name)).map(t=>t.id);
 
 // Core IDs must stay stable for legacy commands, abilities, images and saves.
 // The new entries use their canonical Japanese keys from the design catalogue.
@@ -98,7 +120,7 @@ export function available(k,c,t) {
   return Math.max(0,k.progress[t === 'T' ? 'science' : 'culture'] - spent(c,t));
 }
 export function chooseStudy(state, payload, events) {
-  const { track, goal } = payload, c = state.chronicle;
+  const { track, goal } = payload, c = developmentOf(state,state.activePlayerId);
   if (!isChronicle(state)) return '年代記専用の操作です';
   if (track === 'plan') {
     if (!plans.has(goal)) return '不明な解禁目標です';
@@ -115,12 +137,12 @@ export function chooseStudy(state, payload, events) {
     if (c.goals[track] === goal) return '同じ研究設定です';
     c.goals[track] = goal;
   }
-  events.push({ type:'StudyChanged', track, goal });
+  events.push({ type:'StudyChanged', track, goal, ...(state.unified?{kingdomId:state.activePlayerId}:{}) });
 }
 export const chronicleMana = c => c.completed.includes('魔力感知') ? 2 : 1;
 
 export function settleStudies(state,k,events) {
-  const c = state.chronicle;
+  const c = developmentOf(state,k.id);
   k.stockpiles.mana += chronicleMana(c);
   for (const t of Object.keys(tracks)) {
     const name = active(c,t);
@@ -132,6 +154,8 @@ export function settleStudies(state,k,events) {
     if (old+amount < cost) { c.pending[name] = old+amount; continue; }
     delete c.pending[name];
     c.completed.push(name);
+    // Read-only compatibility index for existing wonder and terrain rules.
+    if (state.unified && t==='T') k.research.completedTechnologyIds=unlockedTechs(c);
     if (!active(c,t)) c.goals[t] = null;
     events.push({type:'DiscoveryCompleted', kingdomId:k.id, name, track:t});
   }
@@ -148,10 +172,11 @@ export function unmet(c,city,name) {
 export function chronicleLock(state, city, id) {
   const item = allItems[id];
   if (!item || id === 'settler') return null;
-  const missing = unmet(state.chronicle,city,item.name);
+  const c=developmentOf(state,city?.ownerId);
+  const missing = unmet(c,city,item.name);
   if (missing.length) return '必要　' + missing.join('・');
   if (majors.includes(id) && city && competingMajors([...city.buildings.filter(b=>b!==id),id])) return '専門課程は一都市に一つです';
-  if (plans.get(id)?.kind === 'district' && !state.chronicle.sites[city?.id]?.[id]) return '発展図から建設地を選んでください';
+  if (plans.get(id)?.kind === 'district' && !c.sites[city?.id]?.[id]) return '発展図から建設地を選んでください';
   return null;
 }
 export const ruin = '2,-1,-1';
@@ -161,26 +186,26 @@ export function neighbors(state,key) {
 }
 export function districtAt(state,key) {
   const city = state.world.tiles[key]?.territoryCityId;
-  const sites = state.chronicle?.sites[city];
+  const sites = developmentOf(state,state.cities[city]?.ownerId)?.sites[city];
   return sites && Object.keys(sites).find(id=>sites[id]===key);
 }
 export function siteError(state,city,id,key) {
   const tile = state.world.tiles[key];
   if (state.frontier?.foes.some(x=>x.key===key)) return '敵を討伐してから建設してください';
-  if (!tile || tile.territoryCityId !== city.id || tile.cityId || tile.terrainId==='void' || key===ruin) return '都市の空き領土を選んでください';
+  if (!tile || tile.territoryCityId !== city.id || tile.cityId || tile.terrainId==='void' || isEntrance(state,key) || state.realms?.sites[key] || state.realms?.zones?.[key]) return '都市の空き領土を選んでください';
   if (['港湾区','軍港区'].includes(id) && neighbors(state,key).length===6) return '沿岸（地図の外縁）が必要です';
-  if (id==='迷宮開発区' && !neighbors(state,key).some(t=>t.key===ruin)) return '迷宮入口の隣が必要です';
+  if (id==='迷宮開発区' && !neighbors(state,key).some(t=>isEntrance(state,t.key))) return '迷宮入口の隣が必要です';
   return null;
 }
 export function releaseSites(state,city) {
-  const sites = state.chronicle?.sites[city.id];
+  const sites = developmentOf(state,city.ownerId)?.sites[city.id];
   if (sites) for (const id of Object.keys(sites)) {
     if (!city.buildings.includes(id) && ![city.production.currentItemId,...city.production.queue].includes(id)) delete sites[id];
   }
 }
 export function startDistrict(state,city,{itemId:id,tileKey:key},events) {
   if (!isChronicle(state) || !city || plans.get(id)?.kind!=='district') return '不明な区画です';
-  const c=state.chronicle, sites=c.sites[city.id]??{};
+  const c=developmentOf(state,city.ownerId), sites=c.sites[city.id]??{};
   if (sites[id] || city.buildings.includes(id)) return 'この区画はすでに着工しています';
   if (id==='神域' && Object.values(c.sites).some(s=>s[id])) return '神域は一国に一つです';
   if (Object.keys(sites).length>=districtCap(city)) return '人口による区画上限です';

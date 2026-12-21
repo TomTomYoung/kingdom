@@ -7,6 +7,25 @@ import { expeditionSeed, floorLimit, eraLimit, resolveLegacyExpedition, validOrd
 // without trusting a serialized list of rewards or replaying the whole reign.
 export function validateExpedition(state) {
   const check = ok => { if (!ok) throw new Error('セーブデータが不正です: chronicle.dungeon'); };
+  if (state.unified) {
+    const first=state.commandLog.findIndex(c=>c.type==='Expedition');
+    const origin=state.unified.origin;
+    check(!state.rng.expedition && (first===-1 ? !origin : origin?.commandOffset===first && typeof origin.checkpoint==='string'));
+    const deployed=new Set();
+    for (const c of [state.chronicle,...Object.values(state.unified.others)]) {
+      if (!c.dungeon) continue;
+      const d=c.dungeon;
+      check(origin && d.version===2 && c.completed.includes('狩猟団') && d.runs && d.floors && Array.isArray(d.queue));
+      for (const e of [...Object.values(d.runs),...d.queue]) {
+        const p=state.parties[e.partyId];
+        check(p?.ownerId===c.ownerId && !deployed.has(p.id) && p.location===c.entrance &&
+          p.deployment===(d.runs[p.id]?'dungeon':'returning'));
+        deployed.add(p.id);
+      }
+    }
+    for (const p of Object.values(state.parties)) check(!!p.deployment===deployed.has(p.id));
+    return;
+  }
   const d=state.chronicle?.dungeon, rng=state.rng.expedition;
   if(d?.version===2){
     check(isChronicle(state)&&state.turnFlowVersion===1&&state.chronicle.completed.includes('狩猟団'));

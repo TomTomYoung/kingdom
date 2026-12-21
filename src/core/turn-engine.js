@@ -4,7 +4,7 @@ import { realmIncome, invest, finishProjects } from '../systems/realms.js';
 import { advanceFrontier } from '../systems/frontier.js';
 import { creditExpeditions, closeFloors, stranded } from '../systems/sorties.js';
 import { developmentContext, growthCost } from '../systems/city-development.js';
-import { isChronicle, settleStudies } from './chronicle.js';
+import { developmentOf, expeditionViews, isChronicle, settleStudies } from './chronicle.js';
 import { revised, settleCouncil } from '../systems/council.js';
 import { hasTurnTasks } from './turn-tasks.js';
 import { rechargeAbilities } from './abilities.js';
@@ -69,9 +69,9 @@ export function processTurnEnd(state, events, completedTurn) {
   if (!hasTurnTasks(state) || state.lastSettledTurn >= completedTurn) return;
   const start = events.length;
   events.push({ type: 'TurnSettlementStarted', turn: completedTurn });
-  creditExpeditions(state,events);
+  for (const view of expeditionViews(state)) creditExpeditions(view,events);
   collectRound(state, events);
-  closeFloors(state,events);
+  for (const view of expeditionViews(state)) closeFloors(view,events);
   state.lastSettledTurn = completedTurn;
   events.push({ type: 'TurnSettled', turn: completedTurn });
   for (let i = start; i < events.length; i++) events[i].turn = completedTurn;
@@ -86,7 +86,7 @@ export function processTurnStart(state, events) {
   }
   for (const kingdom of Object.values(state.kingdoms)) {
     for (const party of Object.values(state.parties).filter(({ ownerId }) => ownerId === kingdom.id)) {
-      const run=state.chronicle?.dungeon?.runs?.[party.id];
+      const run=developmentOf(state,kingdom.id)?.dungeon?.runs?.[party.id];
       const active = party.status === 'active' && hasActiveUnits(state, party) &&
         (!party.deployment || (run && !stranded(run)));
       resetAtlasParty(state,party);

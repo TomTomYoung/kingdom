@@ -1,3 +1,4 @@
+import { developmentOf, plans } from '../core/chronicle.js';
 import { createCity } from '../models/city.js';
 import { changeTile } from '../world/snapshot.js';
 import { getCityTerritoryTiles } from './city-territory.js';
@@ -23,7 +24,12 @@ export function policeCities(s,events) {
     k.cityIds=k.cityIds.filter(cid=>cid!==id);
     for (const t of getCityTerritoryTiles(s,c)) changeTile(s.world,t,{ownerId:null,territoryCityId:null,cityId:null});
     r.sites[key]={kind:'port',id:'bastion',title:c.name+'自治市',origin:id,votes:{},envoys:{},trades:{},available:s.currentTurn};
-    r.separated[id]={key,name:c.name,population:c.population,buildings:[...c.buildings]};
+    const old=r.separated[id]={key,name:c.name,population:c.population,buildings:[...c.buildings]};
+    if (s.unified) {
+      const sites=developmentOf(s,k.id).sites;
+      old.plots=Object.fromEntries(Object.entries(sites[id]??{}).filter(([name])=>c.buildings.includes(name)));
+      delete sites[id];
+    }
     for (const x of s.frontier.foes) if (x.lure===id) delete x.lure;
     delete r.unrest[id]; delete r.projects[id]; delete s.cities[id];
     events.push({type:'CitySeceded',cityId:id,kingdomId:k.id,tileKey:key});
@@ -37,6 +43,20 @@ export function annex(s,k,t) {
   city.buildings=old.buildings;
   k.cityIds.push(id);
   changeTile(s.world,s.world.tiles[old.key],{cityId:id,territoryCityId:id,ownerId:k.id});
+  if (s.unified) {
+    // Reclaim the original plots only if still free. A neighbouring city
+    // may lawfully have acquired a former plot during independence.
+    const plots=developmentOf(s,k.id).sites[id]={};
+    for (const [name,key] of Object.entries(old.plots??{})) {
+      const t=s.world.tiles[key];
+      if (!t.ownerId && !t.cityId && !r.sites[key] && !s.frontier.foes.some(x=>x.key===key)) {
+        changeTile(s.world,t,{ownerId:k.id,territoryCityId:id});
+        plots[name]=key;
+      }
+    }
+    city.buildings=city.buildings.filter(name=>plans.get(name)?.kind!=='district'||plots[name])
+      .filter(name=>plans.get(name)?.kind!=='building'||plots[plans.get(name).detail]);
+  }
   initializeCityDefense(s,city);
   calculateCityYields(s,city);
   delete r.separated[id]; delete r.sites[old.key];

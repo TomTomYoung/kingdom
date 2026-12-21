@@ -3,7 +3,7 @@ import { drawWastes, drawFrontier, drawMiniFrontier, frontierMarks } from './fro
 import { drawSymbols, symbolRows } from './yield-symbols.js';
 import { tileYields } from '../systems/yield-system.js';
 import { drawOverlay, landColor } from './land-map.js';
-import { districtAt, ruin, allItems } from '../core/chronicle.js';
+import { districtAt, isEntrance, allItems } from '../core/chronicle.js';
 import { SITES } from '../systems/crown.js';
 import { flagColor, drawGround, drawSites, drawTerritory, label, ally, hostile } from './atlas.js';
 import { hasCityDefense } from '../models/city-defense.js';
@@ -178,9 +178,9 @@ export class MapView {
     }
     if (state.chronicle) for (const tile of tiles) {
       const id = districtAt(state,tile.key);
-      if (tile.key!==ruin && !id) continue;
+      if (!isEntrance(state,tile.key) && !id) continue;
       const p = project(tile), ready = id && state.cities[tile.territoryCityId].buildings.includes(id);
-      const title = id ? (ready ? '' : '◇ ') + id : state.chronicle.dungeon ? '蛍石の迷宮' : '未調査の洞口';
+      const title = id ? (ready ? '' : '◇ ') + id : state.unified && tile.key!==state.chronicle.entrance ? '他国の迷宮' : state.chronicle.dungeon ? '蛍石の迷宮' : '未調査の洞口';
       label(ctx, title, p.x, p.y+(symbols && !aboveBanner.has(tile.key)?-15:12)*scale, id ? ready ? ally : '#f3cf8c' : '#e3a8ff', Math.min(scale,0.9));
     }
     drawRealms(ctx,state,project,scale);
@@ -275,7 +275,7 @@ export class MapView {
     if (symbols) {
       const occupied=new Set(this.markers.map(m=>m.location));
       for (const {tile,p,rows} of output) {
-        let y=tile.cityId || (state.chronicle && tile.key===ruin) || landView!=='natural' ? 18 : 13;
+        let y=tile.cityId || (state.chronicle && isEntrance(state,tile.key)) || landView!=='natural' ? 18 : 13;
         if (aboveBanner.has(tile.key)) y=-4;
         if (occupied.has(tile.key)) {
           // Keep the unit's eyes and weapon clear even on six-yield cells.

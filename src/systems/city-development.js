@@ -1,3 +1,4 @@
+import { developmentOf } from '../core/chronicle.js';
 import { active, available, chronicleMana, isChronicle, knowledge } from '../core/chronicle.js';
 import { RULESET } from '../core/ruleset.js';
 import { unassignedScience } from '../models/kingdom.js';
@@ -33,7 +34,7 @@ export function developmentContext(state, kingdom, settledRates) {
   const rates = projecting && revised(state) ? council(state, kingdom) : settledRates;
   const studies = [];
   if (isChronicle(state)) {
-    const c = state.chronicle;
+    const c = developmentOf(state,kingdom.id);
     for (const [track, stat] of [['T','science'], ['M','mana'], ['C','culture']]) {
       const name = active(c, track);
       if (!name) continue;

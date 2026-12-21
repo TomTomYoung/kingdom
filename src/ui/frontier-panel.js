@@ -46,7 +46,7 @@ export function renderFrontier(root,s,owner,selected,key,handlers) {
   const meter=node('div',null,'hunt-track');
   ['地下1','地下2','地下3','城門','魔王'].forEach((label,i)=>meter.append(node('span',i<stage?'✓ '+label:label,i<stage?'taken':i===stage?'current':'')));
   head.append(meter,node('small','魔王軍 '+left.toLocaleString('ja-JP')+' / '+total.toLocaleString('ja-JP')+
-    (s.chronicle?'　最大動員の3か国相当':f.siege?'　初戦の兵力で固定':'　他国の兵力と都市防御から算出')));
+    (s.chronicle && !s.unified?'　最大動員の3か国相当':f.siege?'　初戦の兵力で固定':'　他国の兵力と都市防御から算出')));
   head.querySelector('p').className='hunt-instructions';
   root.append(head);
   const picks=node('div',null,'hunt-picks');

@@ -1,3 +1,4 @@
+import { allUnits, allItems } from './chronicle.js';
 import { SearchQueue, pathKeys } from '../world/search.js';
 import { frontierEntryError } from '../systems/frontier.js';
 import { landYields } from '../world/land.js';
@@ -12,7 +13,7 @@ import { Hex } from '../world/hex.js';
 
 export const hasExpansionAi = state => state.aiExpansionVersion === 1;
 const ordered = records => Object.values(records).sort((a, b) => a.id.localeCompare(b.id));
-const military = unit => isActiveUnit(unit) && !RULESET.unitTypes[unit.typeId].civilian;
+const military = unit => isActiveUnit(unit) && !allUnits[unit.typeId].civilian;
 const settler = unit => isActiveUnit(unit) && unit.typeId === 'settler';
 const healthy = unit => military(unit) && unit.currentHp / unit.maxHp > 0.5;
 const distance = (a, b) => Hex.fromKey(a).distance(Hex.fromKey(b));
@@ -167,7 +168,7 @@ export function chooseExpansionSupplyCommand(state, playerId, commandId) {
   const orderedThisTurn = state.commandLog.some(c => c.playerId === playerId && c.turn === state.currentTurn
     && [COMMAND_TYPES.PURCHASE_CITY_ITEM, COMMAND_TYPES.SET_CITY_PRODUCTION].includes(c.type)
     && (c.payload.itemId === 'settler' || c.payload.queue?.includes('settler')));
-  const totalMilitary = units.filter(military).length + cities.flatMap(plan).filter(id => RULESET.items[id]?.category === 'unit' && !RULESET.unitTypes[id].civilian).length;
+  const totalMilitary = units.filter(military).length + cities.flatMap(plan).filter(id => allItems[id]?.category === 'unit' && !allUnits[id].civilian).length;
   for (const city of cities) {
     const idle = !city.production.currentItemId && !city.production.queue.length && city.yieldSummary.production > 0;
     const escort = units.some(u => u.partyId === null && u.location === city.centerHex && healthy(u));
@@ -175,11 +176,11 @@ export function chooseExpansionSupplyCommand(state, playerId, commandId) {
     if (blocking && blocking.ownerId !== playerId) continue;
     const purchases = state.commandLog.filter(c => c.playerId === playerId && c.turn === state.currentTurn && c.type === COMMAND_TYPES.PURCHASE_CITY_ITEM && c.payload.cityId === city.id).length;
     const canBuy = itemId => purchases < RULESET.aiRecruitment.purchasesPerCityPerTurn
-      && state.kingdoms[playerId].stockpiles.gold - RULESET.items[itemId].purchaseOptions.gold >= RULESET.aiRecruitment.goldReserve + RULESET.items.warrior.purchaseOptions.gold;
+      && state.kingdoms[playerId].stockpiles.gold - allItems[itemId].purchaseOptions.gold >= RULESET.aiRecruitment.goldReserve + RULESET.items.warrior.purchaseOptions.gold;
     if (livingSettlers.length || pending) {
       // Recovery of a waiting expedition whose escort was lost or unavailable.
       if (livingSettlers.some(u => u.partyId === null && u.location === city.centerHex) && !escort && !blocking && totalMilitary < RULESET.aiRecruitment.maxCombatUnits
-        && !plan(city).some(id => RULESET.items[id]?.category === 'unit' && !RULESET.unitTypes[id].civilian)) {
+        && !plan(city).some(id => allItems[id]?.category === 'unit' && !allUnits[id].civilian)) {
         if (canBuy('warrior')) return purchaseCityItem(playerId, state.currentTurn, city.id, 'warrior', 'gold', commandId);
         if (idle) return setCityProduction(playerId, state.currentTurn, city.id, 'warrior', [], commandId);
       }

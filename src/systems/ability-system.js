@@ -13,7 +13,7 @@ export function abilityTargets(state, party, definition) {
   if (!party || !definition) return [];
   return definition.targetRule === 'own-party-active-unit' ? party.unitIds.map(id => state.units[id])
     : Object.values(state.units).filter(unit => isActiveUnit(unit) && unit.ownerId !== party.ownerId
-      && state.parties[unit.partyId]?.status === 'active' && state.parties[unit.partyId].unitIds.includes(unit.id));
+      && !state.parties[unit.partyId]?.deployment && state.parties[unit.partyId]?.status === 'active' && state.parties[unit.partyId].unitIds.includes(unit.id));
 }
 
 
@@ -27,7 +27,7 @@ export function validateAbility(state, playerId, payload) {
   if (!definition) return fail('不明な能力です');
   if (!abilityAvailable(state, abilityId)) return fail('この能力は新規の増援戦・都市争奪戦で使えます。旧保存の能力は維持します');
   const party = own(state.parties, partyId), caster = own(state.units, casterUnitId), target = own(state.units, targetUnitId);
-  if (!party || party.ownerId !== playerId || party.status !== 'active') return fail('自国の活動中の部隊を指定してください');
+  if (!party || party.ownerId !== playerId || party.deployment || party.status !== 'active') return fail('自国の活動中の部隊を指定してください');
   if (party.activationState !== 'ready' || party.restOrder) return fail('この部隊は行動終了しています');
   if (!isActiveUnit(caster) || caster.ownerId !== playerId || caster.partyId !== partyId || !party.unitIds.includes(casterUnitId)) return fail('発動者はこの部隊の活動中のUnitを指定してください');
   if (!definition.unitTypes.includes(caster.typeId) || !Object.hasOwn(caster.abilityStates ?? {}, abilityId)) return fail('このUnitは能力を習得していません');
@@ -38,7 +38,7 @@ export function validateAbility(state, playerId, payload) {
     if (target.currentHp >= target.maxHp) return fail('対象のHPは満タンです');
   } else {
     defender = own(state.parties, target?.partyId);
-    if (!isActiveUnit(target) || target.ownerId === playerId || !defender || defender.ownerId === playerId || defender.status !== 'active' || !defender.unitIds.includes(targetUnitId)) return fail('対象は敵の活動中の部隊に所属する生存Unitを指定してください');
+    if (!isActiveUnit(target) || target.ownerId === playerId || !defender || defender.ownerId === playerId || defender.deployment || defender.status !== 'active' || !defender.unitIds.includes(targetUnitId)) return fail('対象は敵の活動中の部隊に所属する生存Unitを指定してください');
     if (!(caster.magicStrength > 0)) return fail('発動者の魔法戦闘力が必要です');
     const distance = Hex.fromKey(party.location).distance(Hex.fromKey(defender.location));
     if (distance < 1 || distance > definition.range) return fail(`${definition.name}の射程は1〜${definition.range}ヘクスです`);

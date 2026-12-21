@@ -2,7 +2,12 @@
 // discards its draft. Copy the tile dictionary only on its first land change.
 const drafts = new WeakMap();
 export function commandDraft(original) {
-  const state=structuredClone({...original,world:null,commandLog:null,eventLog:null});
+  // The pre-survey checkpoint is a large immutable JSON string. Keep a new
+  // wrapper but avoid cloning hundreds of kilobytes per army order.
+  const origin=original.unified?.origin;
+  const source=origin?{...original,unified:{...original.unified,origin:null}}:original;
+  const state=structuredClone({...source,world:null,commandLog:null,eventLog:null});
+  if (origin) state.unified.origin={...origin};
   state.commandLog=original.commandLog.slice();
   state.eventLog=original.eventLog.slice();
   state.world={...original.world};

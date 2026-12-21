@@ -7,7 +7,7 @@ import { previewAbility, abilityTargets } from '../systems/ability-system.js';
 export function chooseAbilityCommand(state, playerId, commandId) {
   if (!hasActiveAbilities(state)) return null;
   const candidates = [];
-  for (const party of Object.values(state.parties).filter(p => p.ownerId === playerId)) {
+  for (const party of Object.values(state.parties).filter(p => !p.deployment && p.ownerId === playerId)) {
     for (const casterUnitId of party.unitIds) for (const abilityId of Object.keys(ABILITIES).filter(id => ABILITIES[id].effect === 'heal')) for (const targetUnitId of party.unitIds) {
       const target = state.units[targetUnitId];
       if (target.currentHp > target.maxHp / 2) continue;
@@ -19,7 +19,7 @@ export function chooseAbilityCommand(state, playerId, commandId) {
     || a.targetUnitId.localeCompare(b.targetUnitId) || a.casterUnitId.localeCompare(b.casterUnitId) || a.abilityId.localeCompare(b.abilityId));
   if (!candidates.length) {
     const spells = [];
-    for (const party of Object.values(state.parties).filter(p => p.ownerId === playerId)) {
+    for (const party of Object.values(state.parties).filter(p => !p.deployment && p.ownerId === playerId)) {
       for (const casterUnitId of party.unitIds) for (const d of Object.values(ABILITIES).filter(d => d.effect === 'magic-damage' && abilityAvailable(state, d.id))) {
         if (!Object.hasOwn(state.units[casterUnitId].abilityStates, d.id)) continue;
         for (const target of abilityTargets(state, party, d)) {

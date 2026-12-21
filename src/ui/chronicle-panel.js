@@ -6,7 +6,7 @@ import { expeditionEffect } from '../systems/expedition-data.js';
 import { Hex } from '../world/hex.js';
 import { hexPosition } from './map-camera.js';
 import { chronicleMana, stepsFor, tracks, resource, knowledge, plans, allItems, allUnits, active, available, route,
-  districtCap, itemId, districtAt, eras, ruin, siteError, unmet, chronicleLock } from '../core/chronicle.js';
+  districtCap, itemId, districtAt, eras, entranceOf, siteError, unmet, chronicleLock } from '../core/chronicle.js';
 import { forecastCity, forecastDistrict, adjacency } from '../systems/yield-system.js';
 import { queueForSelection } from './production-queue.js';
 
@@ -85,13 +85,13 @@ const ground={grassland:'草原',forest:'森林',plains:'平原',hills:'丘陵',
 function siteMap(state,city,tiles,selected) {
   const allowed=new Set(tiles.map(x=>x.key));
   const places=Object.values(state.world.tiles)
-    .filter(x=>x.territoryCityId===city.id||x.key===ruin&&tiles.some(t=>Hex.fromKey(t.key).distance(Hex.fromKey(ruin))===1))
+    .filter(x=>x.territoryCityId===city.id||x.key===entranceOf(state)&&tiles.some(t=>Hex.fromKey(t.key).distance(Hex.fromKey(entranceOf(state)))===1))
     .map(t=>({...hexPosition(Hex.fromKey(t.key)),t}));
   const xs=places.map(p=>p.x),ys=places.map(p=>p.y);
   const left=Math.min(...xs)-36,top=Math.min(...ys)-40;
   return `<svg class="chron-land" aria-label="区画の候補地" viewBox="${left} ${top} ${Math.max(...xs)-left+36} ${Math.max(...ys)-top+40}">`+
     places.map(({t,x,y})=>{
-      const label=t.cityId?'都市':t.key===ruin?'迷宮':districtAt(state,t.key)?.slice(0,2)??(t.land?relief[t.land.relief].name:ground[t.terrainId]);
+      const label=t.cityId?'都市':t.key===entranceOf(state)?'迷宮':districtAt(state,t.key)?.slice(0,2)??(t.land?relief[t.land.relief].name:ground[t.terrainId]);
       return `<g transform="translate(${x} ${y})" ${allowed.has(t.key)?'data-land="'+text(t.key)+'"':''} class="${selected===t.key?'chosen':''}">
         <polygon points="0,-36 31,-18 31,18 0,36 -31,18 -31,-18"/><text y="6">${label}</text></g>`;
     }).join('')+'</svg>';
@@ -166,6 +166,7 @@ export class ChroniclePanel {
     this.root.querySelector('.chron-grid .selected')?.scrollIntoView({block:'nearest'});
   }
   render(state,city) {
+    if (!city) { this.root.textContent='自国の都市はありません。'; return; }
     const c=state.chronicle,k=state.kingdoms[city.ownerId],rate=income(state,k,c);
     const node=knowledge.get(this.chosen), t=this.tab,root=this.root;
     const old=root.querySelector('.chron-scroll')?.scrollTop??0;
@@ -195,8 +196,8 @@ export class ChroniclePanel {
       <section class="chron-info">${node?studyInfo(node,c,city,k,rate):itemInfo(plans.get(this.chosen),state,city,this.site)}
       <p class="chron-hint">先行版　兵種は基礎能力で編成。固有技能・施設の特殊効果は順次追加。</p></section></div>
       <footer><div><b>${townPicker}　${cityJob?.name??'生産なし'}</b>　習得 ${c.completed.length}/90
-      <small role="status">${text(this.message||'未行動を保留し、研究か生産の完了まで最大12ターン進めます。')}</small></div>
-      ${btn('advance','yes',runs(state).length?'次の報告まで進む':'次の完成まで進む','primary',!runs(state).length&&!Object.values(c.goals).some(Boolean)&&!k.cityIds.some(x=>state.cities[x].production.currentItemId))}</footer></div>`;
+      <small role="status">${text(this.message||(state.unified?'未指示の行動を保留して全国家の手番を進めます。':'未行動を保留し、研究か生産の完了まで最大12ターン進めます。'))}</small></div>
+      ${state.unified ? btn('advance','yes','保留して1T進む','primary',state.activePlayerId!==k.id||!!state.gameResult) : btn('advance','yes',runs(state).length?'次の報告まで進む':'次の完成まで進む','primary',!runs(state).length&&!Object.values(c.goals).some(Boolean)&&!k.cityIds.some(x=>state.cities[x].production.currentItemId))}</footer></div>`;
     const scroll=root.querySelector('.chron-scroll');
     if (!node && plans.get(this.chosen)?.kind==='unit') root.querySelector('.chron-info h2').prepend(portrait(itemId(this.chosen)));
     const list=()=>{
@@ -246,7 +247,8 @@ export class ChroniclePanel {
     const act=(type,p,notice)=>{
       const r=this.send(type,p,notice);
       this.message=r.ok?notice:r.reason;
-      if(r.ok&&type==='AdvanceChronicle') {
+      if(r.ok&&type==='AdvanceChronicle'&&state.unified) this.message='他国が行動中です';
+      else if(r.ok&&type==='AdvanceChronicle') {
         const gains=r.events.flatMap(e=>e.type==='DiscoveryCompleted'?[e.name]:e.type==='ItemCompleted'?[allItems[e.itemId].name]:e.type==='ExpeditionDecision'?[e.message]:e.type==='ExpeditionCredited'?['遠征収入を精算']:[]);
         this.message=(r.state.currentTurn-state.currentTurn)+'T経過　'+(gains.join('・')||'研究・生産を継続中');
       }

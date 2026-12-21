@@ -1,3 +1,5 @@
+import { trainable } from './development-ai.js';
+import { allUnits, allItems } from './chronicle.js';
 import { chooseExpansionSupplyCommand, reservedEscortIds, isExpansionParty } from './ai-expansion.js';
 import { chooseInfrastructureCommand } from './ai-infrastructure.js';
 import { hasCityRetaliation, cityEntryError } from '../models/city-defense.js';
@@ -9,7 +11,7 @@ import { Hex } from '../world/hex.js';
 import { validateReinforceParty, validateMergeParties } from '../systems/party-reorganization.js';
 
 const ordered = records => Object.values(records).sort((a, b) => a.id.localeCompare(b.id));
-const combatUnit = unit => isActiveUnit(unit) && !RULESET.unitTypes[unit.typeId].civilian;
+const combatUnit = unit => isActiveUnit(unit) && !allUnits[unit.typeId].civilian;
 const waiting = (state, playerId) => {
   const reserved = reservedEscortIds(state, playerId);
   return ordered(state.units).filter(unit => unit.ownerId === playerId && unit.partyId === null && combatUnit(unit) && !reserved.has(unit.id));
@@ -28,7 +30,7 @@ export function chooseReinforcementCommand(state, playerId, commandId) {
 }
 
 export function chooseMergeCommand(state, playerId, commandId) {
-  const parties = ordered(state.parties).filter(p => p.ownerId === playerId && p.unitIds.every(id => !RULESET.unitTypes[state.units[id].typeId].civilian));
+  const parties = ordered(state.parties).filter(p => p.ownerId === playerId && p.unitIds.every(id => !allUnits[state.units[id].typeId].civilian));
   const targets = [...parties].sort((a, b) => b.unitIds.length - a.unitIds.length || a.id.localeCompare(b.id));
   const sources = [...parties].sort((a, b) => a.unitIds.length - b.unitIds.length || a.id.localeCompare(b.id));
   for (const target of targets) for (const source of sources) {
@@ -44,7 +46,7 @@ export function recruitmentNeeds(state, playerId) {
   let total = 0;
   for (const unit of Object.values(state.units)) if (unit.ownerId === playerId && combatUnit(unit)) { total++; if (Object.hasOwn(counts, unit.typeId)) counts[unit.typeId]++; }
   for (const city of cities(state, playerId)) for (const id of [city.production.currentItemId, ...city.production.queue]) {
-    if (RULESET.items[id]?.category !== 'unit' || RULESET.unitTypes[id].civilian) continue;
+    if (allItems[id]?.category !== 'unit' || allUnits[id].civilian) continue;
     total++; if (Object.hasOwn(counts, id)) counts[id]++;
   }
   types.sort((a, b) => counts[a] / RULESET.aiRecruitment.composition[a] - counts[b] / RULESET.aiRecruitment.composition[b]);
@@ -54,7 +56,7 @@ export function recruitmentNeeds(state, playerId) {
 function purchaseType(state, playerId, city, needs) {
   if (needs.total >= RULESET.aiRecruitment.maxCombatUnits || purchaseCount(state, playerId, city.id) >= RULESET.aiRecruitment.purchasesPerCityPerTurn) return null;
   const budget = state.kingdoms[playerId].stockpiles.gold - RULESET.aiRecruitment.goldReserve;
-  return needs.types.find(type => RULESET.items[type].purchaseOptions.gold <= budget) ?? null;
+  return trainable(state,city,needs.types).find(type => allItems[type].purchaseOptions.gold <= budget) ?? null;
 }
 
 export function chooseCityExitCommand(state, playerId, commandId) {
@@ -94,7 +96,7 @@ export function chooseSupplyCommand(state, playerId, commandId) {
     const blocking = occupant(state, city.centerHex);
     if (blocking && blocking.ownerId !== playerId) continue;
     if (city.production.currentItemId || city.production.queue.length || recruits.filter(unit => unit.location === city.centerHex).length >= 5) continue;
-    return setCityProduction(playerId, state.currentTurn, city.id, needs.types[0], [], commandId);
+    return setCityProduction(playerId, state.currentTurn, city.id, trainable(state,city,needs.types)[0], [], commandId);
   }
   for (const city of ownCities) {
     if (occupant(state, city.centerHex) || recruits.filter(unit => unit.location === city.centerHex).length >= 5) continue;

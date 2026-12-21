@@ -5,7 +5,7 @@ import { assistDamage, capacity, deploymentTiles, expeditionPayload, floorOf, mo
   neighbors, occupant, runs, stranded, supplies, supportAction, visible } from '../systems/sorties.js';
 import { delegated, needsOrders, proposedAction, skipEffect } from '../systems/expedition-orders.js';
 import { portrait } from './unit-art.js';
-import { ruin, allItems } from '../core/chronicle.js';
+import { entranceOf, allItems } from '../core/chronicle.js';
 import { isActiveUnit } from '../models/party.js';
 import { planMarch } from '../systems/movement-system.js';
 import { previewPartyRest } from '../systems/party-care.js';
@@ -41,8 +41,8 @@ function fieldReport(state,party,r,b){
 }
 function outlook(state,r,b){
   if(r.encounter||r.pending)return '';
-  const s=state.chronicle,k=state.kingdoms[state.activePlayerId],p=state.parties[r.partyId];
-  const gain=delivery(r,b,'return'),city=Object.values(state.cities).map(c=>forecastCity(state,c));
+  const s=state.chronicle,p=state.parties[r.partyId],k=state.kingdoms[p.ownerId];
+  const gain=delivery(r,b,'return'),city=k.cityIds.map(id=>forecastCity(state,state.cities[id]));
   const eta=state.currentTurn+(p.movementRemaining?0:1);
   const studies=[['T','science'],['C','culture']].flatMap(([t,stat])=>{
     const n=active(s,t);
@@ -70,11 +70,11 @@ function entrance(state,party,b) {
 }
 function lobby(state,city,party,b) {
   const c=state.chronicle,d=c.dungeon,k=state.kingdoms[city.ownerId];
-  const parties=Object.values(state.parties).filter(p=>p.ownerId===k.id&&p.status==='active'&&!p.deployment);
+  const parties=Object.values(state.parties).filter(p=>p.ownerId===k.id&&p.status==='active'&&!p.deployment&&!p.levy);
   const idle=Object.values(state.units).filter(u=>u.ownerId===k.id&&!u.partyId&&isActiveUnit(u));
-  const hasHunt=c.completed.includes('狩猟団'), present=party&&party.location===ruin;
-  const report=state.eventLog.findLast(e=>e.type==='ExpeditionCredited');
-  const plan=party&&planMarch(state,party,ruin);
+  const hasHunt=c.completed.includes('狩猟団'), present=party&&party.location===entranceOf(state);
+  const report=state.eventLog.findLast(e=>e.type==='ExpeditionCredited'&&(!state.unified||state.parties[e.partyId]?.ownerId===state.chronicle.ownerId));
+  const plan=party&&planMarch(state,party,entranceOf(state));
   const rest=party&&previewPartyRest(state,k.id,party.id);
   const guide=party&&members(state,party).some(u=>nameOf(u)==='洞窟案内人');
   const recruitment=['狩猟団','冒険者街','冒険者ギルド','洞窟案内人'].map((key,i)=>{
@@ -82,7 +82,7 @@ function lobby(state,city,party,b) {
     return btn('plan',(ok?'✓ ':'')+key,ok?'earned':'',key);
   }).join('');
   return `<section class="exp-overview">
-    <div class="exp-banner">${ambient}${icon('gate')}<div><small>東の霊脈　／　${d?'調査済み':'未調査'}</small>
+    <div class="exp-banner">${ambient}${icon('gate')}<div><small>${state.unified?'自国の迷宮 '+entranceOf(state):'東の霊脈'}　／　${d?'調査済み':'未調査'}</small>
     <h2>${d?'蛍石の迷宮':'風の吹く洞口'}</h2><span>踏破 ${d?.cleared??0} / 10 層　　遺物 ${d?.relics.length??0} / 10</span></div></div>
     ${report?`<div class="exp-report"><b>前回の遠征　${expeditionOrders.get(report.action)}　地下${report.floor}階</b>
     <div class="exp-funds">${funds(report)}</div>
@@ -249,9 +249,9 @@ function dispatches(state,d){
     const options=deploymentTiles(state,q);
     return `<div class="exp-queue">${team(q.partyId)}　${q.turn===state.currentTurn?'精算時に入口へ復帰予定':
       options.length?'復帰先を選択（手番を消費）':'入口の空きを待っています'}
-      ${options.map(key=>btn('deploy',key===ruin?'入口':key,'',key)).join('')}</div>`.replaceAll('data-exp="deploy"','data-exp="deploy" data-id="'+esc(q.partyId)+'"');
+      ${options.map(key=>btn('deploy',key===entranceOf(state)?'入口':key,'',key)).join('')}</div>`.replaceAll('data-exp="deploy"','data-exp="deploy" data-id="'+esc(q.partyId)+'"');
   }).join('');
-  const history=state.eventLog.filter(e=>e.type==='ExpeditionCredited').slice(-4).reverse();
+  const history=state.eventLog.filter(e=>e.type==='ExpeditionCredited'&&(!state.unified||state.parties[e.partyId]?.ownerId===state.chronicle.ownerId)).slice(-4).reverse();
   const reports=[...d.receipts,...history].map(e=>`<div class="exp-report"><b>${team(e.partyId)}　${e.turn?'T'+e.turn+' 精算済み':'今手番の終了時に精算'}　${expeditionOrders.get(e.action)}</b>
     <div class="exp-funds">${funds(e)}</div><small>${e.items.map(goods).join('・')||'積荷なし'}</small></div>`).join('');
   return tiles+(reports?`<details><summary>搬出記録　精算待ち ${d.receipts.length}件</summary>${reports}</details>`:'');
@@ -293,7 +293,7 @@ function editPlan(root,state,r,submit){
 }
 export function renderExpedition(panel,state,city,tabs) {
   const root=panel.root,d=state.chronicle.dungeon,all=runs(state);
-  const available=Object.values(state.parties).filter(p=>p.ownerId===city.ownerId&&p.status==='active'&&!p.deployment);
+  const available=Object.values(state.parties).filter(p=>p.ownerId===city.ownerId&&p.status==='active'&&!p.deployment&&!p.levy);
   const run=panel.party==='lobby'?null:d?.runs[panel.party]??(available.some(p=>p.id===panel.party)?null:all[0]);
   const party=run?state.parties[run.partyId]:available.find(p=>p.id===panel.party)??available[0];
   const b=run?supplies(state,run):party&&benefits(state,party);
@@ -306,7 +306,7 @@ export function renderExpedition(panel,state,city,tabs) {
     <div class="exp-footer">
     <div class="exp-note" role="status">${esc(panel.message||'都市・研究と同じ手番です。未指示の隊は保留します。')}</div>
     <div class="exp-progress"><b>T${state.currentTurn}　要指示 ${lamp}</b>
-    ${btn('advance','次の報告まで') }${btn('turn',guards?'防御反撃 '+guards+'隊・1T進む':'保留して1T進む','primary')}</div>
+    ${state.unified?'':btn('advance','次の報告まで') }${btn('turn',guards?'防御反撃 '+guards+'隊・1T進む':'保留して1T進む','primary')}</div>
     </div></div>`;
   root.querySelector(run?'.exp-overview':'.exp-orders').insertAdjacentHTML(run?'beforeend':'afterbegin',dispatches(state,d));
   cavern(root.querySelector('canvas'),run?.floor??1);
@@ -320,6 +320,7 @@ export function renderExpedition(panel,state,city,tabs) {
     panel.message=msg;
     const result=panel.send(type,payload,msg);
     if(!result.ok)panel.message=result.reason;
+    else if(type==='AdvanceChronicle'&&state.unified)panel.message='他国が行動中です';
     else if(type==='AdvanceChronicle'){
       const items=result.events.flatMap(e=>e.type==='ItemCompleted'?[allItems[e.itemId].name+'完成']:e.type==='DiscoveryCompleted'?[e.name+'習得']:
         e.type==='ExpeditionDecision'?[team(e.partyId)+' '+e.message]:e.type==='ExpeditionCredited'?[team(e.partyId)+' 搬出済み']:[]);
@@ -347,7 +348,7 @@ export function renderExpedition(panel,state,city,tabs) {
     if(action==='advance')return send('AdvanceChronicle',{skipPending:true},'一括進行');
     if(action==='turn')return send('AdvanceChronicle',{skipPending:true,turns:1},'1ターン経過');
     if(action==='rest')return send('RestParty',{partyId},'次のターンに回復します');
-    if(action==='march')return send('MoveParty',{partyId,path:planMarch(state,party,ruin).prefix},'入口へ進軍しました');
+    if(action==='march')return send('MoveParty',{partyId,path:planMarch(state,party,entranceOf(state)).prefix},'入口へ進軍しました');
     if(action==='add'||action==='form'){
       const location=state.units[target].location, unitIds=[target];
       if(action==='form'){
