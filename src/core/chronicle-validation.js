@@ -1,3 +1,4 @@
+import { vessels } from '../core/naval-data.js';
 import { validateExpedition } from './expedition-validation.js';
 import { developmentOf, unlockedTechs, isChronicle, knowledge, plans, tracks, spent, itemId, allItems, chronicleLock,
   competingMajors, districtCap, siteError, route, stepsFor, unmet } from './chronicle.js';
@@ -92,6 +93,11 @@ function validateNation(state,k,c,check,record) {
   for (const unit of Object.values(state.units)) {
     const name=allItems[unit.typeId].name;
     if (unit.ownerId!==k.id || unit.typeId==='settler') continue;
+    if (Object.hasOwn(vessels,unit.typeId)) {
+      check(state.unified && state.world.geographyVersion && c.completed.includes('測量と造船')
+        && c.completed.includes(vessels[unit.typeId].tech),'naval research');
+      continue;
+    }
     if (state.unified) {
       // Starting armies and temporary levies use the original troop types.
       if (!['warrior','archer','ballista'].includes(unit.typeId))

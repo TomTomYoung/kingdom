@@ -1,7 +1,8 @@
+import { vessels } from '../core/naval-data.js';
 import { validateRealms } from './realm-save.js';
 import { validDevelopmentPolicy } from '../systems/city-development.js';
 import { validLand } from '../world/land.js';
-import { isChronicle, itemsFor, typesFor, districtAt, ruin } from './chronicle.js';
+import { developmentOf, isChronicle, itemsFor, typesFor, districtAt, ruin } from './chronicle.js';
 import { validateChronicle } from './chronicle-validation.js';
 import { validateTurnFlowSave } from './turn-tasks.js';
 import { validateAbilitySave } from '../systems/ability-system.js';
@@ -120,9 +121,14 @@ export function migrateAndValidateSave(state) {
     for (const coordinate of ['q', 'r', 's']) integer(tile[coordinate], `world.tiles.${key}.${coordinate}`, -state.world.radius, state.world.radius);
     check(tile.q + tile.r + tile.s === 0 && key === `${tile.q},${tile.r},${tile.s}` && key === tile.key, `world.tiles.${key}.coordinates`);
     reference(RULESET.terrain, tile.terrainId, `world.tiles.${key}.terrainId`);
+    if (tile.water==='bridge') {
+      check(typeof tile.builderId==='string' && Object.hasOwn(state.kingdoms,tile.builderId)
+        && developmentOf(state,tile.builderId)?.completed?.includes('工学')
+        && state.commandLog.some(c=>c.type==='BuildBridge' && c.playerId===tile.builderId && c.payload.tileKey===tile.key),'bridge');
+    } else check(!Object.hasOwn(tile,'builderId'),'bridge');
     if (Object.hasOwn(tile,'water')) {
-      check(geography && ['river','sea','ford'].includes(tile.water) &&
-        tile.terrainId===(tile.water==='ford'?'plains':'void') &&
+      check(geography && ['river','sea','ford','bridge'].includes(tile.water) &&
+        tile.terrainId===(['ford','bridge'].includes(tile.water)?'plains':'void') &&
         tile.ownerId===null && tile.territoryCityId===null && tile.cityId===null &&
         !Object.hasOwn(tile,'land'), 'world.tiles.'+key+'.water');
     } else if (geography) check(tile.terrainId!=='void','world.tiles.'+key+'.water');
@@ -224,10 +230,22 @@ export function migrateAndValidateSave(state) {
     object(production.progressByItem, `cities.${id}.production.progressByItem`);
     for (const [item, progress] of Object.entries(production.progressByItem)) number(progress, `cities.${id}.production.progressByItem.${item}`, 0, reference(itemsFor(state), item, `cities.${id}.production.progressByItem`).productionCost);
   }
+  const fieldLocation=(entity,path)=>{
+    const tile=reference(tiles,entity.location,path);
+    if (tile.water==='sea') check(entity.partyId!==null&&!entity.deployment &&
+      developmentOf(state,entity.ownerId)?.completed?.includes('測量と造船'),path);
+    else check(tile.terrainId!=='void',path);
+    return tile;
+  };
   for (const [id, unit] of Object.entries(state.units)) {
     check(unit.id === id, `units.${id}.id`);
     check(reference(state.kingdoms, unit.ownerId, `units.${id}.ownerId`).unitIds.includes(id), `units.${id}.ownerId`);
-    location(unit.location, `units.${id}.location`);
+    const place=fieldLocation(unit,`units.${id}.location`);
+    if (Object.hasOwn(vessels,unit.typeId)) {
+      const fleet=state.parties[unit.partyId];
+      check(place.water==='sea' && fleet?.unitIds?.length===1 && fleet.unitIds[0]===id && !fleet.levy
+        && fleet.movementMaximum===vessels[unit.typeId].speed,'ship');
+    }
     number(unit.maxHp, `units.${id}.maxHp`, Number.MIN_VALUE);
     number(unit.currentHp, `units.${id}.currentHp`, 0, unit.maxHp);
     check(unit.hp === unit.currentHp, `units.${id}.hp`);
@@ -251,7 +269,7 @@ export function migrateAndValidateSave(state) {
   const occupied = new Set();
   for (const [id, party] of Object.entries(state.parties)) {
     check(party.id === id, `parties.${id}.id`); reference(state.kingdoms, party.ownerId, `parties.${id}.ownerId`);
-    location(party.location, `parties.${id}.location`);
+    fieldLocation(party, `parties.${id}.location`);
     if (occupiesMapTile(party)) {
       check(!occupied.has(party.location), `parties.${id}.location: 占有が重複しています`); occupied.add(party.location);
     }

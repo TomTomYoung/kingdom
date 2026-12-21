@@ -1,4 +1,5 @@
-import { waterColors } from './water-art.js';
+import { transported } from '../core/naval-data.js';
+import { waterColors, drawWater } from './water-art.js';
 import {panorama,vistas,group} from './panorama.js';
 import { drawRealms } from './realms-map.js';
 import { drawWastes, drawFrontier, drawMiniFrontier, frontierMarks } from './frontier-map.js';
@@ -152,6 +153,10 @@ export class MapView {
     if (state.realms) for (const key of Object.keys(state.realms.sites)) occupiedSites.add(key);
     for (const tile of tiles) {
       const p = project(tile);
+      if (story && tile.water==='bridge') {
+        ctx.save();hexPath(ctx,p.x,p.y,size);ctx.clip();ctx.translate(p.x,p.y);ctx.scale(scale,scale);
+        drawWater(ctx,tile,state.world.tiles);ctx.restore();
+      }
       const canMove = reachable.has(tile.key);
       hexPath(ctx, p.x, p.y, size);
       if(!story || (this.options.showGrid && (tile.land || tile.water))) {
@@ -272,7 +277,7 @@ export class MapView {
       const representative = marker.kind === 'party'
         ? state.units[state.parties[marker.id]?.leaderUnitId]
         : units.find(u => u.id === selectedUnitId) ?? units[0];
-      const typeId = representative?.typeId ?? 'warrior';
+      const typeId = transported(state,state.parties[marker.id]) ? '輸送船' : representative?.typeId ?? 'warrior';
       if (!assets.draw(ctx, `unit-${typeId}`, x, y, scale)) {
         ctx.fillStyle = '#527561'; ctx.fillRect(x - 12 * scale, y - 12 * scale, 24 * scale, 24 * scale);
         const symbol = { archer: '弓', ballista: '弩', settler: '拓' }[typeId] ?? (state.chronicle ? allItems[typeId]?.name[0] : null);

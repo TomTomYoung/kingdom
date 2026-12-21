@@ -145,6 +145,58 @@ try {
   await advance();
   await page.screenshot({path:path.join(output,'mobile.png')});
   assert.equal(await page.innerText('#turn'),'2');
+  // Load a researched shoreline with troops in position; issue the real UI
+  // commands. The simulation tests cover research costs and the AI campaign.
+  await page.setViewportSize({width:1440,height:900});
+  const position=async water=>{
+    await page.evaluate(async water=>{
+      const {createKingdomGame}=await import('/src/core/continent.js');
+      const {neighbors,route,unlockedTechs}=await import('/src/core/chronicle.js');
+      const {enableTurnFlow}=await import('/src/core/turn-tasks.js');
+      const {enableLand}=await import('/src/systems/land-system.js');
+      const {command}=await import('/src/core/commands.js');
+      const {RuleSystem}=await import('/src/core/rule-system.js');
+      const s=RuleSystem.execute(enableLand(enableTurnFlow(createKingdomGame(117))),
+        command('StartTurn','kingdom-1',1,{},'coast')).state;
+      const k=s.kingdoms['kingdom-1'], p=s.parties['party-1'];
+      s.chronicle.completed=route('測量と造船');
+      k.progress.science=104;
+      k.research.completedTechnologyIds=unlockedTechs(s.chronicle);
+      const t=Object.values(s.world.tiles).find(t=>t.land&&!t.ownerId&&!s.realms.sites[t.key]&&
+        !s.realms.zones[t.key]&&neighbors(s,t.key).some(n=>n.water===water));
+      p.location=t.key;
+      for(const id of p.unitIds)s.units[id].location=t.key;
+      localStorage.setItem('kingdom-unified-v1',JSON.stringify(s));
+    },water);
+    await page.reload();
+    await menu();await page.selectOption('#save-slot','kingdom-unified-v1');
+    await click('#load');
+    await page.waitForSelector('#load',{state:'hidden'});
+    await click('#navy-open');
+    await page.waitForSelector('.sea-panel[open]');
+  };
+  await position('river');
+  await click('.sea-panel button:text-is("橋を架ける")');
+  assert.match(await page.textContent('#map-selection-name'),/橋/);
+  await page.screenshot({path:path.join(output,'bridge.png')});
+  await position('sea');
+  assert.ok(await page.isEnabled('[data-ship="哨戒艇"]'));
+  assert.ok(await page.isDisabled('[data-ship="装甲艦"]'));
+  await page.screenshot({path:path.join(output,'dock.png')});
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.locator('.sea-panel').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await page.screenshot({path:path.join(output,'dock-mobile.png')});
+  await click('[data-ship="哨戒艇"]');
+  assert.match(await page.textContent('#party-status'),/哨戒艇/);
+  await page.setViewportSize({width:1440,height:900});
+  await page.screenshot({path:path.join(output,'launch.png')});
+  await menu();await click('#save');
+  await page.waitForFunction(()=>!localStorage.getItem('kingdom-unified-v1').startsWith('{'));
+  await page.reload();await menu();await page.selectOption('#save-slot','kingdom-unified-v1');
+  await click('#load');await click('#navy-open');
+  await click('.sea-panel button:has-text("哨戒艇")');
+  assert.match(await page.textContent('#party-status'),/哨戒艇/);
+  console.log('PASS • bridge construction, vessel research gates, launch, mobile and fleet reload');
   console.log('PASS • public start, three trees, district, expedition, worker, reload, 6 nations and old links');
   assert.deepEqual(errors,[]);
 } finally {

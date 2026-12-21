@@ -86,8 +86,8 @@ try {
         new Set([...Object.keys(deposits),'ley'].map(id=>hash(depositSprite(id)))).size,
         Object.keys(costumes).length,new Set(Object.keys(allUnits).map(id=>hash(unitSprite(id)))).size];
     });
-    assert.deepEqual(counts,[6144,12,true,6,111,111]);
-    console.log('384 distinct landscapes for each of 16 coordinate patterns, 12 deposit/ley states, stable after eviction, 6 resource sprites, 111 distinct units.');
+    assert.deepEqual(counts,[6144,12,true,6,114,114]);
+    console.log('384 distinct landscapes for each of 16 coordinate patterns, 12 deposit/ley states, stable after eviction, 6 resource sprites, 114 distinct units.');
   }
   await page.waitForSelector('#field-guide');
   await click('#toggle-yields');
@@ -102,7 +102,7 @@ try {
   assert.match(await caption(),/山地・砂岩・混交林化石層・霊脈/);
   await shot('land');
   await click('.guide-bar button:nth-of-type(2)');
-  assert.equal(await page.locator('[data-sprite]').count(),111);
+  assert.equal(await page.locator('[data-sprite]').count(),114);
   await click('[data-sprite="古龍"]');
   assert.match(await caption(),/第10世代.*古龍/);
   assert.ok(await page.locator('.guide-choice img').evaluateAll(async images=>{

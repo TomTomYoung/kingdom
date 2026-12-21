@@ -1,3 +1,4 @@
+import { atSea, transported } from '../core/naval-data.js';
 import { canCityCounterattack, resolveCityCounterattack } from './city-retaliation.js';
 import { RULESET } from '../core/ruleset.js';
 import { Hex } from '../world/hex.js';
@@ -12,6 +13,8 @@ export function validateCityAttack(state, playerId, partyId, cityId, attackType)
   const city = Object.hasOwn(state.cities, cityId) && state.cities[cityId], party = Object.hasOwn(state.parties, partyId) && state.parties[partyId];
   if (!city || city.ownerId === playerId) return reject('敵国の都市を選択してください');
   if (!party || party.ownerId !== playerId || party.status !== 'active' || party.activationState !== 'ready' || party.attacksRemaining < 1) return reject('攻撃回数の残る自国の活動部隊が必要です');
+  if (transported(state,party)) return reject('輸送船は攻城できません');
+  if (atSea(state,party) && attackType!=='ranged') return reject('軍艦は遠隔攻撃で沿岸を砲撃できます');
   if (!['melee', 'ranged'].includes(attackType)) return reject('未対応の攻城種別です');
   if (!isCityDefended(state, city)) return reject('都市防御は崩壊済みです。中心へ進入して占領してください');
   const distance = Hex.fromKey(party.location).distance(Hex.fromKey(city.centerHex));

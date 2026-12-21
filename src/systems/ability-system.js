@@ -1,3 +1,4 @@
+import { atSea } from '../core/naval-data.js';
 import { Hex } from '../world/hex.js';
 import { RULESET } from '../core/ruleset.js';
 import { previewMagicStrike, resolveMagicStrike } from './magic-combat.js';
@@ -20,6 +21,7 @@ export function abilityTargets(state, party, definition) {
 export function validateAbility(state, playerId, payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return fail('能力の対象と発動者を指定してください');
   const { partyId, casterUnitId, abilityId, targetUnitId } = payload;
+  if (atSea(state,state.parties[partyId])) return fail('海上では陸上の能力を使えません');
   if (!hasActiveAbilities(state)) return fail('能力は新規の「AIとの増援戦」「AIとの都市争奪戦」で使えます');
   if (state.gameResult || state.phase !== 'PLAYER_ACTION') return fail('能力を使える行動フェーズではありません');
   if (state.activePlayerId !== playerId) return fail('現在の手番ではありません');

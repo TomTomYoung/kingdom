@@ -1,3 +1,4 @@
+import { atSea } from '../core/naval-data.js';
 import { specialOrders } from '../systems/realm-actions.js';
 import { buildingPool } from '../systems/realm-catalog.js';
 import { command } from './commands.js';
@@ -106,7 +107,7 @@ export function continentPlan(s,id,reserved) {
   const k=s.kingdoms[s.activePlayerId], f=s.frontier;
   const issue=(type,payload)=>command(type,k.id,s.currentTurn,payload,id);
   const parties=Object.values(s.parties).filter(occupiesMapTile);
-  const own=parties.filter(p=>p.ownerId===k.id && !isExpansionParty(s,p) && soldiers(s,p).length);
+  const own=parties.filter(p=>p.ownerId===k.id && !atSea(s,p) && !isExpansionParty(s,p) && soldiers(s,p).length);
   const enemies=parties.filter(p=>p.ownerId!==k.id);
   const ready=p=>p.activationState==='ready' && p.attacksRemaining && !p.restOrder;
   const stage=f.siege?.stage??0, target=stage>=3 ? f.castle : f.vault;

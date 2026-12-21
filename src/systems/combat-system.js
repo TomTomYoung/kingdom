@@ -1,3 +1,4 @@
+import { atSea, transported } from '../core/naval-data.js';
 import { revised } from './council.js';
 import { physicalDamage } from './damage-mitigation.js';
 import { cancelPartyRest } from './party-care.js';
@@ -114,6 +115,9 @@ export function validatePartyAttack(state, attacker, defender, attackType, optio
   if (attacker.deployment || attacker.status !== 'active' || attacker.activationState === 'ended') return { ok: false, reason: '攻撃可能なPartyではありません' };
   if (attacker.attacksRemaining < 1) return { ok: false, reason: '攻撃回数が残っていません' };
   if (defender.deployment || defender.status !== 'active') return { ok: false, reason: '戦闘可能な敵Partyではありません' };
+  if (transported(state,attacker)) return {ok:false,reason:'輸送船は攻撃できません。上陸してください'};
+  if (attackType==='melee' && (atSea(state,attacker)||atSea(state,defender)))
+    return {ok:false,reason:'海上の戦闘は遠隔攻撃を使います'};
   const distance = Hex.fromKey(attacker.location).distance(Hex.fromKey(defender.location));
   if (distance < 1 || (attackType === 'melee' && distance > 1)) return { ok: false, reason: '攻撃射程外です' };
   const capable = participatingUnits(state, attacker, attackType, distance, checked.definition);

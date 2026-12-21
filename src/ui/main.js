@@ -1,3 +1,6 @@
+import { maritimePanel } from './maritime-panel.js';
+import { bridgeError, researched } from '../systems/maritime.js';
+import { atSea, transported, vesselOf, bridgePrice } from '../core/naval-data.js';
 import { actionNames } from '../systems/realm-actions.js';
 import { siteName, wonders, wonderShare, siteAt, siteKey } from '../systems/realms.js';
 import { getCityTerritoryTiles } from '../systems/city-territory.js';
@@ -193,6 +196,23 @@ const map = new MapView($('#map'), $('#minimap'), assets, {
 const grid=$('#hex-grid'), viewPicker=$('#land-view');
 grid.onclick=()=>{grid.setAttribute('aria-pressed',String(grid.getAttribute('aria-pressed')!=='true'));drawMap()};
 viewPicker.onchange=()=>{drawMap();$('#map').focus({preventScroll:true})};
+function issueMaritime(type,payload,notice) {
+  const result=run(command(type,controller.playerId,state.currentTurn,payload,controller.nextId(state)),notice);
+  if (!result.ok) return;
+  if (payload.partyId) destinations.delete(payload.partyId);
+  if (type==='LaunchShip') selectParty(result.events.find(e=>e.type==='ShipLaunched').partyId);
+  if (type==='BuildBridge') {
+    selectedTileKey=payload.tileKey;
+    render();map.focus(selectedTileKey);
+  }
+}
+$('#navy-open').onclick=()=>{
+  hud.close(false);
+  maritimePanel(state,controller.playerId,selectedTileKey,selectedPartyId,{
+    canAct:canAct(),send:issueMaritime,select:selectParty,
+    focus:key=>{selectedTileKey=key;hoveredKey=null;renderInspection();renderHud();map.focus(key);}
+  });
+};
 const guideButton = document.createElement('button');
 guideButton.id = 'field-guide'; guideButton.textContent = '図鑑';
 guideButton.onclick = () => openGuide(state.world.tiles[selectedTileKey], state.units[selectedUnitId]?.typeId);
@@ -471,6 +491,7 @@ function aiActionMessage(result) {
     BombardParty: 'AIが都市から砲撃しました。', AttackCity: 'AIが都市を攻撃しました。', CaptureCity: 'AIが都市を占領しました。',
     EndTurn: 'AIの手番が終了しました。あなたの手番です。', AttackParty: 'AIが攻撃しました。戦闘ログで結果を確認できます。',
     ReinforceParty: 'AIが待機兵を既存部隊へ補充しました。', MergeParties: 'AIが隣接部隊を合流しました。',
+    BuildBridge:'AIが川に橋を架けました。',LaunchShip:'AIが軍艦を進水させました。',
     MoveParty: 'AIが部隊を移動しました。', CreateParty: 'AIが待機Unitから増援部隊を編成しました。',
     SetCityProduction: `AIが${allItems[result.command.payload.itemId]?.name ?? '兵'}の生産を開始しました。`,
     PurchaseCityItem: `AIが${allItems[result.command.payload.itemId]?.name ?? '兵'}を購入しました。`,
@@ -584,8 +605,9 @@ function moveTo(key) {
   contextKind = 'party';
   if (!party || party.ownerId !== controller.playerId) return reject('先に自国の部隊を選択してください。待機Unitは部隊に編成すると移動できます。');
   const water=state.world.tiles[key]?.water;
-  if (water==='river') return reject('川は飛び石のある浅瀬で渡ってください。');
-  if (water==='sea') return reject('海には進入できません。');
+  if (water==='river') return reject('浅瀬か橋を使います。工学を習得すると「橋・海軍」で架橋できます。');
+  if (water==='sea'&&!researched(state,party.ownerId,'測量と造船')) return reject('「測量と造船」を習得してから海に移動してください。');
+  if (water!=='sea'&&vesselOf(state,party)) return reject('軍艦は海だけを移動します。');
   const route = getReachablePartyPaths(state, party).get(key);
   const blocked=frontierEntryError(state,party,key);
   if (blocked) return reject(blocked);
@@ -599,6 +621,8 @@ function drawMap() {
     intel = mapIntel(state, controller.playerId, selectedPartyId, danger);
     intelState = state; intelParty = selectedPartyId;
   }
+  $('#navy-open').hidden=!state.world.geographyVersion;
+  $('#navy-open').disabled=isAiTurn();
   viewPicker.hidden = !state.world.landVersion;
   grid.hidden=!state.unified || viewPicker.value!=='storybook';
   map.setState(state, { showGrid:grid.getAttribute('aria-pressed')==='true', worked:nextWork, yieldMode:$('#yield-mode').value, landView:$('#land-view').value, march, intel, cityMode: contextKind === 'city', playerId: controller.playerId, selectedCityId: currentCity()?.id ?? null, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable, targetPartyId: selectedEnemyId, candidates: new Set(getTerritoryCandidates(state, currentCity()).map((t) => t.key)) });
@@ -636,7 +660,18 @@ function renderInspection() {
   $('#quick-form').hidden = ids.length === 0;
   $('#quick-form').textContent = '待機 ' + ids.length + '体を編成';
   $('#quick-form').onclick = () => createParty(ids, selectedTileKey);
-  $('#map-move').disabled = !route; $('#map-move').textContent = route ? `ここへ移動 · 移動力 ${route.cost}` : 'ここへ移動';
+  const bridge=$('#bridge-build');
+  bridge.hidden=!canAct()||tile?.water!=='river'||contextKind!=='party'||!party;
+  if(!bridge.hidden) {
+    const data={partyId:party.id,tileKey:tile.key};
+    const error=bridgeError(state,controller.playerId,data);
+    bridge.disabled=!!error;
+    bridge.textContent='架橋 · 金貨 '+bridgePrice;
+    bridge.title=error||'架橋すると部隊の行動が終了します';
+    bridge.onclick=()=>issueMaritime('BuildBridge',data,'橋が完成しました。全国家が渡れます。');
+  }
+  const move=tile?.water==='sea'&&!atSea(state,party)?'乗船':transported(state,party)&&tile?.land?'上陸':'ここへ移動';
+  $('#map-move').disabled = !route; $('#map-move').textContent = route ? move+' · 移動力 '+route.cost : 'ここへ移動';
 }
 function updateHover() {
   const tile = state.world.tiles[hoveredKey];
@@ -660,7 +695,14 @@ function updateHover() {
     return;
   }
   if (tile?.water) {
-    $('#tile-info').textContent=tile.water==='ford'?'浅瀬 ／ 渡河可能・移動力2':tile.water==='river'?'川 ／ 通行不可・飛び石のある浅瀬で渡れます':'海 ／ 通行不可・隣の陸地に港を建設できます';
+    const ship=vesselOf(state,state.parties[selectedPartyId]);
+    const knows=researched(state,controller.playerId,'測量と造船');
+    $('#tile-info').textContent=({
+      ford:'浅瀬 ／ 渡河可能・移動力2',
+      river:'川 ／ 浅瀬か橋で渡河。「工学」で架橋できます',
+      bridge:'橋 ／ 全国家が移動力1で渡河・建設国 '+state.kingdoms[tile.builderId]?.name,
+      sea:ship?'海 ／ 軍艦で航行・移動力1':knows?'海 ／ 乗船と上陸は各2・海上移動は1':'海 ／ 「測量と造船」で乗船と軍艦の建造を解禁'
+    })[tile.water];
     return;
   }
   if (tile && (tile.land || $('#yield-mode').value!=='off')) {
@@ -901,7 +943,9 @@ function render() {
   }
   document.querySelectorAll('[data-produce]').forEach((button) => { const item = allItems[button.dataset.produce]; const estimate = city && productionForecast(city, [item.itemId], state)[0].turns; button.textContent = estimate ? '生産 ' + estimate + 'T' : '生産'; button.setAttribute('aria-label', `${item.name}を生産`); button.closest('.production-item')?.querySelector('.production-item-name').replaceChildren(assets.icon(item.category === 'unit' ? `unit-${item.itemId}` : 'building-'+item.itemId, 'unit-art'), item.name); });
   $('#party-status').replaceChildren();
-  if (party) { $('#party-status').append(assets.icon(`unit-${state.units[party.leaderUnitId]?.typeId ?? 'warrior'}`, 'unit-art'), `${partyName(party)} · ${party.unitIds.length}体` + (revised(state) ? ' · 士気 ' + party.morale : '')); $('#party-detail').textContent = `HP ${party.unitIds.reduce((n,id) => n + state.units[id].currentHp, 0)} · 移動力 ${party.movementRemaining}/${party.movementMaximum} · 攻撃回数 ${party.attacksRemaining}/${party.attacksMaximum}`; }
+  if (party) {
+    const ship=transported(state,party)?'輸送船':vesselOf(state,party)?state.units[party.leaderUnitId].typeId:null;
+    $('#party-status').append(assets.icon(`unit-${ship??state.units[party.leaderUnitId]?.typeId??'warrior'}`, 'unit-art'), (ship?ship+' · '+partyName(party):`${partyName(party)} · ${party.unitIds.length}体`) + (revised(state) ? ' · 士気 ' + party.morale : '')); $('#party-detail').textContent = `HP ${party.unitIds.reduce((n,id) => n + state.units[id].currentHp, 0)} · 移動力 ${party.movementRemaining}/${party.movementMaximum} · 攻撃回数 ${party.attacksRemaining}/${party.attacksMaximum}`; }
   else { $('#party-status').textContent = selectedUnitId ? `${unitName(state.units[selectedUnitId])} ${selectedUnitId} · ${isActiveUnit(state.units[selectedUnitId]) ? '待機中' : '戦闘不能の記録'}` : '部隊・Unitを選択してください'; $('#party-detail').textContent = '地図の駒または上の一覧から選べます。'; }
   if (!party && selectedUnitId) $('#party-status').prepend(assets.icon('unit-'+state.units[selectedUnitId].typeId,'unit-art'));
   $('#deselect-party').disabled = !party && !selectedUnitId; $('#focus-party').disabled = !party && !selectedUnitId;

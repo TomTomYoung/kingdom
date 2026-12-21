@@ -1,6 +1,6 @@
 import { Hex } from '../world/hex.js';
 
-export const waterColors={sea:'#1b506c',river:'#289fc0',ford:'#ffe29d'};
+export const waterColors={sea:'#1b506c',river:'#289fc0',ford:'#ffe29d',bridge:'#ff9040'};
 
 // Same crossing marks in both renderers. Orient the stones across the flow.
 function bearing(tile,tiles) {
@@ -9,7 +9,7 @@ function bearing(tile,tiles) {
   let x=0,y=0;
   for (let i=0;i<6;i++) {
     const n=tiles[h.neighbor(i).key];
-    if (n?.water!=='river' && n?.water!=='ford') continue;
+    if (!['river','ford','bridge'].includes(n?.water)) continue;
     const angle=(i-1)*Math.PI/3;
     const sign=x*Math.cos(angle)+y*Math.sin(angle)<0?-1:1;
     x+=sign*Math.cos(angle);
@@ -18,7 +18,7 @@ function bearing(tile,tiles) {
   return Math.atan2(y,x);
 }
 
-export function drawWater(c,t,tiles) {
+export function drawWater(c,t,tiles,deck=true) {
   const sea=t.water==='sea', ford=t.water==='ford';
   const a=bearing(t,tiles);
   c.save();
@@ -41,7 +41,22 @@ export function drawWater(c,t,tiles) {
     c.lineWidth=i%3?.65:1.2;
     c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+w*.45,y-(sea?3:1.6),x+w,y);c.stroke();
   }
-  if (ford) {
+  if (t.water==='bridge'&&deck) {
+    // Timber deck, cross planks, paired stone abutments and golden rails.
+    c.fillStyle='#123746b0';c.fillRect(-8,-33,21,67);
+    c.fillStyle='#482f29';c.fillRect(-9,-34,18,68);
+    for(let j=-32;j<33;j+=4) {
+      c.fillStyle=(j%8)?'#bd7541':'#de9656';c.fillRect(-7,j,14,3.5);
+      c.fillStyle='#ffce83';c.fillRect(-6,j,12,.8);
+    }
+    for(const x of [-8,8]) {
+      c.fillStyle='#ffcf7a';c.fillRect(x-1,-33,2,66);
+      for(const y of [-29,-10,10,29]){
+        c.fillStyle='#46323a';c.fillRect(x-2.5,y-2,5,6);
+        c.fillStyle='#f4e2b2';c.fillRect(x-2,y-2,4,3);
+      }
+    }
+  } else if (ford) {
     for(let j=-3;j<=3;j++) {
       const x=rand()*5-2.5,y=j*8;
       for (const [col,dx,dy,w,h] of [['#cff9ed',2,1,7,4],['#244858',1,1,5.6,3.9],['#b28150',0,0,5,3.5],['#ffdf95',-.6,-1.3,4.6,2.3]]) {

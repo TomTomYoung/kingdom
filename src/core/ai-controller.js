@@ -1,3 +1,4 @@
+import { navalOrder } from './naval-ai.js';
 import { developmentOrder } from './development-ai.js';
 import { continentPlan } from './continent-strategy.js';
 import { SearchQueue, pathKeys } from '../world/search.js';
@@ -64,9 +65,9 @@ export function pathToward(state, party, isGoal, { preserveGoal = false } = {}) 
   while (queue.length) {
     const current = queue.pop(); if (visited.has(current.key)) continue; visited.add(current.key);
     if (current.previous && isGoal(current.key)) {
-      const prefix = []; let budget = party.movementRemaining;
+      const prefix = []; let budget = party.movementRemaining, from=party.location;
       for (const key of pathKeys(current)) {
-        const cost = marchCost(state,party,state.world.tiles[key]);
+        const cost = marchCost(state,party,state.world.tiles[key],from); from=key;
         if (cost > budget) break; prefix.push(key); budget -= cost;
       }
       if (!prefix.length) return preserveGoal ? [] : null;
@@ -75,8 +76,10 @@ export function pathToward(state, party, isGoal, { preserveGoal = false } = {}) 
     const hex = Hex.fromKey(current.key);
     for (let direction = 0; direction < 6; direction++) {
       const key = hex.neighbor(direction).key, tile = state.world.tiles[key];
-      if (!tile || tile.terrainId === 'void' || occupied.has(key) || frontierEntryError(state,party,key) || cityEntryError(state, party.ownerId, key) || visited.has(key)) continue;
-      const stepCost = marchCost(state,party,tile), cost = current.cost + stepCost;
+      if (!tile || occupied.has(key) || frontierEntryError(state,party,key) || cityEntryError(state, party.ownerId, key) || visited.has(key)) continue;
+      const stepCost = marchCost(state,party,tile,current.key);
+      if (stepCost===null) continue;
+      const cost = current.cost + stepCost;
       if (stepCost > party.movementMaximum || cost >= (costs.get(key) ?? Infinity)) continue;
       costs.set(key, cost); queue.push({ key, cost, previous:current });
     }
@@ -98,6 +101,8 @@ export class AIController {
     if(state.unified){
       const development=developmentOrder(state,id);
       if (development) return development;
+      const fleet=navalOrder(state,id);
+      if (fleet) return fleet;
     }
     const conquest = hasCityObjective(state);
     const enemyCities = conquest ? ordered(state.cities).filter(city => city.ownerId !== this.playerId) : [];
