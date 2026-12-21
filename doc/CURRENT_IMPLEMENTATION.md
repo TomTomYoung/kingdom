@@ -1,5 +1,11 @@
 # Kingdom 現行実装仕様
 
+## 2026-12-21　大陸争覇、魔王と自由都市
+
+[大陸争覇](CONTINENT.md)は4・6か国と1,027・1,801マスを組み合わせ、制圧か魔王討伐で決着します。自由都市の支持・徴兵・交易、自然遺産の発見と駐留、世界遺産の建設競争は[基本18件](REALMS.md)を参照してください。[図鑑](CONTINENT_GUIDE.md)では追加分の対象バージョンも確認できます。
+
+[年代記](CHRONICLE.md)では発展90項目と[蛍石の迷宮](EXPEDITION.md)の全10層があり、地上の指揮と初期2隊・最大4隊の遠征を並行できます。[魔王討伐](FRONTIER.md)の封竜の迷宮は地上の部隊で攻める別の目標です。
+
 **2026-12-20　[戦役「水門の王冠」](SLUICE_CROWN.md)** を追加しました。2国家が30ターンで鉄嶺・白銀の塔・両首都を争い、地下遠征で経路を変えられます。戦役の命令は両軍同時解決です。既存モードの手番やセーブ形式は維持します。
 
 2026-11-04 範囲魔法: 新規AI増援戦・都市争奪戦をactiveAbilityVersion 3とし、弓兵へ横列攻撃の魔力波を追加しました。mana10・有限チャージ1で、直撃と護衛の肩代わりを合算して抵抗を一度適用します。旧版1・2の治癒・魔弾は維持します。[対象・配分・保存の規則](AREA_MAGIC.md)。
@@ -120,7 +126,7 @@ processTurnStartの現行順序は次です。
 8. Partyの移動力、攻撃回数、reactionCharges、行動状態とUnitのGuard容量の回復
 9. 軍事力・統治力・統治負荷の再計算
 
-Dungeon・World Resolution、Domination・Dungeon勝利・Score、オートセーブ、Unitの自然HP回復、継続Status Effectの解決はありません。敗北Partyや戦闘可能構成員がいないPartyの移動・攻撃・reactionChargesは0、activationStateはendedのままです。UnitのGuard容量は戦闘可能な構成員だけ回復します。
+勝利判定、地下遠征、自動保存の有無は対局モードによって異なります。[王冠戦](CROWN.md)と[大陸争覇](CONTINENT.md)の規則を参照してください。敗北Partyや戦闘可能構成員がいないPartyの移動・攻撃・reactionChargesは0、activationStateはendedのままです。UnitのGuard容量は戦闘可能な構成員だけ回復します。
 
 ## 6. マップ・領土
 
