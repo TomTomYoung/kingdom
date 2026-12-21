@@ -1,4 +1,13 @@
-# 大陸争覇の長期戦と魔王討伐
+# 開発記録　大陸争覇の長期戦と魔王討伐
+
+統合前のルールで行った試験・計測。現行の比較には[統合後の試合記録](STATUS.md)を使用する。
+
+[資料一覧](README.md) ・ [現行仕様](CURRENT_IMPLEMENTATION.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/CONTINENT-BALANCE.md)
 
 > 本ページは改修前の記録。90試合の再現には[計測当時のコード](https://github.com/TomTomYoung/kingdom/tree/77856fb9b98ba34fa2954a0d9597dbef9338037f)を使用する。新しい標準AIの集計は[自由都市と二つの遺産](REALMS.md)を参照。
 
@@ -121,3 +130,5 @@ node tools/balance-continent.mjs --sets city --limits 120 --jobs 1 --out timing
 ### 通常プレイとの境界
 
 第1国を他国と同じ増援AIにし、通常の地形・手番処理を有効化する。全命令を RuleSystem.execute で検証する。第1国喪失時の即敗北は人間が担当する場合に適用する。先頭国が脱落したときだけ試験側で手番配列から脱落国を除き、次の周回を先頭の生存国から始める。参加国と履歴は維持する。戦闘・研究・資源・魔王耐久・通常の期限を変更していない。全員AIの試験状態は通常セーブの読み込み対象外。
+
+</details>

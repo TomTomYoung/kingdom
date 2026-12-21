@@ -1,4 +1,19 @@
-# Kingdom 人心・加入・忠誠仕様
+# Kingdom 人心・加入・忠誠の実装範囲
+
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+自由都市・自然遺産・世界遺産は各18件が標準。抽選なら1,027マスで6・6・10件、1,801マスで9・10・14件。自由都市に使節を送り支持単独首位を取る。初期の人心30から使節6、徴兵12を使うと12残る。通常は6ターンの契約で、帰還後2ターンは再徴兵できない。
+
+[現行の仕様](CURRENT_IMPLEMENTATION.md) ・ [機能別の資料](README.md)
+
+設計資料には未採用の仕様と開発時の数値を含む。新規対局に適用される数値は次の一覧を参照。
+
+[発展90項目](RESEARCH.md) ・ [兵種110種と開拓者](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/POPULAR_SUPPORT.md)
 
 更新日: 2026-09-13（実装状況と文書整合性を再確認）
 
@@ -237,3 +252,5 @@ religionとcultureは国外候補をExposureからAffiliation、Availabilityへ�
 8. Leaderのcharismaが加入費、維持費、PartyParameterの内訳へ表示される。
 9. Gold主体の傭兵と人心主体の英雄で費用構造が異なる。
 10. 国外候補はAffiliationとAvailabilityを経ずに直接募集できない。
+
+</details>

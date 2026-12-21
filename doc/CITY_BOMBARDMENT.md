@@ -1,4 +1,17 @@
-# 能動的な都市砲撃
+# 都市砲撃の射程
+
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+都市耐久は100。城壁を完成すると、その前に耐久60の城壁を破る必要がある。遠隔攻城では弩砲の割合が高いほど城壁に有効。防御が残る都市は近接攻城に反撃する。城壁が残っていれば距離1〜2の敵を砲撃できる。
+
+砲撃する都市を選び、射程内にいる敵部隊を指定する。敵都市へ進軍する場合も射程2を考えて待機地点を選ぶ。
+
+[都市運営](CITY_MANAGEMENT.md) ・ [区画](DISTRICTS.md) ・ [施設](BUILDINGS.md) ・ [都市と遺産](CONTINENT_GUIDE.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/CITY_BOMBARDMENT.md)
 
 更新日: 2026-10-30。開始基準はPR #8マージ後のmain / b1368044c0a14f5989a0634b42919d5ad4b39b88です。
 
@@ -37,3 +50,5 @@ Node標準297テスト（新規23件）とJavaScript 102ファイルの構文検
 Chromium 141.0.7390.37で全115チェック群が成功しました。新規砲撃11群と既存の生産キュー・休養・都市反撃・攻城・占領・AI・都市・遠隔・開拓・再編を含み、画面例外・HTTP失敗は0です。[検証概要](../assets/qa/city-bombardment-summary-2026-10-30.json)・[旧保存検証](../assets/qa/save-city-bombardment-compat-2026-10-30.json)。1440px／390pxの画面画像をActionsの検証成果物に保存しました。1440px／390pxの画面画像を目視し、砲撃対象・損害予測・実行ボタン・説明が読み取れることと横はみ出しがないことを確認しました。ソースは実ブラウザ検証時から変更していません。
 
 実装は[src/systems/city-bombardment.js](../src/systems/city-bombardment.js)、[UI](../src/ui/city-bombardment.js)、[テスト](../tests/city-bombardment.test.js)、[ブラウザQA](../tools/qa/browser-city-bombardment.mjs)、[旧保存QA](../tools/qa/save-city-bombardment-compat.mjs)です。保存の全歴史的中間版や任意状態を網羅した保証ではありません。
+
+</details>

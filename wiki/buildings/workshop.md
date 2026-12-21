@@ -1,13 +1,18 @@
 # 工房
 
-[建物一覧](README.md) · [都市](../rules/cities.md)
+[一覧](README.md) ・ [Wiki入口](../README.md) ・ [総目次](../../doc/README.md)
 
-新規対局で[工学](../technologies/engineering.md)を研究すると解禁される暫定施設です。識別子はworkshop。
+| 項目 | 数値・条件 |
+| --- | --- |
+| 区分 | 都市施設 |
+| 世代 | 2 |
+| 直接の前提 | 工学 |
+| 累計 科学 / 魔力 / 文化 | 36 / 0 / 0 |
+| 生産 / 購入金貨 | 30 / 120 |
+| 基本産出・耐久 | 生産＋2 |
 
-生産30、即時購入Gold120。建設後の次回収集から都市の生産+2。同じ都市に1つだけ建設できます。通常の生産キュー・購入・重複禁止の規則を使います。既存の都市画像を仮表示しており、専用画像は未制作です。
+工学は文字の習得後に研究する。生産の増加は完成した都市に適用される。
 
-占領した施設は保持しますが、技術を持たない王国は別都市へ新規発注できません。旧版なしセーブでは利用できません。
+[詳細と一覧](../../doc/BUILDINGS.md)
 
-新規増援戦・都市争奪戦のAIも、安全と軍備を確保した場合に[施設投資](../rules/ai-development.md)で発注します。
-
-根拠: [定義](../../src/core/ruleset.js)・[産出](../../src/systems/yield-system.js)・[研究仕様](../../doc/RESEARCH.md)。
+[統合前の記録](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/wiki/buildings/workshop.md)

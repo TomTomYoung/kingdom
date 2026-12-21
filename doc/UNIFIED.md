@@ -1,6 +1,8 @@
 # Kingdom の始め方
 
-[ゲームを開く](../index.html)と、1,027マスに自国とAI 3か国が配置される。「メニュー」で地図番号、地図の広さ、参加国数、自由都市・遺産の配置を変えられる。[1,801マス・6か国](../index.html?radius=24&nations=6)でもルールは共通。以前の開始リンクの `mode` 指定は新規対局のルールに影響しない。
+[発展90項目](RESEARCH.md) ・ [兵種110種と開拓者](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
+
+[ゲームを開く](https://tomtomyoung.github.io/kingdom/)と、1,027マスに自国とAI 3か国が配置される。「メニュー」で地図番号、地図の広さ、参加国数、自由都市・遺産の配置を変えられる。[1,801マス・6か国](https://tomtomyoung.github.io/kingdom/?radius=24&nations=6)でもルールは共通。以前の開始リンクの `mode` 指定は新規対局のルールに影響しない。
 
 ## 最初の手番
 

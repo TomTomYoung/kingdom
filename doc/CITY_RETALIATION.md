@@ -1,4 +1,17 @@
-# 都市反撃と城壁建設AI
+# 都市の反撃と城壁
+
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+都市耐久は100。城壁を完成すると、その前に耐久60の城壁を破る必要がある。遠隔攻城では弩砲の割合が高いほど城壁に有効。防御が残る都市は近接攻城に反撃する。城壁が残っていれば距離1〜2の敵を砲撃できる。
+
+防御が残る都市を近接で攻める前に、遠隔部隊で城壁を削り、攻城の予測を比較する。
+
+[戦闘例](../wiki/rules/combat.md) ・ [全兵種の数値](UNITS.md) ・ [部隊編成](PARTY_MANAGEMENT.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/CITY_RETALIATION.md)
 
 確認日: 2026-10-30。開始基準: PR #7 / 7ce65ac。[攻城](CITY_SIEGE.md)・[AI](AI_SCENARIOS.md)・[検証](STATUS.md)。数値は暫定です。
 
@@ -49,3 +62,5 @@ KINGDOM_QA_MODULES=/path/to/node_modules node tools/qa/browser-city-defense.mjs 
 ```
 
 能動的な都市砲撃は後続の[版3](CITY_BOMBARDMENT.md)で追加済みです。射程2以上の都市反撃、駐屯兵による都市威力補正、反撃を使うかどうかの手動選択は未実装です。既存の無料部隊反撃の消費規則は変えていません。Unitの休養・回復と戦闘不能者の離脱は後続工程で追加しました。[現行の休養規則](PARTY_RECOVERY.md)。
+
+</details>

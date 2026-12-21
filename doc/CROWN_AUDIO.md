@@ -1,4 +1,13 @@
-# 王冠戦の音楽・効果音・ドット絵
+# 開発記録　王冠戦の音楽・効果音・ドット絵
+
+旧版の動作と保存記録を調べるための資料。新規対局は[共通の入口](UNIFIED.md)から始める。
+
+[資料一覧](README.md) ・ [現行仕様](CURRENT_IMPLEMENTATION.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/CROWN_AUDIO.md)
 
 2026年12月16日版。今回の追加は音源30点と画像18点です。既存の音源15点、画像17点も残しています。素材のIDと採用ファイルは [manifest.json](../assets/manifest.json)、今回の画像は [一覧見本](../assets/previews/crown.png) で確認できます。
 
@@ -55,3 +64,5 @@ node tools/qa/browser-smoke.mjs
 ```
 
 全音源で楽譜から再合成したWAVを照合します。BGMはOgg変換直前のWAV、効果音は無音末尾を整理した配信用WAVが比較対象です。ブラウザー検査では全45音源を試聴し、音声ファイル取得失敗時の再合成も確認しました。人間による試聴評価は未実施です。
+
+</details>

@@ -1,4 +1,19 @@
-# 都市占領と都市争奪戦
+# 都市占領と制圧勝利
+
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+都市耐久は100。城壁を完成すると、その前に耐久60の城壁を破る必要がある。遠隔攻城では弩砲の割合が高いほど城壁に有効。防御が残る都市は近接攻城に反撃する。城壁が残っていれば距離1〜2の敵を砲撃できる。
+
+都市の防御と守備隊を排除し、軍事部隊で都市中心を確保して占領する。占領した都市の世界遺産は所有国が変わる。
+
+他国の都市をすべて制圧するか、魔王ヴェルガに最後の一撃を与えると勝利する。自由都市は制圧対象外。最後の自都市を失うと敗北し、第120ターン終了時に未決着なら引き分け。
+
+[都市運営](CITY_MANAGEMENT.md) ・ [区画](DISTRICTS.md) ・ [施設](BUILDINGS.md) ・ [都市と遺産](CONTINENT_GUIDE.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/CITY_CONQUEST.md)
 
 確認日: 2026-10-30。開始基準: PR #7 / fa0c260。[現行実装](CURRENT_IMPLEMENTATION.md)・[AI](AI_SCENARIOS.md)・[検証](STATUS.md)。
 
@@ -57,3 +72,5 @@ KINGDOM_QA_MODULES=/path/to/node_modules node tools/qa/browser-conquest.mjs /tmp
 ```
 
 検証記録と次の課題は[STATUS](STATUS.md)・[HANDOFF](HANDOFF.md)を参照してください。
+
+</details>

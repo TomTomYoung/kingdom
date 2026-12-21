@@ -1,4 +1,19 @@
-# Kingdom 9グリッド・ダメージ配分仕様
+# Kingdom 9グリッド・ダメージ配分の実装範囲
+
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+距離2、両軍の結束100、敵の防御18、乱数倍率1で通常射撃すると、弓兵1人でも5人でも攻撃22、基礎被害35。装甲2の敵が護衛なしで受けると33減る。弓兵2人と弩砲1基なら平均23で基礎被害37。距離3では弩砲だけが参加する。
+
+[現行の仕様](CURRENT_IMPLEMENTATION.md) ・ [機能別の資料](README.md)
+
+設計資料には未採用の仕様と開発時の数値を含む。新規対局に適用される数値は次の一覧を参照。
+
+[発展90項目](RESEARCH.md) ・ [兵種110種と開拓者](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/DAMAGE_GRID.md)
 
 更新日: 2026-10-24（現行実装の区分のみ更新。目標仕様は維持）
 
@@ -321,3 +336,5 @@ Dungeon戦闘では同じGridを詳細表示し、対象Slot、Guard対象、範
 14. Guard Capacityを超えて肩代わりできない。
 15. 前衛がDownedしても後列を自動で前へ詰めない。
 16. 同じGameState、Command、RNG状態から同じ配分結果になる。
+
+</details>

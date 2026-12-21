@@ -1,4 +1,19 @@
-# Civilization VI 準拠点の調査記録
+# Civilization VI 準拠点の調査記録の実装範囲
+
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+標準は地図117、半径18の1,027マス、自国とAI 3か国。メニューで地図番号、広さ、国数、自由都市・遺産の配置を変更できる。半径24の1,801マス、6か国でも研究、都市建設、戦争、外交、迷宮遠征が同じ対局で進む。
+
+[現行の仕様](CURRENT_IMPLEMENTATION.md) ・ [機能別の資料](README.md)
+
+設計資料には未採用の仕様と開発時の数値を含む。新規対局に適用される数値は次の一覧を参照。
+
+[発展90項目](RESEARCH.md) ・ [兵種110種と開拓者](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/CIV6_REFERENCE.md)
 
 更新日: 2026-09-13（実装状況と文書整合性を再確認）
 
@@ -138,3 +153,5 @@ Civ6のFormationは護衛、Corps、Armyを含みますが、KingdomのFormation
 4. https://www.civilopedia.net/en-US/gathering-storm/concepts/combat_13/
 5. https://www.civilopedia.net/en-US/gathering-storm/units/unit_builder/
 6. https://www.civilopedia.net/en-US/gathering-storm/concepts/gold_3/
+
+</details>
