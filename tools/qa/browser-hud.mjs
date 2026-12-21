@@ -26,7 +26,9 @@ const server = createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const target = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
     if (!target.startsWith(root)) throw new Error('outside root');
-    const bytes = await readScenarioFixture(target);
+    // Only the suite's root URL requests the legacy selector. The catalogue's
+    // explicit /index.html link must exercise the same entry point as production.
+    const bytes = pathname === '/' ? await readScenarioFixture(target) : await fs.readFile(target);
     response.writeHead(200, { 'Content-Type': mime[path.extname(target)] ?? 'application/octet-stream' }); response.end(bytes);
   } catch { response.writeHead(404); response.end(); }
 });
@@ -121,6 +123,8 @@ try {
       assert.equal(await atlas.locator('article h2').textContent(),'神殺しの大炉');
       await atlas.getByText('全54件で遊ぶ',{exact:false}).click();
       await atlas.locator('#realms-open').click();
+      assert.equal(await atlas.locator('#game-mode').count(),0);
+      assert.ok(await atlas.locator('#exp-open').isVisible());
       assert.equal(await atlas.locator('.realm-card.port').count(),18);
       const bank=atlas.locator('.realm-card').filter({hasText:'黄金商都メリダ'});
       await bank.getByRole('button',{name:'使節 6'}).click();
