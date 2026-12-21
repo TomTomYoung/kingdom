@@ -5,6 +5,17 @@ const teal='#8aedff', jade='#9cf0b5', gold='#ffcf78', ink='#102431';
 export function drawRealms(ctx,state,project,scale,mini=false) {
   if (!state.realms) return;
   const marks=Object.entries(state.realms.sites);
+  if (!mini) for (const [cell,key] of Object.entries(state.realms.zones??{})) {
+    const {x,y}=project(state.world.tiles[cell]), t=state.realms.sites[key];
+    const color=({volcano:'#ff9460',titan:'#f8c758',tide:'#65caff',dead:'#cd91f7',sky:'#a2dcff'})[t.id]??jade;
+    ctx.save(); ctx.fillStyle=color+'32';ctx.strokeStyle=color;ctx.lineWidth=1.3;
+    ctx.beginPath();
+    for (let i=0;i<6;i++) {
+      const a=(i+.5)*Math.PI/3;
+      ctx.lineTo(x+36*scale*Math.cos(a),y+36*scale*Math.sin(a));
+    }
+    ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  }
   for (const id of new Set(Object.values(state.realms.built))) marks.push([state.cities[id].centerHex,{kind:'wonder'}]);
   for (const [key,t] of marks) {
     const {x,y}=project(state.world.tiles[key]);

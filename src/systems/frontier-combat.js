@@ -1,3 +1,4 @@
+import { knownSite, hasWonder } from './realm-catalog.js';
 import { applyPartyDamage } from './combat-system.js';
 import { isProtectionDisabled } from './damage-grid.js';
 import { physicalDamage } from './damage-mitigation.js';
@@ -23,14 +24,18 @@ export function forecastAssault(s,p,key,ward=false,shortcut=false) {
   if (s.phase!=='PLAYER_ACTION'||p.activationState!=='ready'||!p.attacksRemaining||p.restOrder)
     return fail('次の手番に攻撃できます');
   if (ward && s.kingdoms[p.ownerId].stockpiles.mana<wardCost) return fail('魔力が不足しています');
+  const forged=hasWonder(s,p.ownerId,'forge');
+  const extra=forged ? (knownSite(s,p.ownerId,'dragon')?2:1) : 0;
+  const frost=ward && s.realms && knownSite(s,p.ownerId,'frost');
   const power=army.reduce((n,u)=>n+Math.max(u.meleeStrength,u.rangedStrength,u.magicStrength)*
-    (.5+.5*u.currentHp/u.maxHp),0);
-  const guided=army.some(u=>["洞窟案内人","測量士","遺跡調査員"].includes(u.typeId));
+    (.5+.5*u.currentHp/u.maxHp)*(u===army[0]?1+extra:1),0);
+  const guided=!!p.levy?.guide || hasWonder(s,p.ownerId,'base') || s.realms?.effects?.[p.ownerId]?.guide>=s.currentTurn ||
+    s.realms?.sites[p.levy?.tileKey]?.id==='abyss' || army.some(u=>["洞窟案内人","測量士","遺跡調査員"].includes(u.typeId));
   const multiplier=(s.chronicle?1.65:1.25)*(.75+p.morale/400)*(shortcut?1.45:1);
   const strike=Math.max(1,Math.round(power*multiplier));
   const force=target.total ? (s.chronicle?25:13)+target.stage*3 : 7+target.era*2;
   const hits=army.map(unit=>{
-    const raw=Math.max(1,Math.round((force-(unit.defenseStrength-15)*.45)*(ward ? .5 : 1)*(shortcut && !guided ? 1.6 : 1)));
+    const raw=Math.max(1,Math.round((force-(unit.defenseStrength-15)*.45)*(ward ? (frost ? .4 : .5) : 1)*(shortcut && !guided ? 1.6 : 1)));
     return {unit,raw,loss:Math.min(unit.currentHp,physicalDamage(raw,unit))};
   });
   const loss=hits.reduce((n,h)=>n+h.loss,0);

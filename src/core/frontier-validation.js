@@ -28,6 +28,8 @@ export function validateFrontier(s) {
     check(!tile.cityId && tile.terrainId!=='void' && !inWaste(s,x.key));
     check(!(s.crown && SITES.some(t=>t.key===x.key)) && !(s.chronicle && (ruin===x.key || districtAt(s,x.key))));
     check(['band','beast','nest'].includes(x.kind) && valid(x.era,1,f.era));
+    if (x.special!==undefined || x.lure!==undefined) check(s.realms?.version===2 && x.kind==='beast' &&
+      ['骨竜','亡者','大地の巨獣'].includes(x.special) && (x.lure===undefined || x.special==='大地の巨獣' && s.cities[x.lure]?.id===x.lure));
     check(valid(x.next,s.currentTurn+1) && valid(x.hp,1,frontierTarget(s,x.key).max));
     ids.add(x.id); keys.add(x.key);
   }

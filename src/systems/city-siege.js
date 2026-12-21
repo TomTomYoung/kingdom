@@ -34,14 +34,14 @@ function damageParts(city, raw, multiplier) {
 }
 export function previewCityAttack(state, playerId, partyId, cityId, attackType = 'melee') {
   const valid = validateCityAttack(state, playerId, partyId, cityId, attackType); if (!valid.ok) return valid;
-  const city = state.cities[cityId], party = state.parties[partyId], strength = partyCombatStrength(state, party, attackType, valid.distance), multiplier = siegeMultiplier(city, attackType, valid.units);
+  const city = state.cities[cityId], party = state.parties[partyId], strength = partyCombatStrength(state, party, attackType, valid.distance), multiplier = siegeMultiplier(city, attackType, valid.units)*(party.levy?.rival===city.ownerId?1.5:1);
   const ranges = [RULESET.combat.randomMinimum, RULESET.combat.randomMaximum].map(random => damageParts(city, boundedDamage(strength, RULESET.cityDefense.strength, random), multiplier));
   const retaliation = previewRetaliation(state, party, city, attackType, strength);
   return { ...retaliation, ok: true, wallDamage: { min: ranges[0].wallDamage, max: ranges[1].wallDamage }, cityDamage: { min: ranges[0].cityDamage, max: ranges[1].cityDamage }, participantIds: valid.units.map(unit => unit.id), multiplier };
 }
 export function resolveCityAttack(state, playerId, partyId, cityId, attackType, events, damageRoll = rollDamage) {
   const valid = validateCityAttack(state, playerId, partyId, cityId, attackType); if (!valid.ok) return valid;
-  const party = state.parties[partyId], city = state.cities[cityId], multiplier = siegeMultiplier(city, attackType, valid.units);
+  const party = state.parties[partyId], city = state.cities[cityId], multiplier = siegeMultiplier(city, attackType, valid.units)*(party.levy?.rival===city.ownerId?1.5:1);
   const rawDamage = damageRoll(state, partyCombatStrength(state, party, attackType, valid.distance), RULESET.cityDefense.strength);
   const { wallDamage, cityDamage } = damageParts(city, rawDamage, multiplier);
   city.defense.wallHp -= wallDamage; city.defense.hp -= cityDamage; city.defense.lastDamagedTurn = state.currentTurn;

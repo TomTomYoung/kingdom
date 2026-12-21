@@ -92,7 +92,7 @@ try {
       const panel=campaign.locator('#realm-panel');
       for (const [name,kind] of [['自然遺産','landmark'],['世界遺産','wonder'],['自由都市','port']]) {
         await panel.getByRole('button',{name,exact:true}).click();
-        assert.equal(await panel.locator('.realm-card.'+kind).count(),6);
+        assert.equal(await panel.locator('.realm-card.'+kind).count(),{landmark:10,wonder:14,port:9}[kind]);
       }
       const city=panel.locator('.realm-card.port').first();
       const levy=city.getByRole('button',{name:'徴兵 12',exact:true});
@@ -104,6 +104,28 @@ try {
       assert.match(await campaign.textContent('#party-status'),/徴兵 T6まで/);
       await campaign.close();
       checks.push('continent-only diplomacy, three catalogs, envoy and six-turn levy');
+      const atlas=await context.newPage();
+      atlas.on('pageerror',err=>errors.push(err.message));
+      await atlas.goto(new URL('realms.html',page.url()).href);
+      assert.equal(await atlas.locator('article').count(),54);
+      await atlas.getByRole('checkbox').check();
+      assert.equal(await atlas.locator('article').count(),36);
+      for (const name of ['自由都市','自然遺産','世界遺産']) {
+        await atlas.getByRole('button',{name,exact:true}).click();
+        assert.equal(await atlas.locator('article').count(),12);
+      }
+      await atlas.getByRole('searchbox').fill('炉 竜骨');
+      assert.equal(await atlas.locator('article h2').textContent(),'神殺しの大炉');
+      await atlas.getByText('全54件で遊ぶ',{exact:false}).click();
+      await atlas.locator('#realms-open').click();
+      assert.equal(await atlas.locator('.realm-card.port').count(),18);
+      const bank=atlas.locator('.realm-card').filter({hasText:'黄金商都メリダ'});
+      await bank.getByRole('button',{name:'使節 6'}).click();
+      await bank.locator('summary').click();
+      await bank.getByRole('button',{name:'実行',exact:true}).click();
+      assert.match(await atlas.locator('#realm-panel').innerText(),/残高 金72/);
+      await atlas.close();
+      checks.push('atlas filters, full roster start and free city agreement');
       continue;
     }
     if (view==='continent') {

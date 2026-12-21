@@ -1,3 +1,4 @@
+import { siteAt } from './realm-catalog.js';
 import { updateDerivedCapabilities } from '../models/kingdom.js';
 import { Hex } from '../world/hex.js';
 import { SeededRng } from '../core/rng.js';
@@ -23,7 +24,7 @@ export const distance = (a,b) => Hex.fromKey(a).distance(Hex.fromKey(b));
 const origin = '0,0,0';
 const hostile = (s,key) => s.frontier?.foes.find(f => f.key===key);
 export const inWaste = (s,key) => !!s.frontier && distance(s.frontier.castle,key)<=2;
-export const reserved = (s,key) => inWaste(s,key) || !!hostile(s,key) || !!s.realms?.sites[key];
+export const reserved = (s,key) => inWaste(s,key) || !!hostile(s,key) || !!siteAt(s,key);
 export const soldiers = (s,p) => (p?.unitIds ?? []).map(id=>s.units[id])
   .filter(u=>isActiveUnit(u) && !allUnits[u.typeId].civilian);
 
@@ -66,6 +67,7 @@ export function enableFrontier(s) {
 }
 
 export function passage(s,party) {
+  if (party?.levy?.guide) return '共同遠征隊';
   const army = soldiers(s,party);
   if (s.chronicle) {
     if (s.chronicle.completed.includes('広域結界')) return '広域結界';
@@ -83,6 +85,13 @@ export const gateText = s => s.chronicle
 export function frontierEntryError(s,p,key,from=p?.location) {
   const f = s.frontier;
   if (!f) return null;
+  const id=siteAt(s,key)?.id;
+  if (id==='sky' || id==='frost' || id==='tide') {
+    const research=s.kingdoms[p?.ownerId]?.research?.completedTechnologyIds??[];
+    if (id==='frost' && !research.includes('agriculture')) return '防寒装備には農業の研究が必要です';
+    if (id==='sky' && !research.includes('engineering')) return '浮遊群島には工学の研究が必要です';
+    if (id==='tide' && (s.currentTurn-1)%6>=2 && !research.includes('engineering') && siteAt(s,from)?.id!=='tide') return '満潮です。干潮か工学の研究を待ちます';
+  }
   if (inWaste(s,key)) {
     // Wounded escorts can retreat towards the rim but cannot push deeper.
     const leaving=from && distance(f.castle,key)>distance(f.castle,from);
@@ -134,7 +143,7 @@ export function frontierTarget(s,key,ownerId=s.activePlayerId) {
   const {kind,era}=foe;
   const name={band:'蛮族',nest:'魔物の巣',beast:'魔物'}[kind];
   const enemy=kind==='beast'?wildNames.nest[era-1].slice(0,-2):wildNames[kind][era-1];
-  return {...foe,name,enemy,max:foeHp(kind,era)};
+  return {...foe,name,enemy:foe.special??enemy,max:foe.special==='大地の巨獣'?360:foeHp(kind,era)};
 }
 
 const foeHp=(kind,era)=>({band:55,nest:100,beast:40}[kind]+(era-1)*(kind==='nest'?48:25));
@@ -173,7 +182,7 @@ function spawn(s,kind,events,nest) {
 }
 
 function raid(s,x,events) {
-  const city=Object.values(s.cities).sort((a,b)=>distance(x.key,a.centerHex)-distance(x.key,b.centerHex))[0];
+  const city=s.cities[x.lure]??Object.values(s.cities).sort((a,b)=>distance(x.key,a.centerHex)-distance(x.key,b.centerHex))[0];
   const range=distance(x.key,city.centerHex);
   // A garrison holds the town perimeter. Raiders cannot squat indefinitely
   // on a protected construction plot just outside the city centre.
@@ -185,6 +194,10 @@ function raid(s,x,events) {
       .sort((a,b)=>Number(a.ownerId!==null)-Number(b.ownerId!==null))[0];
     if (next) x.key=next.key;
     return;
+  }
+  if (x.special==='大地の巨獣') {
+    city.defense.wallHp=Math.max(0,city.defense.wallHp-20);
+    city.defense.hp=Math.max(0,city.defense.hp-15);
   }
   const k=s.kingdoms[city.ownerId], gold=Math.min(k.stockpiles.gold,2+x.era);
   k.stockpiles.gold-=gold;

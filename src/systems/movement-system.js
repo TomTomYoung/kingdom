@@ -1,3 +1,4 @@
+import { hasWonder } from './realm-catalog.js';
 import { SearchQueue } from '../world/search.js';
 import { frontierEntryError } from './frontier.js';
 import { vegetation, relief } from '../world/land.js';
@@ -15,6 +16,13 @@ export function terrainMovementCost(tile) {
   return id === 'void' ? null : TERRAIN_MOVE_COST[id] ?? 1;
 }
 
+export function marchCost(state,party,tile) {
+  if (tile?.ownerId && state.realms?.version===2) {
+    if (tile.ownerId===party.ownerId && hasWonder(state,tile.ownerId,'roads')) return 1;
+    if (tile.ownerId!==party.ownerId && hasWonder(state,tile.ownerId,'rampart')) return 2;
+  }
+  return terrainMovementCost(tile);
+}
 export function validatePartyPath(state, party, path) {
   if (!occupiesMapTile(party) || party.activationState === 'ended' || !hasActiveUnits(state, party)) return { ok: false, reason: '移動可能なPartyではありません' };
   if (!Array.isArray(path) || path.length === 0) return { ok: false, reason: '移動経路が必要です' };
@@ -25,7 +33,7 @@ export function validatePartyPath(state, party, path) {
     if (previous.distance(Hex.fromKey(key)) !== 1) return { ok: false, reason: '移動経路が連続していません' };
     if (Object.values(state.parties).some((other) => other.id !== party.id && occupiesMapTile(other) && other.location === key)) return { ok: false, reason: '他のPartyが占有しています' };
     const entryError = frontierEntryError(state,party,key,previous.key) || cityEntryError(state, party.ownerId, key); if (entryError) return { ok: false, reason: entryError };
-    cost += terrainMovementCost(next);
+    cost += marchCost(state,party,next);
     previous = Hex.fromKey(key);
   }
   if (cost > party.movementRemaining) return { ok: false, reason: '移動力が不足しています' };
@@ -85,7 +93,7 @@ export function planMarch(state, party, destination, { adjacent = false } = {}) 
     for (let d=0; d<6; d++) {
       const key=hex.neighbor(d).key, tile=state.world.tiles[key];
       if (!tile || blocked.has(key) || frontierEntryError(state,party,key,current.key) || cityEntryError(state,party.ownerId,key)) continue;
-      const cost=terrainMovementCost(tile);
+      const cost=marchCost(state,party,tile);
       if (cost === null || cost > party.movementMaximum) continue;
       const wait = current.left < cost;
       const next = { key, turn:current.turn + Number(wait), left:(wait ? party.movementMaximum : current.left) - cost, previous:current };
