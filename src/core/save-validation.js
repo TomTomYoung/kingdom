@@ -107,6 +107,8 @@ export function migrateAndValidateSave(state) {
 
   const layered = Object.hasOwn(state.world,'landVersion');
   if (layered) check(state.world.landVersion===1,'world.landVersion');
+  const geography = Object.hasOwn(state.world,'geographyVersion');
+  if (geography) check(state.world.geographyVersion===1 && !!state.unified,'world.geographyVersion');
   const tiles = object(state.world.tiles, 'world.tiles');
   integer(state.world.radius, 'world.radius', 0);
   check(Object.keys(tiles).length > 0, 'world.tiles');
@@ -118,7 +120,14 @@ export function migrateAndValidateSave(state) {
     for (const coordinate of ['q', 'r', 's']) integer(tile[coordinate], `world.tiles.${key}.${coordinate}`, -state.world.radius, state.world.radius);
     check(tile.q + tile.r + tile.s === 0 && key === `${tile.q},${tile.r},${tile.s}` && key === tile.key, `world.tiles.${key}.coordinates`);
     reference(RULESET.terrain, tile.terrainId, `world.tiles.${key}.terrainId`);
-    if (layered && tile.terrainId!=='void') check(validLand(tile),`world.tiles.${key}.land`);
+    if (Object.hasOwn(tile,'water')) {
+      check(geography && ['river','sea','ford'].includes(tile.water) &&
+        tile.terrainId===(tile.water==='ford'?'plains':'void') &&
+        tile.ownerId===null && tile.territoryCityId===null && tile.cityId===null &&
+        !Object.hasOwn(tile,'land'), 'world.tiles.'+key+'.water');
+    } else if (geography) check(tile.terrainId!=='void','world.tiles.'+key+'.water');
+    else check(!Object.hasOwn(tile.land??{},'climate'),'world.tiles.'+key+'.climate');
+    if (layered && !tile.water && tile.terrainId!=='void') check(validLand(tile),`world.tiles.${key}.land`);
     else check(!Object.hasOwn(tile,'land'),`world.tiles.${key}.land`);
     if (tile.ownerId !== null) reference(state.kingdoms, tile.ownerId, `world.tiles.${key}.ownerId`);
     if (legacyTerritory) {

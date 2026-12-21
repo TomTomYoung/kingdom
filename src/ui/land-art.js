@@ -1,3 +1,4 @@
+import { drawWater } from './water-art.js';
 import { palette, pixels } from './pixel.js';
 
 // Shadow, cut face, midtone, sunlit face, rim, glint. Stone is also exposed
@@ -13,6 +14,9 @@ const rocks={
   shale:palette('2a3041 384a61 516887 718ba1 91afbe c3dce3'),
 };
 const turf={
+  snow:palette('56758e 8cb2ca cce2eb d9edf2 eafaff fffff9'),
+  tundra:palette('454d49 65796b 879683 a3ae91 c7d0aa e4e0be'),
+  desert:palette('8d4726 bb713b e0a04e f1ba63 ffd889 fff0b9'),
   grass:palette('314b32 486632 679039 90b549 bcd85c e5f38a'),
   meadow:palette('504725 726628 9e9431 c0b440 e1d85f f8efa1'),
   scrub:palette('583f31 816233 9b7d39 b89947 dabc60 f7d879'),
@@ -31,7 +35,7 @@ const shade=(colors,n)=>colors[Math.max(0,Math.min(5,Math.floor(n)))];
 
 function paint(land,variant) {
   const {relief:r,geology:g,vegetation:v}=land;
-  const rock=rocks[g], grass=turf[v]||rock;
+  const rock=rocks[g], grass=turf[land.climate??v]||rock;
   const p=pixels(72,82), {dot,box,oval,line,poly}=p;
   const baseSeed=72123+variant*16651;
   let seed=baseSeed;
@@ -92,7 +96,17 @@ function paint(land,variant) {
     }
   }
   const streamX=y=>Math.round(36+skew+Math.sin((y+variant)*.16)*7);
-  if(r==='valley'||v==='reed') {
+  if(land.climate==='desert' || land.climate==='snow') {
+    for (let i=0;i<4;i++){
+      const y=18+14*i+rand(5),x=rand(30);
+      for(let u=0;u<40;u++){
+        const h=Math.round(Math.sin(u*Math.PI/40)*7);
+        box(grass[1],x+u,y-h,1,1+h);
+        box(grass[3],x+u,y-h,1,1+(h>>1));
+        dot(grass[5],x+u,y-h);
+      }
+    }
+  } else if(r==='valley'||v==='reed') {
     for(let y=8;y<74;y++) {
       const x=streamX(y),w=Math.round(Math.sin((y-8)*Math.PI/66)*(v==='reed'?11:6));
       if(w<1)continue;
@@ -298,7 +312,7 @@ export function depositIcon(id) {
 
 export function landSprite({land,q=0,r=0}) {
   const variant=(Math.imul(q,0x9e3779b1)^Math.imul(r,0x45d9f3b))>>>28;
-  const key=[land.relief,land.geology,land.vegetation,land.deposit,land.ley,variant].join('/');
+  const key=[land.relief,land.geology,land.vegetation,land.deposit,land.ley,land.climate,variant].join('/');
   if(!cache.has(key)){
     if(cache.size>=640)cache.delete(cache.keys().next().value);
     cache.set(key,paint(land,variant));
@@ -311,7 +325,9 @@ export function landPreview(tile) {
   const ctx=canvas.getContext('2d');
   ctx.beginPath();
   for(let i=0;i<6;i++)ctx.lineTo(36+38*Math.sin(Math.PI*i/3),41-38*Math.cos(Math.PI*i/3));
-  ctx.clip();ctx.drawImage(landSprite(tile),0,0);
+  ctx.clip();
+  if (tile.water) {ctx.translate(36,41);drawWater(ctx,tile);}
+  else ctx.drawImage(landSprite(tile),0,0);
   canvas.className='land-portrait';
   return canvas;
 }

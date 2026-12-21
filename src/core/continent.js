@@ -9,6 +9,7 @@ import { createParty } from '../models/party.js';
 import { initializeCityDefense } from '../models/city-defense.js';
 import { updateDerivedCapabilities } from '../models/kingdom.js';
 import { calculateCityYields } from '../systems/yield-system.js';
+import { shapeContinent } from '../world/watershed.js';
 import { Hex } from '../world/hex.js';
 
 const nations = [
@@ -96,5 +97,6 @@ export function createKingdomGame(seed=117,settings={}) {
     if (id===s.turnOrder[0]) s.chronicle=c;
     else s.unified.others[id]=c;
   }
+  shapeContinent(s);
   return s;
 }

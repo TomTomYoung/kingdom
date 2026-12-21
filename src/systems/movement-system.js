@@ -8,7 +8,9 @@ import { hasActiveUnits, occupiesMapTile } from '../models/party.js';
 
 const TERRAIN_MOVE_COST = Object.freeze({ plains: 1, grassland: 1, forest: 2, hills: 2, arcane: 1 });
 export function terrainMovementCost(tile) {
+  if (tile?.water) return tile.water==='ford' ? 2 : null;
   if (tile?.land) {
+    if (['snow','desert'].includes(tile.land.climate)) return 2;
     const v = vegetation[tile.land.vegetation];
     return relief[tile.land.relief].high || v.forest || v.slow ? 2 : 1;
   }
@@ -29,6 +31,8 @@ export function validatePartyPath(state, party, path) {
   let previous = Hex.fromKey(party.location); let cost = 0;
   for (const key of path) {
     const next = typeof key === 'string' && Object.hasOwn(state.world.tiles, key) && state.world.tiles[key];
+    if (next?.water==='river') return {ok:false,reason:'川は浅瀬から渡ってください'};
+    if (next?.water==='sea') return {ok:false,reason:'海には進入できません'};
     if (!next || next.terrainId === 'void') return { ok: false, reason: '進入できないタイルです' };
     if (previous.distance(Hex.fromKey(key)) !== 1) return { ok: false, reason: '移動経路が連続していません' };
     if (Object.values(state.parties).some((other) => other.id !== party.id && occupiesMapTile(other) && other.location === key)) return { ok: false, reason: '他のPartyが占有しています' };
@@ -72,7 +76,7 @@ export function planMarch(state, party, destination, { adjacent = false } = {}) 
     || !Object.hasOwn(state.world.tiles,destination)) return null;
   const blocked = new Set(Object.values(state.parties).filter(p => p.id !== party.id && occupiesMapTile(p)).map(p => p.location));
   const target=Hex.fromKey(destination);
-  if (!adjacent && (blocked.has(destination) || cityEntryError(state,party.ownerId,destination))) return null;
+  if (!adjacent && (state.world.tiles[destination].terrainId==='void' || blocked.has(destination) || cityEntryError(state,party.ownerId,destination))) return null;
   const first = { key:party.location, turn:1, left:party.movementRemaining, previous:null };
   const best = new Map([[first.key, first]]);
   const compare = (a,b)=>a.turn-b.turn || b.left-a.left;

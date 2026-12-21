@@ -193,7 +193,12 @@ export function siteError(state,city,id,key) {
   const tile = state.world.tiles[key];
   if (state.frontier?.foes.some(x=>x.key===key)) return '敵を討伐してから建設してください';
   if (!tile || tile.territoryCityId !== city.id || tile.cityId || tile.terrainId==='void' || isEntrance(state,key) || state.realms?.sites[key] || state.realms?.zones?.[key]) return '都市の空き領土を選んでください';
-  if (['港湾区','軍港区'].includes(id) && neighbors(state,key).length===6) return '沿岸（地図の外縁）が必要です';
+  if (['港湾区','軍港区'].includes(id)) {
+    const around=neighbors(state,key);
+    if (state.world.geographyVersion) {
+      if (!around.some(t=>t.water==='sea')) return '海に接する陸地が必要です';
+    } else if (around.length===6) return '沿岸（地図の外縁）が必要です';
+  }
   if (id==='迷宮開発区' && !neighbors(state,key).some(t=>isEntrance(state,t.key))) return '迷宮入口の隣が必要です';
   return null;
 }

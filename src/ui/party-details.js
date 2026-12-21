@@ -1,5 +1,5 @@
+import { landName } from '../world/land.js';
 import { ports } from '../systems/realm-catalog.js';
-import { RULESET } from '../core/ruleset.js';
 import { isActiveUnit } from '../models/party.js';
 import { revised } from '../systems/council.js';
 import { guardShare, isProtectionDisabled } from '../systems/damage-grid.js';
@@ -172,7 +172,7 @@ export function renderPartyDetails(root, state, party, viewerId, assets, actions
   }
   const summary = summarizeParty(state, party);
   const title = element('div', null, 'pd-title');
-  const terrain = RULESET.terrain[state.world.tiles[party.location].terrainId].name;
+  const terrain = landName(state.world.tiles[party.location]);
   const status = party.status === 'defeated' ? '敗北記録' : party.restOrder ? '休養中' : party.activationState === 'ended' ? '行動終了' : '活動中';
   const enemy = party.ownerId !== viewerId;
   title.append(element('strong', partyName(party)), element('b', (enemy ? '敵軍 · ' : '') + state.kingdoms[party.ownerId].name, enemy ? 'dusk' : 'dawn'),

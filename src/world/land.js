@@ -2,6 +2,7 @@
 // deposits are persisted. Never count the legacy map symbol as another yield.
 import { RULESET } from '../core/ruleset.js';
 import { SeededRng } from '../core/rng.js';
+import { climateAt } from './watershed.js';
 import { Hex } from './hex.js';
 
 const entry = (name, resource, yields, flags = {}) => ({ name, resource, yields, ...flags });
@@ -40,9 +41,21 @@ export const deposits = {
   fossil: entry('化石層', '化石', { science:1 }),
   crystal: entry('魔石鉱床', '魔石', { mana:1 }),
 };
+export const climates = {
+  snow: { name:'雪原', note:'積雪に覆われ、食料を産出しません。進入には移動力2が必要です。' },
+  tundra: { name:'ツンドラ', note:'草木がまばらです。食料は平地と谷底平野でのみ1を産出します。' },
+  desert: { name:'砂漠', note:'乾燥のため食料を産出しません。砂地への進入には移動力2が必要です。' },
+};
+export const waters = {
+  sea: { name:'海', note:'部隊は進入できません。隣接する陸地に港湾区・軍港区を建設できます。' },
+  river: { name:'川', note:'部隊は進入できません。川沿いの浅瀬で渡れます。' },
+  ford: { name:'浅瀬', note:'移動力2で川に入れる渡河地点です。領土の取得や都市建設はできません。' },
+};
 const ley = entry('霊脈', '霊力', { mana:2, religion:1 });
 export function sources(l) {
   const parts = [relief[l.relief], geology[l.geology], vegetation[l.vegetation]];
+  if (l.climate && l.climate!=='tundra' && parts[0].yields.food)
+    parts[0]={...parts[0],resource:'耕作不可',yields:{}};
   if (l.deposit) parts.push(deposits[l.deposit]);
   if (l.ley) parts.push(ley);
   return parts;
@@ -50,8 +63,9 @@ export function sources(l) {
 const totals = new Map();
 export function landYields(tile) {
   const l = tile.land;
+  if (tile.water) return RULESET.terrain.void.yields;
   if (!l) return RULESET.terrain[tile.terrainId].yields;
-  const key = [l.relief,l.geology,l.vegetation,l.deposit,l.ley].join('/');
+  const key = [l.relief,l.geology,l.vegetation,l.deposit,l.ley,l.climate].join('/');
   if (!totals.has(key)) {
     const y = { ...RULESET.terrain.void.yields };
     for (const part of sources(l)) for (const [id,n] of Object.entries(part.yields)) y[id] += n;
@@ -61,8 +75,12 @@ export function landYields(tile) {
 }
 export function landName(tile) {
   const l = tile.land;
-  return l ? [relief[l.relief].name,vegetation[l.vegetation].name,...(l.ley?['霊脈']:[])].join('・')
-    : RULESET.terrain[tile.terrainId].name;
+  if (tile.water) return waters[tile.water].name;
+  if (!l) return RULESET.terrain[tile.terrainId].name;
+  const parts=l.climate ? [climates[l.climate].name,relief[l.relief].name]
+    : [relief[l.relief].name,vegetation[l.vegetation].name];
+  if (l.ley) parts.push('霊脈');
+  return parts.join('・');
 }
 export function hasLand(tile, id) {
   const l = tile.land;
@@ -96,9 +114,11 @@ const covers = {
 };
 export function validLand(tile) {
   const l = tile.land;
-  return !!l && Object.keys(l).length===5 && typeof l.relief==='string' && Object.hasOwn(relief,l.relief)
+  const climate=!!l && Object.hasOwn(l,'climate');
+  return !!l && Object.keys(l).length===(climate?6:5) && typeof l.relief==='string' && Object.hasOwn(relief,l.relief)
     && typeof l.geology==='string' && Object.hasOwn(geology,l.geology)
-    && covers[l.relief].includes(l.vegetation) && typeof l.ley==='boolean'
+    && (climate ? (typeof l.climate==='string' && Object.hasOwn(climates,l.climate)
+      && l.vegetation===(l.climate==='tundra'?'scrub':'bare')) : covers[l.relief].includes(l.vegetation)) && typeof l.ley==='boolean'
     && (l.deposit===null || ores[l.geology].includes(l.deposit)) && tile.terrainId===symbol(l);
 }
 function place(tile, land) {
@@ -127,16 +147,24 @@ function regions(rng, tiles, choices, count) {
 
 export function generateLand(state, entrance, sacred = []) {
   const world = state.world, tiles = world.tiles;
-  const cells = Object.values(tiles).filter(t=>t.terrainId!=='void').sort((a,b)=>a.q-b.q || a.r-b.r);
+  const cells = Object.values(tiles).filter(t=>!t.water && t.terrainId!=='void').sort((a,b)=>a.q-b.q || a.r-b.r);
   const rng = new SeededRng(((state.seed ^ 0x61265ab9)>>>0)||1);
   const rock = regions(rng,cells,Object.keys(geology),32);
   const form = regions(rng,cells,[...Object.keys(relief),'plain','hills'],58);
   world.landVersion = 1;
+  const starts=Object.values(state.cities).map(city=>Hex.fromKey(city.centerHex));
   for (const t of cells) {
     if (state.crown && (t.q>0 || (!t.q && t.r>0))) continue;
     const g=rock(t), r=form(t);
     const l = { relief:r, geology:g, vegetation:rng.pick(covers[r]),
       deposit:rng.next()<0.18 ? rng.pick(ores[g]) : null, ley:rng.next()<0.11 };
+    if (world.geographyVersion && !starts.some(h=>h.distance(t)<=2)) {
+      const climate=climateAt(state,t);
+      if (climate) {
+        l.climate=climate;
+        l.vegetation=climate==='tundra'?'scrub':'bare';
+      }
+    }
     place(t,l);
     if (state.crown && (t.q || t.r)) place(tiles[new Hex(-t.q,-t.r).key],{...l});
   }
