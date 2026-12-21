@@ -1,3 +1,4 @@
+import { nationView, developmentOf } from './chronicle.js';
 import { performRealmAction } from '../systems/realm-actions.js';
 import { recordDeaths } from '../systems/realm-effects.js';
 import { discover, negotiate, commission } from '../systems/realms.js';
@@ -50,7 +51,7 @@ function cityFor(state, command) {
 
 function finishRound(state,events,turn){
   const start=events.length;
-  if(state.chronicle?.dungeon?.version===2)resolveDelegates(state,events);
+  if(!state.unified && state.chronicle?.dungeon?.version===2)resolveDelegates(state,events);
   for(let i=start;i<events.length;i++)events[i].turn=turn;
   state.phase='TURN_END';state.currentTurn++;
   processTurnEnd(state,events,turn);
@@ -65,7 +66,7 @@ export class RuleSystem {
     const city = command.payload?.cityId ? cityFor(state, command) : null;
     if (command.payload?.cityId && !city && ![COMMAND_TYPES.CAPTURE_CITY, COMMAND_TYPES.ATTACK_CITY].includes(command.type)) return reject('この都市を操作できません');
 
-    if (command.type !== COMMAND_TYPES.EXPEDITION && state.chronicle?.dungeon?.version===2) {
+    if (command.type !== COMMAND_TYPES.EXPEDITION && (state.unified || state.chronicle?.dungeon?.version===2)) {
       const p=command.payload;
       const parties=[p.partyId,p.attackerPartyId,p.defenderPartyId,p.sourcePartyId,p.targetPartyId];
       const units=[p.casterUnitId,p.targetUnitId,p.guardUnitId,p.settlerUnitId,...(Array.isArray(p.unitIds)?p.unitIds:[])];
@@ -83,7 +84,11 @@ export class RuleSystem {
       const reason = resolveAssault(state,command.payload,events);
       if (reason) return reject(reason);
     } else if (command.type === COMMAND_TYPES.EXPEDITION) {
-      const reason = resolveSortie(state,command.playerId,command.payload,events);
+      if (state.unified && command.payload.action==='survey' && !state.unified.origin) {
+        state.unified.origin={checkpoint:JSON.stringify({...state,commandLog:[],eventLog:[]}),
+          commandOffset:state.commandLog.length};
+      }
+      const reason = resolveSortie(nationView(state,command.playerId),command.playerId,command.payload,events);
       if (reason) return reject(reason);
     } else if (command.type === COMMAND_TYPES.START_TURN) {
       if (state.lastProcessedTurn === state.currentTurn) return reject('このターンは開始処理済みです');
@@ -240,6 +245,8 @@ export class RuleSystem {
       if (state.phase !== 'PLAYER_ACTION') return reject('行動フェーズではありません');
       const pending = pendingTurnTasks(state, command.playerId);
       if (pending.length) return reject(`未処理の行動が${pending.length}件あります。実行するか、項目ごとにスキップしてください`);
+      if (state.unified && developmentOf(state,command.playerId).dungeon)
+        resolveDelegates(nationView(state,command.playerId),events);
       events.push({ type: 'PlayerTurnEnded', turn: command.turn, playerId: command.playerId });
       const next=nextPlayerIndex(state), roundComplete=next===0;
       if (roundComplete && isCrown(state)) settleCrown(state, events);

@@ -111,9 +111,9 @@ export function validatePartyAttack(state, attacker, defender, attackType, optio
   if (!attacker || !defender || attacker.ownerId === defender.ownerId) return { ok: false, reason: '自国部隊と敵部隊を指定してください' };
   if (state.phase !== 'PLAYER_ACTION' || attacker.ownerId !== state.activePlayerId) return { ok: false, reason: '現在の手番ではありません' };
   if (!['melee', 'ranged'].includes(attackType)) return { ok: false, reason: '未対応の攻撃種別です' };
-  if (attacker.status !== 'active' || attacker.activationState === 'ended') return { ok: false, reason: '攻撃可能なPartyではありません' };
+  if (attacker.deployment || attacker.status !== 'active' || attacker.activationState === 'ended') return { ok: false, reason: '攻撃可能なPartyではありません' };
   if (attacker.attacksRemaining < 1) return { ok: false, reason: '攻撃回数が残っていません' };
-  if (defender.status !== 'active') return { ok: false, reason: '戦闘可能な敵Partyではありません' };
+  if (defender.deployment || defender.status !== 'active') return { ok: false, reason: '戦闘可能な敵Partyではありません' };
   const distance = Hex.fromKey(attacker.location).distance(Hex.fromKey(defender.location));
   if (distance < 1 || (attackType === 'melee' && distance > 1)) return { ok: false, reason: '攻撃射程外です' };
   const capable = participatingUnits(state, attacker, attackType, distance, checked.definition);

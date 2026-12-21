@@ -1,7 +1,7 @@
 import { forecastAssault } from '../systems/frontier-combat.js';
 import { runs, stranded } from '../systems/sorties.js';
 import { needsOrders, skipEffect } from '../systems/expedition-orders.js';
-import { allItems, isChronicle, tracks, active, knowledge } from './chronicle.js';
+import { developmentOf, nationView, allItems, isChronicle, tracks, active, knowledge } from './chronicle.js';
 import { RULESET } from './ruleset.js';
 import { ABILITIES, abilityAvailable } from './abilities.js';
 import { isActiveUnit, hasActiveUnits, occupiesMapTile } from '../models/party.js';
@@ -63,9 +63,10 @@ export function listTurnTasks(state, playerId = state.activePlayerId) {
     if (party.unitIds.some(id => neighbors.some(key => validateSplitParty(state, playerId, party.id, [id], key).ok))) actions.push('分割');
     add('party', party.id, `部隊 ${party.id}`, actions);
   }
-  for(const r of runs(state)) if(needsOrders(state,r)) {
+  const view=nationView(state,playerId);
+  for(const r of runs(view)) if(needsOrders(view,r)) {
     const what=stranded(r)?'救出':r.pending?'積荷整理':r.encounter?'遭遇':'探索';
-    add('expedition',r.partyId,'第'+r.partyId.split('-').at(-1)+'隊・地下'+r.floor+'階 '+what+'（保留で'+skipEffect(state,r)+'）',['迷宮']);
+    add('expedition',r.partyId,'第'+r.partyId.split('-').at(-1)+'隊・地下'+r.floor+'階 '+what+'（保留で'+skipEffect(view,r)+'）',['迷宮']);
   }
   for (const unit of units.filter(u => u.ownerId === playerId && !u.partyId && isActiveUnit(u))) {
     if (!parties.some(p => occupiesMapTile(p) && p.location === unit.location) && !cityEntryError(state, playerId, unit.location))
@@ -76,11 +77,11 @@ export function listTurnTasks(state, playerId = state.activePlayerId) {
     if (parties.some(p => validateCityBombardment(state, playerId, city.id, p.id).ok)) add('bombardment', city.id, `${city.name}の砲撃`, ['都市砲撃']);
   }
   if (isChronicle(state)) {
-    const c = state.chronicle;
+    const c = developmentOf(state,playerId);
     const idle = Object.keys(tracks).filter(t=>!active(c,t) && [...knowledge.values()].some(n=>n.track===t && !c.completed.includes(n.name)));
     if (idle.length) add('research', playerId, idle.map(t=>tracks[t]).join('・')+'を選択', ['発展図を開く']);
   }
-  if (state.kingdoms[playerId].research?.currentTechnologyId === null && Object.keys(RULESET.technologies).some(id => !researchSelectionError(state, playerId, id)))
+  if (!state.unified && state.kingdoms[playerId].research?.currentTechnologyId === null && Object.keys(RULESET.technologies).some(id => !researchSelectionError(state, playerId, id)))
     add('research', playerId, '王国の研究', ['研究対象を選択']);
   return tasks;
 }
@@ -120,7 +121,7 @@ export function validateTurnFlowSave(state) {
   for (const id of t.skipped) {
     if (typeof id !== 'string') fail();
     const colon = id.indexOf(':'), kind = id.slice(0, colon), entityId = id.slice(colon + 1);
-    const records = { expedition: state.chronicle?.dungeon?.runs, party: state.parties, unit: state.units, production: state.cities, bombardment: state.cities, research: state.kingdoms }[kind];
+    const records = { expedition: developmentOf(state,state.activePlayerId)?.dungeon?.runs, party: state.parties, unit: state.units, production: state.cities, bombardment: state.cities, research: state.kingdoms }[kind];
     if (!records || !Object.hasOwn(records, entityId)) fail();
     if ((kind === 'research' ? entityId : kind === 'expedition' ? state.parties[entityId]?.ownerId : records[entityId].ownerId) !== t.playerId) fail();
   }

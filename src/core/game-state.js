@@ -48,7 +48,7 @@ export function restoreGameState(json) {
   expandChronicle(value);
   migrateAndValidateSave(value);
   if (value.chronicle?.dungeon?.version===1) initializeDungeon(value);
-  else if (value.chronicle?.dungeon?.version===2) verifySortieReplay(value);
+  else if (value.unified?.origin || value.chronicle?.dungeon?.version===2) verifySortieReplay(value);
   return value;
 }
 

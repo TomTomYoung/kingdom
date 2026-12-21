@@ -1,3 +1,4 @@
+import { developmentOf } from '../core/chronicle.js';
 import { specialOrders } from '../systems/realm-actions.js';
 import { ports, landmarks, wonders, price, siteAt, buildingPool, patron, diplomacyError, projectError, term, owns, rewardText, siteName } from '../systems/realms.js';
 import { RULESET } from '../core/ruleset.js';
@@ -69,7 +70,7 @@ export function renderRealms(root,s,player,ui,{issue,focus,canAct}) {
   if (fx?.horses>=s.currentTurn) summary.append(el('p','軍馬　T'+fx.horses+'までの手番開始時に移動力＋1'));
   if (fx?.debt) summary.append(el('p','借入残高 金'+fx.debt+'　各決算で最大12返済'));
   if (fx?.intel>=s.currentTurn) for (const a of Object.values(s.kingdoms)) if (a.id!==player && a.cityIds.length)
-    summary.append(el('small',a.name+'　戦力'+a.derived.militaryPower+'　'+(a.research.completedTechnologyIds.map(id=>RULESET.technologies[id].name).join('・')||'研究なし')));
+    summary.append(el('small',a.name+'　戦力'+a.derived.militaryPower+'　'+((s.unified?developmentOf(s,a.id).completed:a.research.completedTechnologyIds.map(id=>RULESET.technologies[id].name)).join('・')||'研究なし')));
   for (const [cid,n] of Object.entries(s.realms.unrest??{})) if (k.cityIds.includes(cid))
     summary.append(el('p',s.cities[cid].name+'　独立危険度 '+n+'/5　人心10以上か隣接駐留で解消'));
 

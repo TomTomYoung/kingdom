@@ -1,3 +1,6 @@
+// Run the production start and cross-system flow before the archived scenarios.
+import './browser-unified.mjs';
+import { readScenarioFixture } from './legacy-fixtures.mjs';
 import { verifyPass } from './pass-browser.mjs';
 import { verifyPartyDetails } from './party-details.mjs';
 import { verifySoundRoom } from './crown-audio-browser.mjs';
@@ -23,7 +26,7 @@ const server = createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const target = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
     if (!target.startsWith(root)) throw new Error('outside root');
-    const bytes = await fs.readFile(target);
+    const bytes = await readScenarioFixture(target);
     response.writeHead(200, { 'Content-Type': mime[path.extname(target)] ?? 'application/octet-stream' }); response.end(bytes);
   } catch { response.writeHead(404); response.end(); }
 });

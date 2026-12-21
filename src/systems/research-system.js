@@ -13,6 +13,7 @@ const own = (records, id) => typeof id === 'string' && Object.hasOwn(records, id
 const definition = id => own(RULESET.technologies, id) ? RULESET.technologies[id] : null;
 
 export function researchSelectionError(state, playerId, technologyId) {
+  if (state.unified) return '発展図から研究を選択してください';
   if (!hasResearch(state)) return 'この保存では研究は利用できません。新規開始してください。';
   const kingdom = own(state.kingdoms, playerId) && state.kingdoms[playerId];
   if (!kingdom?.research) return '研究を操作できる王国がありません。';
@@ -64,7 +65,7 @@ export function applyResearch(state, kingdom, events) {
 }
 
 export function chooseResearchCommand(state, playerId, commandId) {
-  if (!hasResearch(state) || state.kingdoms[playerId]?.research.currentTechnologyId !== null) return null;
+  if (state.unified || !hasResearch(state) || state.kingdoms[playerId]?.research.currentTechnologyId !== null) return null;
   if (revised(state)) {
     const k = state.kingdoms[playerId];
     const order = k.stockpiles.popularSupport < 23 || k.cityIds.length > 1

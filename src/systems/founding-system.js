@@ -1,5 +1,5 @@
 import { reserved } from './frontier.js';
-import { districtAt, ruin } from '../core/chronicle.js';
+import { districtAt, isEntrance } from '../core/chronicle.js';
 import { isCrown, SITES } from './crown.js';
 import { RULESET } from '../core/ruleset.js';
 import { Hex } from '../world/hex.js';
@@ -16,7 +16,7 @@ export function validateCitySite(state, playerId, location, partyId = null) {
   if (state.realms?.sites[location]) return reject('自由都市・自然遺産には建設できません');
   if (reserved(state,location)) return reject('魔境や敵の占有地には建設できません');
   if (isCrown(state) && SITES.some(site => site.key === location)) return reject('聖域の中心には都市を建設できません');
-  if (state.chronicle && (location === ruin || districtAt(state, location))) return reject('区画・迷宮入口には建設できません');
+  if (state.chronicle && (isEntrance(state,location) || districtAt(state, location))) return reject('区画・迷宮入口には建設できません');
   const tile = Object.hasOwn(state.world.tiles, location) && state.world.tiles[location];
   if (!tile || !RULESET.founding.terrainIds.includes(tile.terrainId)) return reject('この地形には都市を建設できません');
   if (tile.ownerId !== null || tile.territoryCityId !== null || tile.cityId !== null) return reject('都市建設には未所有の土地が必要です');

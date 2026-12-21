@@ -1,7 +1,7 @@
 // A floor belongs to the realm. A run owns its orders and pack, never a copy
 // of a unit, HP, movement, or attacks. An occupied encounter lives on its run
 // until released to the floor (retreat or rescue).
-import { isChronicle, ruin } from '../core/chronicle.js';
+import { isChronicle, entranceOf } from '../core/chronicle.js';
 import { SeededRng } from '../core/rng.js';
 import { occupiesMapTile } from '../models/party.js';
 import { Hex } from '../world/hex.js';
@@ -18,7 +18,7 @@ export const defaultOrders = () => ({mode:'manual',route:[],partner:0,priority:2
 export const floorOf = (state,r) => state.chronicle.dungeon.floors[r.floor];
 export const occupant = (state,r,i) => runs(state).find(x=>x.floor===r.floor&&x.room===i&&x.encounter);
 export function capacity(state) {
-  const facilities=Object.values(state.cities).flatMap(c=>c.buildings);
+  const facilities=Object.values(state.cities).filter(c=>!state.unified||c.ownerId===state.chronicle.ownerId).flatMap(c=>c.buildings);
   return 2+Number(facilities.includes('入口管理所'))+Number(facilities.includes('地下輸送路'));
 }
 export function supplies(state,r) {
@@ -58,8 +58,8 @@ function start(state,party,floor) {
 // Keep history out of it. Logs remain at their original public locations.
 export function initializeDungeon(state) {
   const c=state.chronicle,old=c.dungeon;
-  const checkpoint=JSON.stringify({...state,commandLog:[],eventLog:[]});
-  const d=c.dungeon={version:2,checkpoint,commandOffset:state.commandLog.length,eventOffset:state.eventLog.length,
+  const checkpoint=state.unified?'':JSON.stringify({...state,commandLog:[],eventLog:[]});
+  const d=c.dungeon={version:2,checkpoint,commandOffset:state.commandLog.length,eventOffset:state.unified?0:state.eventLog.length,
     next:1,runs:{},lastOrders:{},visits:{},floors:{},queue:[],receipts:[],cleared:old?.cleared??0,relics:old?.relics??[]};
   if(old?.run){
     const o=old.run, r=start(state,state.parties[o.partyId],o.floor),f=d.floors[o.floor];
@@ -167,9 +167,9 @@ export function deploymentTiles(state,entry) {
   if(entry.turn>=state.currentTurn)return [];
   const p={...state.parties[entry.partyId],deployment:null,activationState:'ready'};
   p.movementRemaining=p.movementMaximum;
-  const hex=Hex.fromKey(ruin),tiles=Array.from({length:6},(_,i)=>hex.neighbor(i).key)
+  const hex=Hex.fromKey(entranceOf(state)),tiles=Array.from({length:6},(_,i)=>hex.neighbor(i).key)
     .filter(key=>validatePartyPath(state,p,[key]).ok);
-  if(!Object.values(state.parties).some(o=>occupiesMapTile(o)&&o.location===ruin)) tiles.unshift(ruin);
+  if(!Object.values(state.parties).some(o=>occupiesMapTile(o)&&o.location===entranceOf(state))) tiles.unshift(entranceOf(state));
   return tiles;
 }
 export function creditExpeditions(state,events){
@@ -188,8 +188,8 @@ export function closeFloors(state,events){
   const d=state.chronicle?.dungeon;
   if(d?.version!==2)return;
   for(const key of Object.keys(d.floors))if(!runs(state).some(r=>r.floor===Number(key)))delete d.floors[key];
-  if(d.queue.length&&!Object.values(state.parties).some(p=>occupiesMapTile(p)&&p.location===ruin))
-    place(state,d.queue[0],ruin,events);
+  if(d.queue.length&&!Object.values(state.parties).some(p=>occupiesMapTile(p)&&p.location===entranceOf(state)))
+    place(state,d.queue[0],entranceOf(state),events);
 }
 const integer=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
@@ -232,7 +232,7 @@ function execute(state,party,p,events,auto){
     if(err)return err;
     if(action==='survey'&&!d){
       initializeDungeon(state);
-      events.push({type:'DungeonDiscovered',partyId,tileKey:ruin});return;
+      events.push({type:'DungeonDiscovered',partyId,tileKey:entranceOf(state)});return;
     }
     if(action!=='enter'||!d||!integer(target,1,floorLimit(c)))return '調査済みの入口から開通した階を選んでください';
     if(runs(state).length>=capacity(state))return '遠征枠が満員です';

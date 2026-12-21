@@ -1,3 +1,4 @@
+import { developmentOf } from '../core/chronicle.js';
 import { flagColor } from './atlas.js';
 import { isActiveUnit, occupiesMapTile } from '../models/party.js';
 
@@ -34,7 +35,7 @@ export function renderContinent(root,state,focus) {
       element('span',button.disabled?'滅亡':k.cityIds.length+'都市　'+parties.length+'部隊　'+units.length+'人　HP '+units.reduce((n,u)=>n+u.currentHp,0)));
     if (!button.disabled) {
       const cities=k.cityIds.map(cid=>state.cities[cid]);
-      button.append(element('small',cities.map(c=>c.name).join('・')+'　研究 '+k.research.completedTechnologyIds.length+'/3'));
+      button.append(element('small',cities.map(c=>c.name).join('・')+(state.unified?'　発展 '+developmentOf(state,id).completed.length+'/90':'　研究 '+k.research.completedTechnologyIds.length+'/3')));
       button.onclick=()=>focus(cities[0].centerHex);
     }
     root.append(button);

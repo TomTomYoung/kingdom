@@ -1,3 +1,6 @@
+import { initialChronicle } from './chronicle.js';
+import { siteAt } from '../systems/realm-catalog.js';
+import { distance, inWaste, enableFrontier } from '../systems/frontier.js';
 import { enableRealms } from '../systems/realms.js';
 import { createInitialGameState, addKingdom } from './game-state.js';
 import { initializeUnitAbilities } from './abilities.js';
@@ -6,7 +9,6 @@ import { createParty } from '../models/party.js';
 import { initializeCityDefense } from '../models/city-defense.js';
 import { updateDerivedCapabilities } from '../models/kingdom.js';
 import { calculateCityYields } from '../systems/yield-system.js';
-import { enableFrontier } from '../systems/frontier.js';
 import { Hex } from '../world/hex.js';
 
 const nations = [
@@ -77,4 +79,22 @@ export function createContinentGameState(seed=117,{radius=18,count=4,atlas='draw
   s.scenarioObjective={type:'control-cities',participantIds:[...s.turnOrder],turnLimit:120};
   s.gameResult=null;
   return enableRealms(enableFrontier(s),atlas);
+}
+
+// One ruleset for all new games. Choose the entrance after the atlas has
+// placed its multi-hex landmarks. It is always two steps from its capital.
+export function createKingdomGame(seed=117,settings={}) {
+  const s=createContinentGameState(seed,{atlas:'all',...settings});
+  s.unified={version:1,others:{}};
+  for (const id of s.turnOrder) {
+    const k=s.kingdoms[id], center=s.cities[k.cityIds[0]].centerHex;
+    const tile=Hex.range(Hex.fromKey(center),2).map(h=>s.world.tiles[h.key])
+      .find(t=>t && distance(center,t.key)===2 && t.terrainId!=='void' && !siteAt(s,t.key) && !inWaste(s,t.key));
+    if (!tile) throw Error('迷宮入口の配置に失敗しました');
+    tile.terrainId='arcane';
+    const c={...initialChronicle(),ownerId:id,entrance:tile.key};
+    if (id===s.turnOrder[0]) s.chronicle=c;
+    else s.unified.others[id]=c;
+  }
+  return s;
 }

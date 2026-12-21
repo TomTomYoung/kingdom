@@ -1,7 +1,7 @@
 import { actionNames } from '../systems/realm-actions.js';
 import { siteName, wonders, wonderShare, siteAt, siteKey } from '../systems/realms.js';
 import { getCityTerritoryTiles } from '../systems/city-territory.js';
-import { createContinentGameState } from '../core/continent.js';
+import { createContinentGameState, createKingdomGame } from '../core/continent.js';
 import { ContinentRunner } from './continent-runner.js';
 import { renderRealms } from './realms-panel.js';
 import { renderContinent } from './continent-panel.js';
@@ -78,8 +78,11 @@ let awards = null;
 const audio = new GameAudio(assets, { storage, onStatus: (text) => { $('#audio-status').textContent = text; } });
 const runner=new ContinentRunner();
 const fieldSize=()=>Number($('#field-size').value);
+// The old scenario picker is provided only by the isolated QA fixtures.
+const scenarioPicker = $('#game-mode');
+const modePicker = scenarioPicker ?? {value:'continent'};
 const factories = {
-  continent: seed => createContinentGameState(seed,{radius:fieldSize(),count:Number($('#nation-count').value),atlas:$('#realm-mode').value}),
+  continent: seed => (scenarioPicker ? createContinentGameState : createKingdomGame)(seed,{radius:fieldSize(),count:Number($('#nation-count').value),atlas:$('#realm-mode').value}),
   'ai-conquest': createAiConquestGameState, 'ai-reinforcements': createAiReinforcementGameState,
   'ai-skirmish': createAiSkirmishGameState, 'two-cities': createTwoCityGameState,
   'ranged-duel': createRangedDuelGameState, duel: createDuelGameState, settlement: createSettlementGameState,
@@ -98,18 +101,29 @@ function newGame(mode = 'single', entrance = false) {
   $('#land-view').value='natural';
   return RuleSystem.execute(initial, controller.startTurn(initial)).state;
 }
-const modePicker = $('#game-mode');
-modePicker.value = initialMode(window.location?.search ?? '');
+if (scenarioPicker) modePicker.value = initialMode(window.location?.search ?? '');
 const params = new URLSearchParams(window.location.search);
 if (Object.hasOwn(LEVELS, params.get('level'))) $('#difficulty').value = params.get('level');
 if (/^[1-9]\d{0,5}$/.test(params.get('seed'))) $('#battle-seed').value = params.get('seed');
 if (params.get('edition') === '1') $('#crown-edition').value = '1';
-landMode.value = params.get('land') === 'classic' ? 'classic' : 'layers';
+landMode.value = scenarioPicker && params.get('land') === 'classic' ? 'classic' : 'layers';
 $('#land-seed').value=$('#battle-seed').value;
 if (['chronicle','continent'].includes(modePicker.value) && ['18','24'].includes(params.get('radius'))) $('#field-size').value=params.get('radius');
-if (['classic','all'].includes(params.get('atlas'))) $('#realm-mode').value=params.get('atlas');
+if (!scenarioPicker) {
+  $('#rematch').hidden=$('#new-front').hidden=true;
+  $('#setup-crown').textContent='新規ゲームの設定';
+  landMode.hidden = $('label[for="land-mode"]').hidden = true;
+  $('#field-size').options[0].hidden = true;
+  $('#realm-mode').querySelector('[value="classic"]').hidden = true;
+  $('#realm-mode').value = params.get('atlas')==='draw'?'draw':'all';
+} else if (['classic','all'].includes(params.get('atlas'))) $('#realm-mode').value=params.get('atlas');
 if (params.get('nations')==='6') $('#nation-count').value='6';
 const describeMode = () => {
+  if (!scenarioPicker) {
+    landMode.value='layers';
+    modePicker.value='continent';
+    if ($('#realm-mode').value==='classic') $('#realm-mode').value='all';
+  }
   const continent=modePicker.value==='continent';
   $('#size-controls').hidden=!continent && modePicker.value!=='chronicle';
   $('#nation-controls').hidden=!continent;
@@ -118,7 +132,9 @@ const describeMode = () => {
   $('#parallel-start').hidden=modePicker.value!=='chronicle';
   $('#land-settings').hidden = modePicker.value==='crown' || !useLayers() && !continent;
   $('#load').textContent = modePicker.value==='chronicle' ? '年代記をロード' : 'ロード';
-  $('#crown-settings').hidden = modePicker.value !== 'crown'; $('#mode-description').textContent = modePicker.value === 'crown' && $('#crown-edition').value === '1'
+  $('#crown-settings').hidden = modePicker.value !== 'crown'; $('#mode-description').textContent = !scenarioPicker
+  ? '「研究」で研究・魔力・文化の目標を選び、「総覧」で兵種・区画・施設を確認できます。全都市制圧か魔王討伐で勝利です。'
+  : modePicker.value === 'crown' && $('#crown-edition').value === '1'
   ? '初版は名声24、全都市制圧、魔王討伐で勝利。名声6・12・18で王印を獲得します。' : scenarios[modePicker.value]; };
 modePicker.onchange = landMode.onchange = $('#crown-edition').onchange = describeMode;
 describeMode();
@@ -184,7 +200,17 @@ const formationPanel = new FormationPanel($('#formation'), assets, {
 });
 
 const chroniclePanel = new ChroniclePanel($('#research-panel'), (type,payload,notice) =>
+  type==='AdvanceChronicle' && state.unified ? finishKingdomTurn() :
   run(command(type,controller.playerId,state.currentTurn,payload,controller.nextId(state)),notice), selectCity);
+function finishKingdomTurn() {
+  if (!canAct()) return {ok:false,reason:'他国の行動が終わるまでお待ちください。'};
+  $('#skip-rest').onclick();
+  return run(controller.endTurn(state),'他国が行動中です');
+}
+$('#open-catalogue').onclick = () => {
+  hud.open('research');
+  chroniclePanel.switchTab(state,currentCity(),'list');
+};
 const researchPanel = new ResearchPanel($('#research-panel'), {
   onSelect: id => {
     const result = run(controller.selectResearch(state, id), id === null ? '研究を一時停止しました。途中進捗と未配分の科学は保持します。' : '研究対象を設定しました。全プレイヤーの行動後のターン精算で科学を配分します。');
@@ -398,7 +424,14 @@ function scheduleAi() {
     runner.run(state,owner=>{
       $('#active-kingdom').textContent=state.kingdoms[owner].name+'が行動中';
     },result=>{
-      try { applyResult(result,result.command,aiActionMessage(result)); }
+      try {
+        if (state.unified) {
+          const before=state.chronicle.completed;
+          const learned=result.state.chronicle.completed.filter(name=>!before.includes(name));
+          chroniclePanel.message='第'+result.state.currentTurn+'ターン'+(learned.length?'　習得 '+learned.join('・'):'');
+        }
+        applyResult(result,result.command,aiActionMessage(result));
+      }
       catch (error) { stop(error.message); }
     },stop);
     return;
@@ -499,7 +532,7 @@ function renderScenario() {
     $('#scenario-title').textContent=aiError?'AIを停止しました':'大陸争覇';
     $('#scenario-detail').textContent=aiError??'全都市を制圧すると勝利。自国の都市をすべて失うと敗北。第120ターン終了で引き分けです。';
   }
-  if (!result && state.frontier && !state.chronicle) $('#scenario-detail').textContent+=' 「討伐」で魔王を倒しても勝利。';
+  if (!result && state.frontier && (!state.chronicle || state.unified)) $('#scenario-detail').textContent+=' 「討伐」で魔王を倒しても勝利。';
   $('#ai-resume').hidden = !aiError || !isAiTurn();
 }
 function reject(message) { show(message); void audio.play('se-ui-error'); }
@@ -756,8 +789,9 @@ function render() {
   nextWork = projectedCity?.workedTiles ?? [];
   renderCityDetails(projectedCity);
   document.body.classList.toggle('chronicle',!!state.chronicle);
-  $('#save').textContent = state.chronicle ? '年代記をセーブ' : 'セーブ';
-  $('#hud-view-select').querySelector('[value="research"]').textContent = state.chronicle ? '年代記　発展・建設・迷宮' : '研究';
+  $('#open-catalogue').hidden = !state.chronicle || !city;
+  $('#save').textContent = state.chronicle && !state.unified ? '年代記をセーブ' : 'セーブ';
+  $('#hud-view-select').querySelector('[value="research"]').textContent = state.unified ? '研究・魔力・文化／建設・迷宮' : state.chronicle ? '年代記　発展・建設・迷宮' : '研究';
   if (state.chronicle) { if (hud.view === "research") chroniclePanel.render(state,city); }
   else {
     $('#research-panel').onclick=null;
@@ -1038,6 +1072,20 @@ $('#next-party').onclick = () => {
 };
 $('#end-turn').onclick = () => run(controller.endTurn(state), () => `${state.kingdoms[state.activePlayerId].name}の手番です（ターン ${state.currentTurn}）`);
 const slotFor=mode=>mode==='continent'?'kingdom-continent-v1':mode==='chronicle'?'kingdom-chronicle-v1':'kingdom-m1-save';
+const slotOf=s=>s.unified?'kingdom-unified-v1':slotFor(s.scenarioId);
+function refreshSlots(selected) {
+  if (scenarioPicker) return;
+  const slot=$('#save-slot');
+  slot.options.length=1;
+  try {
+    for (const [id,label] of [['continent','大陸争覇'],['chronicle','年代記'],['single','旧セーブ']]) {
+      if (storage?.getItem(slotFor(id))) slot.add(new Option(label+'（以前のルール）',slotFor(id)));
+    }
+  } catch { /* browser storage disabled */ }
+  $('#slot-controls').hidden=slot.options.length===1;
+  if(selected) slot.value=selected;
+}
+refreshSlots();
 function lockStorage(locked) {
   for (const id of ['#save','#load','#continue-crown']) $(id).disabled=locked;
 }
@@ -1048,14 +1096,15 @@ $('#save').onclick = async () => {
     if (!storage) throw new Error();
     const raw=serializeGameState(packChronicle(snapshot));
     const data=snapshot.world.radius>10 ? await compressSave(raw) : raw;
-    storage.setItem(slotFor(snapshot.scenarioId),data);
+    storage.setItem(slotOf(snapshot),data);
+    refreshSlots(slotOf(snapshot));
     show('ブラウザへセーブしました'); void audio.play('se-save');
   } catch { reject('セーブできませんでした。ブラウザの空き容量と保存設定を確認してください。'); }
   finally { lockStorage(false); }
 };
 try { $('#continue-crown').hidden = !storage?.getItem('kingdom-crown-auto'); } catch { /* storage disabled */ }
 $('#continue-crown').onclick = () => loadSave('kingdom-crown-auto');
-$('#load').onclick = () => loadSave(slotFor(modePicker.value));
+$('#load').onclick = () => loadSave(scenarioPicker?slotFor(modePicker.value):$('#save-slot').value);
 async function loadSave(slot) {
   let save;
   const generation=aiGeneration;
@@ -1088,10 +1137,10 @@ async function loadSave(slot) {
     }
     if (isCrown(restored)) { $('#crown-edition').value = restored.crown.version; $('#difficulty').value = restored.crown.level; $('#battle-seed').value = restored.seed; }
     hud.close(false); contextKind = 'city'; cancelAi(); directing = null; state = restored; chroniclePanel.reset(); controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; modePicker.value = Object.hasOwn(factories, state.scenarioId) ? state.scenarioId : state.turnOrder.length > 1 ? 'duel' : 'single'; selectedPartyId = null; selectedUnitId = null; selectedTileKey = homeLocation(); hoveredKey = null;
-    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render(); map.focus(selectedTileKey); describeMode(); if(runs(state).length||state.chronicle?.dungeon?.queue.length)openExpeditions();else if (state.chronicle) hud.open('research'); show(state.world.landVersion ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
+    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render(); map.focus(selectedTileKey); describeMode(); if(runs(state).length||state.chronicle?.dungeon?.queue.length)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research'); show(state.world.landVersion || !scenarioPicker ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
   } catch (error) { state = before; ({ selectedCityId, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, selectedEnemyId, contextKind } = selection); controller.playerId = selection.playerId; render(); reject(error.message || 'セーブをロードできませんでした'); }
 };
-$('#reset').onclick = () => restart(false);
+$('#reset').onclick = () => { if (!scenarioPicker) describeMode(); restart(false); };
 $('#parallel-start').onclick = () => {
   modePicker.value='chronicle';landMode.value='layers';$('#land-seed').value=117;
   restart(true);
@@ -1104,12 +1153,12 @@ function restart(parallel) {
     reject('戦場番号には1から999999の整数を入れてください。'); return;
   }
   awards = null; destinations.clear(); effects.clear(); audio.stop(); $('#achievement').hidden = true;
-  hud.close(false); contextKind = 'party'; cancelAi(); guiding = true; directing = null; describeMode(); state = parallel?prepareExpedition(newGame('chronicle',true),true):newGame($('#game-mode').value); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; selectedPartyId = 'party-1'; selectedUnitId = 'unit-1'; selectedTileKey = state.parties[selectedPartyId].location; hoveredKey = null;
+  hud.close(false); contextKind = 'party'; cancelAi(); guiding = true; directing = null; describeMode(); state = parallel?prepareExpedition(newGame('chronicle',true),true):newGame(modePicker.value); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; selectedPartyId = 'party-1'; selectedUnitId = 'unit-1'; selectedTileKey = state.parties[selectedPartyId].location; hoveredKey = null;
   reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render();
   map.focus(isCrown(state) && window.innerWidth >= 850 ? '0,0,0' : selectedTileKey);
   chroniclePanel.reset();
   if(parallel){openExpeditions();show('2隊が入場しました。各隊を選び、隣の部屋へ進みましょう。');return}
-  if (state.chronicle) hud.open('research');
+  if (state.chronicle && !state.unified) hud.open('research');
   show(state.scenarioId==='continent' ? '大陸争覇　'+state.turnOrder.length+'か国。「大陸情勢」で他国の位置と兵力を確認できます。' : state.chronicle ? '年代記を開始。三つの分野で行き先を選びます。' : isCrown(state) ? (revised(state) ? '聖域を選んで進軍。王冠戦を開いて国是を選べます。' : '聖域に部隊を置き、隣接マスを含む兵の合計HPで敵を上回れば得点です。') : state.scenarioId === 'ai-conquest' ? '都市争奪戦を開始しました。敵都市の城壁と耐久を0にし、中心へ部隊を進めて都市占領を実行します。全都市制圧または魔王討伐で勝利です。' : state.scenarioId === 'ai-reinforcements' ? 'AIとの増援戦を開始しました。AIは国庫の範囲で兵を生産・購入し、増援部隊を編成します。敵の全活動部隊を撃破すると勝利です。' : state.scenarioId === 'ai-skirmish' ? 'AIとの遭遇戦を開始しました。敵の全活動部隊を撃破すると勝利です。ターン終了でAIが行動します。' : state.scenarioId === 'settlement' ? '開拓者と護衛で開始しました。部隊を既存都市から4ヘクス以上離れた未所有の土地へ移動し、移動力を1以上残して都市を建設してください。' : state.scenarioId === 'two-cities' ? '二都市の運営を開始しました。操作都市を切り替えると、生産・購入・領土取得の対象が変わります。' : state.turnOrder.length > 1 ? '二国対戦を開始しました。敵部隊を選んで攻撃できます。ターン終了で操作する王国を交代します。' : '331セルの新規マップで開始しました。最初の部隊を操作できます。'); void audio.play('se-turn-start');
 };
 $('#ai-resume').onclick = () => { aiError = null; render(); scheduleAi(); };
@@ -1183,6 +1232,7 @@ $('#danger').onclick = () => {
 };
 function replayCrown(same) {
   if (!isCrown(state) || !state.gameResult) return;
+  if (!scenarioPicker) return hud.open('menu');
   modePicker.value = 'crown';
   if (same) landMode.value = state.world.landVersion ? 'layers' : 'classic';
   $('#crown-edition').value = state.crown.version;
@@ -1193,6 +1243,7 @@ function replayCrown(same) {
 $('#rematch').onclick = () => replayCrown(true);
 $('#new-front').onclick = () => replayCrown(false);
 $('#setup-crown').onclick = () => {
+  if (!scenarioPicker) return hud.open('menu');
   modePicker.value = 'crown'; describeMode(); hud.open('menu');
   $('#difficulty').focus({ preventScroll:true });
 };
@@ -1246,9 +1297,9 @@ document.addEventListener('keydown', event => {
 updateAudioControls(); render();
 if(state.scenarioId==='continent') {
   map.focus(selectedTileKey);
-  show('大陸争覇　全都市制圧または魔王討伐で勝利。「大陸情勢」で各国の位置を確認できます。');
+  show(state.unified?'「研究」で研究・魔力・文化の目標を選べます。全都市制圧か魔王討伐で勝利です。':'大陸争覇　全都市制圧または魔王討伐で勝利。「大陸情勢」で各国の位置を確認できます。');
 }
-if(atEntrance)openExpeditions();else if (state.chronicle) hud.open('research');
+if(atEntrance)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research');
 if (isCrown(state)) {
   show((revised(state) ? '聖域を選んで進軍。王冠戦を開いて国是を選べます。' : '聖域に部隊を置き、隣接マスを含む兵の合計HPで敵を上回れば得点です。'));
   if (window.innerWidth < 650) map.focus(selectedTileKey);

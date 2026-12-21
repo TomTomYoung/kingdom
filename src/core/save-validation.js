@@ -300,7 +300,7 @@ export function migrateAndValidateSave(state) {
   }
   if (['ai-reinforcements', 'ai-conquest'].includes(state.scenarioId)) check(Object.values(state.kingdoms).some(kingdom => kingdom.controllerType === 'ai' && kingdom.aiPolicy === 'reinforcements'), 'scenario.aiPolicy');
   validateChronicle(state);
-  if (layered && state.chronicle) check(tiles[ruin]?.land?.ley,'迷宮入口の霊脈');
+  if (layered && state.chronicle && !state.unified) check(tiles[ruin]?.land?.ley,'迷宮入口の霊脈');
   for (const city of Object.values(state.cities)) if (Object.hasOwn(city,'priorityTiles')) {
     ids(city.priorityTiles,'priorityTiles');
     check(layered && city.priorityTiles.length <= city.population,'priorityTiles');

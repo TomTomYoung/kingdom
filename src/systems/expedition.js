@@ -1,4 +1,4 @@
-import { isChronicle, knowledge, ruin, allItems } from '../core/chronicle.js';
+import { isChronicle, knowledge, entranceOf, allItems } from '../core/chronicle.js';
 import { SeededRng } from '../core/rng.js';
 import { isActiveUnit, FORMATION_SLOTS } from '../models/party.js';
 import { updateDerivedCapabilities } from '../models/kingdom.js';
@@ -41,8 +41,9 @@ export function frontier(run) {
 }
 export function entryError(state,party) {
   if (!state.chronicle.completed.includes('狩猟団')) return '文化の「狩猟団」を習得してください';
+  if (party.levy) return '徴兵隊は契約期間があるため遠征できません';
   if (party.deployment) return 'すでに遠征中か復帰待ちです';
-  if (party.location!==ruin) return '地上の入口まで進んでください';
+  if (party.location!==entranceOf(state)) return '地上の入口まで進んでください';
   if (party.activationState!=='ready' || !party.attacksRemaining || party.restOrder) return '次のターンに行動できます';
   if (!fighters(state,party).length) return 'HPが2以上の戦闘員が必要です。休養か補充を行ってください';
 }
@@ -192,7 +193,7 @@ export function resolveLegacyExpedition(state,playerId,p,events) {
     if (action==='survey' && !c.dungeon) {
       c.dungeon={version:1,cleared:0,relics:[],run:null};
       state.rng.expedition=new SeededRng(expeditionSeed(state.seed)).toJSON();
-      events.push({type:'DungeonDiscovered',partyId,tileKey:ruin});
+      events.push({type:'DungeonDiscovered',partyId,tileKey:entranceOf(state)});
       return;
     }
     if (action==='enter') return enter(state,party,target,events);

@@ -1,7 +1,7 @@
 import { citadelSite, stageHp, stages, frontierTarget, inWaste } from '../systems/frontier.js';
 import { occupiesMapTile } from '../models/party.js';
 import { SITES } from '../systems/crown.js';
-import { ruin, districtAt } from './chronicle.js';
+import { isEntrance, districtAt } from './chronicle.js';
 
 export function validateFrontier(s) {
   const check=ok=>{ if (!ok) throw Error('セーブデータが不正です: frontier'); };
@@ -15,7 +15,7 @@ export function validateFrontier(s) {
     return;
   }
   check(f?.version===1 && ['chronicle','ai-conquest','crown','continent'].includes(s.scenarioId));
-  check(s.chronicle ? s.scenarioObjective?.type==='demon-king' : s.scenarioObjective?.type==='control-cities');
+  check(s.chronicle && !s.unified ? s.scenarioObjective?.type==='demon-king' : s.scenarioObjective?.type==='control-cities');
   const site=citadelSite(s);
   check(f.castle===site.castle && f.vault===site.vault && valid(f.serial,0) && valid(f.era,1,s.chronicle?10:3));
   check(valid(f.nextBand,1) && valid(f.nextNest,1));
@@ -26,7 +26,7 @@ export function validateFrontier(s) {
     check(typeof x.key==='string' && Object.hasOwn(s.world.tiles,x.key));
     const tile=s.world.tiles[x.key];
     check(!tile.cityId && tile.terrainId!=='void' && !inWaste(s,x.key));
-    check(!(s.crown && SITES.some(t=>t.key===x.key)) && !(s.chronicle && (ruin===x.key || districtAt(s,x.key))));
+    check(!(s.crown && SITES.some(t=>t.key===x.key)) && !(s.chronicle && (isEntrance(s,x.key) || districtAt(s,x.key))));
     check(['band','beast','nest'].includes(x.kind) && valid(x.era,1,f.era));
     if (x.special!==undefined || x.lure!==undefined) check(s.realms?.version===2 && x.kind==='beast' &&
       ['骨竜','亡者','大地の巨獣'].includes(x.special) && (x.lure===undefined || x.special==='大地の巨獣' && s.cities[x.lure]?.id===x.lure));

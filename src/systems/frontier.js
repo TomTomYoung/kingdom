@@ -3,7 +3,7 @@ import { updateDerivedCapabilities } from '../models/kingdom.js';
 import { Hex } from '../world/hex.js';
 import { SeededRng } from '../core/rng.js';
 import { RULESET } from '../core/ruleset.js';
-import { knowledge, neighbors, ruin, allUnits, districtAt } from '../core/chronicle.js';
+import { developmentOf, knowledge, neighbors, ruin, allUnits, districtAt } from '../core/chronicle.js';
 import { isActiveUnit, occupiesMapTile } from '../models/party.js';
 import { SITES } from './crown.js';
 
@@ -48,7 +48,7 @@ export function citadelSite(s) {
 }
 
 export function worldEra(s) {
-  if (s.chronicle) return Math.max(1,...s.chronicle.completed.map(n=>knowledge.get(n).era));
+  if (s.chronicle) return Math.max(1,...s.turnOrder.flatMap(id=>developmentOf(s,id).completed.map(n=>knowledge.get(n).era)));
   // The two short wars use the original three-technology tree.
   return Math.max(...Object.values(s.kingdoms).map(k=>{
     const done = k.research?.completedTechnologyIds ?? [];
@@ -70,16 +70,20 @@ export function passage(s,party) {
   if (party?.levy?.guide) return '共同遠征隊';
   const army = soldiers(s,party);
   if (s.chronicle) {
-    if (s.chronicle.completed.includes('広域結界')) return '広域結界';
-    if (s.chronicle.completed.includes('近代医学')) return '近代医学';
+    const tech=developmentOf(s,party?.ownerId).completed;
+    if (tech.includes('広域結界')) return '広域結界';
+    if (tech.includes('近代医学')) return '近代医学';
     if (army.some(u=>u.currentHp>=50 && Math.max(u.meleeStrength,u.rangedStrength,u.magicStrength)>=35)) return '精鋭の護衛';
-  } else {
+  }
+  if (!s.chronicle || s.unified) {
     if (s.kingdoms[party?.ownerId]?.research?.completedTechnologyIds.includes('engineering')) return '工学';
     if (army.some(u=>u.typeId==='ballista') && army.reduce((n,u)=>n+u.currentHp,0)>=450) return '重装部隊';
   }
   return null;
 }
-export const gateText = s => s.chronicle
+export const gateText = s => s.unified
+  ? '工学・広域結界・近代医学のいずれか、弩砲を含む戦闘員の合計HP450以上、または攻撃能力35以上かつHP50以上の精鋭'
+  : s.chronicle
   ? '広域結界か近代医学を習得、または近接・遠隔・魔力のいずれかが35以上でHP50以上の兵を同行'
   : '工学を習得、または弩砲を含む戦闘員の合計HP450以上';
 export function frontierEntryError(s,p,key,from=p?.location) {
@@ -107,7 +111,7 @@ export function frontierEntryError(s,p,key,from=p?.location) {
 // allowance for each of three notional opponents, including walled cities.
 export function resistance(s,ownerId) {
   const d = RULESET.cityDefense;
-  if (s.chronicle) return 3*(RULESET.aiRecruitment.maxCombatUnits*RULESET.unitTypes.warrior.maxHp+
+  if (s.chronicle && !s.unified) return 3*(RULESET.aiRecruitment.maxCombatUnits*RULESET.unitTypes.warrior.maxHp+
     RULESET.aiExpansion.maxCities*(d.maximumHp+d.wallHp));
   return s.turnOrder.filter(id=>id!==ownerId).reduce((sum,id)=>{
     const k=s.kingdoms[id];
@@ -154,7 +158,7 @@ const available=(s,key)=> {
   const t=s.world.tiles[key];
   return t && t.terrainId!=='void' && !t.cityId && !reserved(s,key) &&
     !(s.crown && SITES.some(site=>site.key===key)) &&
-    !(s.chronicle && (distance(ruin,key)<2 || districtAt(s,key))) &&
+    !(s.chronicle && (s.turnOrder.some(id=>distance(developmentOf(s,id).entrance??ruin,key)<2) || districtAt(s,key))) &&
     !Object.values(s.units).some(u=>isActiveUnit(u)&&u.location===key);
 };
 function spawn(s,kind,events,nest) {

@@ -1,3 +1,4 @@
+import { readScenarioFixture } from './legacy-fixtures.mjs';
 import { installHudNavigation } from './hud-navigation.mjs';
 import { finishTurn, prepareTurnFixture } from './turn-flow-helpers.mjs';
 // Optional real Chromium QA for AI turns, cancellation, scenario results and restoration.
@@ -22,7 +23,7 @@ const server = createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const target = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
     if (!target.startsWith(root)) throw new Error('outside root');
-    const bytes = await fs.readFile(target);
+    const bytes = await readScenarioFixture(target);
     response.writeHead(200, { 'Content-Type': mime[path.extname(target)] ?? 'application/octet-stream' }); response.end(bytes);
   } catch { response.writeHead(404); response.end(); }
 });

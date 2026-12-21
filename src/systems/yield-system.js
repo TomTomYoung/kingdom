@@ -1,7 +1,7 @@
 import { fallsProduction } from './realm-effects.js';
 import { developmentContext, planWorkers, policyFor } from './city-development.js';
 import { landYields, hasLand } from '../world/land.js';
-import { allItems, isChronicle, districtAt, neighbors, startDistrict } from '../core/chronicle.js';
+import { allItems, developmentOf, isChronicle, districtAt, neighbors, startDistrict } from '../core/chronicle.js';
 import { getCityTerritoryTiles } from './city-territory.js';
 const YIELDS = ['food', 'production', 'gold', 'science', 'mana', 'religion', 'culture'];
 export const emptyYields = () => Object.fromEntries(YIELDS.map((key) => [key, 0]));
@@ -54,7 +54,7 @@ export function adjacency(state, id, key) {
 
 function buildingYields(state,city,id) {
   const yields = id === 'monument' ? { ...emptyYields(), culture: 2 } : { ...emptyYields(), ...allItems[id].yields };
-  const key=state.chronicle?.sites[city.id]?.[id];
+  const key=developmentOf(state,city.ownerId)?.sites[city.id]?.[id];
   if (key) for (const [stat,bonus] of Object.entries(adjacency(state,id,key))) yields[stat]+=bonus;
   return yields;
 }

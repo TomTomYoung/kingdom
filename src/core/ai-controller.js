@@ -1,3 +1,4 @@
+import { developmentOrder } from './development-ai.js';
 import { continentPlan } from './continent-strategy.js';
 import { SearchQueue, pathKeys } from '../world/search.js';
 import { frontierEntryError } from '../systems/frontier.js';
@@ -94,9 +95,13 @@ export class AIController {
       return task ? skipTurnAction(this.playerId, state.currentTurn, task.id, id) : endTurn(this.playerId, state.currentTurn, id);
     };
     if (forceEnd) return finish();
+    if(state.unified){
+      const development=developmentOrder(state,id);
+      if (development) return development;
+    }
     const conquest = hasCityObjective(state);
     const enemyCities = conquest ? ordered(state.cities).filter(city => city.ownerId !== this.playerId) : [];
-    if (conquest) for (const party of ordered(state.parties).filter(p => !isExpansionParty(state, p))) for (const city of enemyCities) {
+    if (conquest) for (const party of ordered(state.parties).filter(p => !p.deployment && !isExpansionParty(state, p))) for (const city of enemyCities) {
       if (validateCaptureCity(state, this.playerId, party.id, city.id).ok) return captureCity(this.playerId, state.currentTurn, party.id, city.id, id);
     }
     if (state.realms) {
@@ -133,8 +138,8 @@ export class AIController {
       const command = chooseReinforcementCommand(state, this.playerId, id) ?? chooseCityExitCommand(state, this.playerId, id) ?? chooseDeploymentCommand(state, this.playerId, id);
       if (command) return command;
     }
-    const parties = ordered(state.parties), enemies = parties.filter(p => p.ownerId !== this.playerId && p.status === 'active' && hasActiveUnits(state, p));
-    const own = parties.filter(p => !isExpansionParty(state, p) && p.ownerId === this.playerId && p.status === 'active' && p.activationState === 'ready' && p.attacksRemaining > 0 && hasActiveUnits(state, p));
+    const parties = ordered(state.parties), enemies = parties.filter(p => p.ownerId !== this.playerId && occupiesMapTile(p) && hasActiveUnits(state, p));
+    const own = parties.filter(p => !isExpansionParty(state, p) && p.ownerId === this.playerId && occupiesMapTile(p) && p.activationState === 'ready' && p.attacksRemaining > 0 && hasActiveUnits(state, p));
     for (const party of own) for (const enemy of enemies) {
       const kind = attackTypeAt(state, party, enemy);
       if (kind) return attackParty(this.playerId, state.currentTurn, party.id, enemy.id, kind, id);

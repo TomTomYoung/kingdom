@@ -2,7 +2,7 @@
 
 [4か国で開始](https://tomtomyoung.github.io/kingdom/?mode=continent&radius=18&nations=4) ・ [6か国で開始](https://tomtomyoung.github.io/kingdom/?mode=continent&radius=24&nations=6) ・ [ルールと戦績](REALMS.md) ・ [地図と保存](CONTINENT.md)
 
-2026年12月21日版。[#34](https://github.com/TomTomYoung/kingdom/pull/34) の本編に入った18件と、[#35](https://github.com/TomTomYoung/kingdom/pull/35) で追加する36件を分けて掲載する。追加分の動作と数値は [ea5b32d のゲーム定義](https://github.com/TomTomYoung/kingdom/blob/ea5b32d8a8b43066a47aca47f50fd50436f75390/src/systems/realm-catalog.js) に基づく。
+[Kingdom](UNIFIED.md)では全54件を標準で使用する。以下では初出の変更ごとに掲載する。各種の条件は[ゲーム定義](../src/systems/realm-catalog.js)を参照。
 
 ## 最初の徴兵と帰還
 
