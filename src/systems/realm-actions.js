@@ -1,3 +1,4 @@
+import { atSea } from '../core/naval-data.js';
 import { siteAt, knownSite, hasWonder, wonders, landmarks } from './realm-catalog.js';
 import { patron, discover, muster } from './realms.js';
 import { distance, frontierEntryError } from './frontier.js';
@@ -21,7 +22,7 @@ export function specialOrders(s,id,source) {
   const r=s.realms;
   if (r?.version!==2) return [];
   const k=s.kingdoms[id], site=r.sites[source], fx=r.effects[id], now=s.currentTurn;
-  const options=[], armies=Object.values(s.parties), own=armies.filter(p=>p.ownerId===id && field(p));
+  const options=[], armies=Object.values(s.parties), own=armies.filter(p=>p.ownerId===id && !atSea(s,p) && field(p));
   const free=key=>!armies.some(p=>occupiesMapTile(p)&&p.location===key);
   const add=(action,target='-',detail='',reason='',extra={})=>{
     const resource=action in money?'gold':action in magic?'mana':'popularSupport';

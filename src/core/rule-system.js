@@ -1,3 +1,5 @@
+import { vesselOf } from '../core/naval-data.js';
+import { maritimeOrder } from '../systems/maritime.js';
 import { nationView, developmentOf } from './chronicle.js';
 import { performRealmAction } from '../systems/realm-actions.js';
 import { recordDeaths } from '../systems/realm-effects.js';
@@ -73,7 +75,10 @@ export class RuleSystem {
       if ([...parties,...units.map(id=>state.units[id]?.partyId)].some(id=>state.parties[id]?.deployment))
         return reject('遠征中と復帰待ちの部隊には迷宮から指示してください');
     }
-    if (command.type===COMMAND_TYPES.REALM_ACTION) {
+    if ([COMMAND_TYPES.BUILD_BRIDGE,COMMAND_TYPES.LAUNCH_SHIP].includes(command.type)) {
+      const reason=maritimeOrder(state,command,events);
+      if (reason) return reject(reason);
+    } else if (command.type===COMMAND_TYPES.REALM_ACTION) {
       const reason=performRealmAction(state,command.playerId,command.payload,events);
       if (reason) return reject(reason);
     } else if (command.type === COMMAND_TYPES.FREE_CITY || command.type === COMMAND_TYPES.WONDER) {
@@ -216,6 +221,14 @@ export class RuleSystem {
       if (!party || party.ownerId !== command.playerId) return reject('このPartyを操作できません');
       const movement = validatePartyPath(state, party, command.payload.path);
       if (!movement.ok) return reject(movement.reason);
+      if (state.world.geographyVersion && !vesselOf(state,party)) {
+        let sea=state.world.tiles[party.location].water==='sea';
+        for (const key of command.payload.path) {
+          const sailing=state.world.tiles[key].water==='sea';
+          if (sea!==sailing) events.push({type:sailing?'Embarked':'Disembarked',partyId:party.id,tileKey:key});
+          sea=sailing;
+        }
+      }
       discover(state,command.playerId,command.payload.path,events);
       party.location = movement.destination; party.movementRemaining -= movement.cost; party.hasMoved = true;
       party.unitIds.forEach((unitId) => { state.units[unitId].location = movement.destination; });

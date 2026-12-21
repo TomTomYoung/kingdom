@@ -16,7 +16,7 @@
 - [黎明王国の現行実装](CURRENT_IMPLEMENTATION.md)
 - [発展・建設・迷宮遠征](CHRONICLE.md)
 - [研究・魔力・文化の全90項目](RESEARCH.md)
-- [兵種110種と開拓者](UNITS.md)
+- [陸上兵種110種・開拓者・海軍3種](UNITS.md)
 - [区画42種の建設条件と産出](DISTRICTS.md)
 - [都市施設20種と区画内施設165種](BUILDINGS.md)
 - [三層地図と資源配分](LAND.md)

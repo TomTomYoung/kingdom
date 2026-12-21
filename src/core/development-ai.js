@@ -1,3 +1,4 @@
+import { atSea } from '../core/naval-data.js';
 import { allItems, allUnits, chronicleLock, developmentOf, districtAt, districtCap,
   knowledge, nationView, plans, siteError, unmet } from './chronicle.js';
 import { command } from './commands.js';
@@ -24,7 +25,8 @@ export function developmentOrder(s,id) {
   if (c.reserve!==12) return issue('Study',{track:'reserve',goal:12});
   for (const [track,options] of Object.entries(choices)) {
     if (c.goals[track]) continue;
-    const goal=options.find(n=>!c.completed.includes(n));
+    const goal=track==='T' && s.world.geographyVersion && !c.completed.includes('測量と造船')
+      ? '測量と造船' : options.find(n=>!c.completed.includes(n));
     if (goal) return issue('Study',{track,goal});
   }
   const view=nationView(s,k.id);
@@ -73,7 +75,7 @@ function expeditionOrder(s,c,issue) {
   }
   if(runs(s).length || d?.queue.length || (d && d.cleared>=floorLimit(c)))return;
   if (d && s.currentTurn%10>2) return;
-  const armies=Object.values(s.parties).filter(p=>p.ownerId===c.ownerId && occupiesMapTile(p) && !p.levy &&
+  const armies=Object.values(s.parties).filter(p=>p.ownerId===c.ownerId && !atSea(s,p) && occupiesMapTile(p) && !p.levy &&
     soldiers(s,p).length && !p.unitIds.some(id=>s.units[id].typeId==='settler'));
   if(armies.length<2)return;
   const dist=p=>distance(c.entrance,p.location);

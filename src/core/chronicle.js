@@ -1,3 +1,4 @@
+import { vessels } from '../core/naval-data.js';
 import { RULESET } from './ruleset.js';
 import { discoveries, unlocks } from './chronicle-data.js';
 import { Hex } from '../world/hex.js';
@@ -82,10 +83,16 @@ for (const p of plans.values()) {
   }
   allItems[name] = Object.freeze(item);
 }
+const productionItems=Object.freeze({...allItems}), landUnits=Object.freeze({...allUnits});
+for (const [id,v] of Object.entries(vessels)) {
+  allItems[id]=Object.freeze({itemId:id,name:id,category:'ship'});
+  allUnits[id]=Object.freeze({...RULESET.unitTypes.archer,scaleClass:'construct',maxHp:v.hp,
+    meleeStrength:0,rangedStrength:v.attack,range:v.range,defenseStrength:v.defense,armor:v.armor});
+}
 Object.freeze(allItems);
 Object.freeze(allUnits);
-export const itemsFor = state => isChronicle(state) ? allItems : RULESET.items;
-export const typesFor = state => isChronicle(state) ? allUnits : RULESET.unitTypes;
+export const itemsFor = state => isChronicle(state) ? productionItems : RULESET.items;
+export const typesFor = state => state.world?.geographyVersion ? allUnits : isChronicle(state) ? landUnits : RULESET.unitTypes;
 
 export function initialChronicle() {
   return { version: 1, completed: [], pending: {}, goals: { T:null, M:null, C:null },

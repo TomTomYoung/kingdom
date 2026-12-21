@@ -1,3 +1,4 @@
+import { atSea } from '../core/naval-data.js';
 import { knownSite, hasWonder } from './realm-catalog.js';
 import { applyPartyDamage } from './combat-system.js';
 import { isProtectionDisabled } from './damage-grid.js';
@@ -13,6 +14,7 @@ export const wardCost=6;
 export function forecastAssault(s,p,key,ward=false,shortcut=false) {
   const target=frontierTarget(s,key,p?.ownerId);
   const fail=reason=>({reason,target});
+  if (atSea(s,p)) return fail('海上からは討伐できません');
   if (!target || target.cleared) return fail('討伐対象がいません');
   if (target.locked) return fail('封竜の迷宮の地下3層を突破すると開城します');
   if (shortcut && target.kind!=='vault') return fail('抜け道は封竜の迷宮でのみ使えます');

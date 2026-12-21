@@ -3,6 +3,9 @@ import { palette, pixels } from './pixel.js';
 // Explicit art direction for each unit. Columns are head or chassis, implement,
 // off hand, livery, silhouette. Do not derive equipment from combat stats.
 export const costumes={
+  哨戒艇:'cutter oars sail blue ship',
+  弩砲艦:'ballista bolt sail red ship',
+  装甲艦:'iron gun stack moss ship',
   settler:'straw hoe pack amber coat',
   warrior:'band axe round red hide',
   狩人:'fox bow quiver moss hide',
@@ -570,9 +573,49 @@ function machine(p,id,c) {
   }
 }
 
+// Hulls share a keel line so an army can change to a transport at sea
+// without moving the pick point. The fourth silhouette carries passengers.
+function shipArt(p,kind) {
+  const {poly,line,box,oval}=p;
+  const [ink,wood,beam,rim,white,canvas,red,blue,steel,iron,foam]=
+    palette('142635 693834 b76a39 f3b960 fff5c3 e2c488 dc4932 2571ad 829db4 35475b 7ae1eb');
+  const metal=kind==='iron', cargo=kind==='transport';
+  oval(blue,24,38,20,3);line(foam,5,38,13,40);line(white,28,41,42,38);
+  if(metal){
+    box(iron,9,23,28,8);box(steel,12,20,14,6);box(iron,14,12,5,11);
+    box(red,14,14,5,3);box(steel,23,9,2,12);poly(red,25,9,36,11,25,14);
+    box(white,13,20,11,1);
+    for(let x=14;x<23;x+=3)box(ink,x,22,2,2);
+    oval(steel,31,25,6,4);box(ink,33,22,12,3);box(steel,33,22,11,1);
+    oval(steel,12,10,3,2);oval(iron,8,7,4,2);
+  }else{
+    const x=kind==='ballista'?17:23;
+    box(wood,x,5,2,26);poly(red,x+2,4,x+12,6,x+2,9);
+    poly(canvas,x-2,10,x-14,27,x-2,26);poly(white,x-3,13,x-12,25,x-4,23);
+    poly(white,x+3,10,x+15,25,x+3,23);
+    poly(cargo?rim:kind==='ballista'?red:blue,x+3,13,x+11,23,x+3,21);
+    line(beam,x-14,27,x,27);
+    if(kind==='ballista'){
+      box(wood,31,24,4,7);line(rim,26,25,43,18,2);
+      line(wood,34,14,40,20,2);line(wood,40,20,39,27,2);
+      poly(steel,39,17,46,16,42,21);
+    }else if(cargo){
+      for(let i=0;i<3;i++){box(beam,8+8*i,25,7,6);box(rim,9+8*i,25,5,1);}
+    }else for(let j=0;j<4;j++)line(white,10+j*5,31,4+j*5,39);
+  }
+  poly(metal?iron:wood,3,28,35,29,45,25,38,36,31,39,13,38,7,35);
+  line(metal?steel:beam,7,31,37,32,3);line(rim,5,28,35,29);line(rim,35,29,44,25);
+  for(let i=0;i<5;i++)box(metal?white:ink,11+i*5,32,2,2);
+}
 const sprites=new Map(),urls=new Map();
 export function unitSprite(id) {
   if(sprites.has(id))return sprites.get(id);
+  if(id==='輸送船'||costumes[id]?.endsWith(' ship')) {
+    const p=pixels(48,48);
+    shipArt(p,id==='輸送船'?'transport':costumes[id].split(' ')[0]);
+    sprites.set(id,p.finish(ink));
+    return sprites.get(id);
+  }
   if(!Object.hasOwn(costumes,id))return null;
   const [hat,weapon,off,color,kind]=costumes[id].split(' '),c=colors[color];
   const p=pixels(48,48);

@@ -1,3 +1,4 @@
+import { vesselOf, atSea } from '../core/naval-data.js';
 import { Hex } from '../world/hex.js';
 import { RULESET } from '../core/ruleset.js';
 import { ABILITIES } from '../core/abilities.js';
@@ -130,6 +131,10 @@ function revive(s,k,events) {
 }
 
 export function resetAtlasParty(s,p) {
+  if (atSea(s,p)) {
+    p.movementMaximum=vesselOf(s,p)?.speed??2;
+    return;
+  }
   if (s.realms?.version!==2) return;
   const k=p.ownerId, site=s.realms.sites[p.levy?.tileKey];
   const speed=site && ports[site.id].traits?.speed;

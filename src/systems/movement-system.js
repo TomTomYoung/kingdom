@@ -1,3 +1,5 @@
+import { researched } from './maritime.js';
+import { vesselOf } from '../core/naval-data.js';
 import { hasWonder } from './realm-catalog.js';
 import { SearchQueue } from '../world/search.js';
 import { frontierEntryError } from './frontier.js';
@@ -8,7 +10,7 @@ import { hasActiveUnits, occupiesMapTile } from '../models/party.js';
 
 const TERRAIN_MOVE_COST = Object.freeze({ plains: 1, grassland: 1, forest: 2, hills: 2, arcane: 1 });
 export function terrainMovementCost(tile) {
-  if (tile?.water) return tile.water==='ford' ? 2 : null;
+  if (tile?.water) return tile.water==='bridge' ? 1 : tile.water==='ford' ? 2 : null;
   if (tile?.land) {
     if (['snow','desert'].includes(tile.land.climate)) return 2;
     const v = vegetation[tile.land.vegetation];
@@ -18,7 +20,18 @@ export function terrainMovementCost(tile) {
   return id === 'void' ? null : TERRAIN_MOVE_COST[id] ?? 1;
 }
 
-export function marchCost(state,party,tile) {
+// Costs belong to an edge: a multi-turn search can embark, sail and
+// land without mutating the party or granting a second movement budget.
+export function marchCost(state,party,tile,from=party.location) {
+  if (!tile) return null;
+  if (vesselOf(state,party)) return tile.water==='sea'?1:null;
+  if (tile.water==='river' || tile.terrainId==='void'&&tile.water!=='sea') return null;
+  const origin=state.world.tiles[from];
+  if (tile.water==='sea') {
+    if (!researched(state,party.ownerId,'測量と造船')) return null;
+    return origin?.water==='sea'?1:origin?.land?2:null;
+  }
+  if (origin?.water==='sea') return tile.land?2:null;
   if (tile?.ownerId && state.realms?.version===2) {
     if (tile.ownerId===party.ownerId && hasWonder(state,tile.ownerId,'roads')) return 1;
     if (tile.ownerId!==party.ownerId && hasWonder(state,tile.ownerId,'rampart')) return 2;
@@ -32,12 +45,13 @@ export function validatePartyPath(state, party, path) {
   for (const key of path) {
     const next = typeof key === 'string' && Object.hasOwn(state.world.tiles, key) && state.world.tiles[key];
     if (next?.water==='river') return {ok:false,reason:'川は浅瀬から渡ってください'};
-    if (next?.water==='sea') return {ok:false,reason:'海には進入できません'};
-    if (!next || next.terrainId === 'void') return { ok: false, reason: '進入できないタイルです' };
+    const step=marchCost(state,party,next,previous.key);
+    if (step===null) return {ok:false,reason:vesselOf(state,party)?'軍艦は海域だけを移動できます':
+      next?.water==='sea'?'「測量と造船」の習得後に海岸から乗船してください':'進入できないタイルです'};
     if (previous.distance(Hex.fromKey(key)) !== 1) return { ok: false, reason: '移動経路が連続していません' };
     if (Object.values(state.parties).some((other) => other.id !== party.id && occupiesMapTile(other) && other.location === key)) return { ok: false, reason: '他のPartyが占有しています' };
     const entryError = frontierEntryError(state,party,key,previous.key) || cityEntryError(state, party.ownerId, key); if (entryError) return { ok: false, reason: entryError };
-    cost += marchCost(state,party,next);
+    cost += step;
     previous = Hex.fromKey(key);
   }
   if (cost > party.movementRemaining) return { ok: false, reason: '移動力が不足しています' };
@@ -76,7 +90,13 @@ export function planMarch(state, party, destination, { adjacent = false } = {}) 
     || !Object.hasOwn(state.world.tiles,destination)) return null;
   const blocked = new Set(Object.values(state.parties).filter(p => p.id !== party.id && occupiesMapTile(p)).map(p => p.location));
   const target=Hex.fromKey(destination);
-  if (!adjacent && (state.world.tiles[destination].terrainId==='void' || blocked.has(destination) || cityEntryError(state,party.ownerId,destination))) return null;
+  if (!adjacent) {
+    const tile=state.world.tiles[destination];
+    if (blocked.has(destination) || cityEntryError(state,party.ownerId,destination)) return null;
+    if (vesselOf(state,party)) {
+      if (tile.water!=='sea') return null;
+    } else if (tile.terrainId==='void' && !(tile.water==='sea' && researched(state,party.ownerId,'測量と造船'))) return null;
+  }
   const first = { key:party.location, turn:1, left:party.movementRemaining, previous:null };
   const best = new Map([[first.key, first]]);
   const compare = (a,b)=>a.turn-b.turn || b.left-a.left;
@@ -97,7 +117,7 @@ export function planMarch(state, party, destination, { adjacent = false } = {}) 
     for (let d=0; d<6; d++) {
       const key=hex.neighbor(d).key, tile=state.world.tiles[key];
       if (!tile || blocked.has(key) || frontierEntryError(state,party,key,current.key) || cityEntryError(state,party.ownerId,key)) continue;
-      const cost=marchCost(state,party,tile);
+      const cost=marchCost(state,party,tile,current.key);
       if (cost === null || cost > party.movementMaximum) continue;
       const wait = current.left < cost;
       const next = { key, turn:current.turn + Number(wait), left:(wait ? party.movementMaximum : current.left) - cost, previous:current };

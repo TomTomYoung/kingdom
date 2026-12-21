@@ -3,6 +3,7 @@ import { COMMAND_TYPES } from './commands.js';
 const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const identifier = (value) => typeof value === 'string' && value.trim().length > 0;
 const fields = {
+  BuildBridge:['partyId','tileKey'], LaunchShip:['bankKey','tileKey','ship'],
   RealmAction: ['source','action','target'], FreeCity: ['tileKey','action'], Wonder: ['cityId','wonderId'],
   AssaultFrontier: ['partyId','tileKey'],
   SetCityDevelopment: ['cityId', 'policy'],
@@ -39,6 +40,9 @@ export function validateCommand(state, command) {
   } else if (state.phase !== 'PLAYER_ACTION') return '行動フェーズではありません';
   const payload = command.payload;
   if (!record(payload)) return 'payloadが必要です';
+  if (command.type==='BuildBridge' && Object.keys(payload).length!==2) return '部隊と川を指定してください';
+  if (command.type==='LaunchShip' && (Object.hasOwn(payload,'partyId')&&!identifier(payload.partyId)
+      || Object.keys(payload).some(k=>![...fields.LaunchShip,'partyId'].includes(k)))) return '進水の指定が不正です';
   if ([COMMAND_TYPES.SET_POLICY, COMMAND_TYPES.ISSUE_EDICT].includes(command.type) && Object.keys(payload).length !== 1) return '国是または王令を一つ指定してください';
   if (command.type === COMMAND_TYPES.USE_ABILITY && Object.keys(payload).some(key => !fields.UseAbility.includes(key))) return '能力の対象と発動者だけを指定してください';
   for (const field of fields[command.type]) {

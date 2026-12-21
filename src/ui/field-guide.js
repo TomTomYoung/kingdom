@@ -1,3 +1,4 @@
+import { vessels } from '../core/naval-data.js';
 import { climates, relief, geology, vegetation, deposits, landYields } from '../world/land.js';
 import { allItems, allUnits, plans, eras } from '../core/chronicle.js';
 import { landPreview, depositIcon } from './land-art.js';
@@ -7,7 +8,7 @@ import { amounts, landNotes } from './land-panel.js';
 const groups={climate:{none:{name:'温帯'},...climates},relief,geology,vegetation,deposit:{none:{name:'なし'},...deposits}};
 const headings={climate:'気候',relief:'地形',geology:'地質',vegetation:'植生',deposit:'鉱床'};
 const ids=Object.keys(allUnits);
-const generation=id=>plans.get(allItems[id].name)?.era??0;
+const generation=id=>vessels[id]?.era??plans.get(allItems[id].name)?.era??0;
 
 function el(tag,cls='',text='') {
   const node=document.createElement(tag);
@@ -99,6 +100,9 @@ export function openGuide(tile,selected,showUnits=false) {
         el('h2','',allItems[id].name),
         el('p','','近接 '+u.meleeStrength+'　遠隔 '+u.rangedStrength+'　魔法 '+u.magicStrength),
         el('p','','防御 '+u.defenseStrength+'　装甲 '+u.armor+'　抵抗 '+u.resistance));
+      const ship=vessels[id];
+      if(ship)text.append(el('p','',ship.role+'　移動 '+ship.speed+'　射程 '+ship.range+'　基本費用 '+ship.gold+'金貨'),
+        el('p','','「橋・海軍」から進水。必要研究　'+[...new Set(['測量と造船',ship.tech])].join('・')));
       detail.replaceChildren(portrait(id),text);
       for(const [key,btn] of choices)pressed(btn,id===key);
     }

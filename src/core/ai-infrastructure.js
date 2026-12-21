@@ -43,7 +43,7 @@ export function chooseInfrastructureCommand(state, playerId, commandId) {
     || Object.values(state.units).some(unit => unit.ownerId !== playerId && isActiveUnit(unit) && unit.location === city.centerHex))) return null;
   for (const city of cities) {
     const pending = [city.production.currentItemId, ...city.production.queue];
-    const itemId = infrastructurePriority(city, kingdom).find(id => !city.buildings.includes(id) && !pending.includes(id) && !itemResearchError(state, playerId, id));
+    const itemId = infrastructurePriority(city, kingdom).find(id => !city.buildings.includes(id) && !pending.includes(id) && !itemResearchError(state, playerId, id, city));
     if (!itemId) continue;
     const price = allItems[itemId].purchaseOptions.gold;
     const purchases = state.commandLog.filter(command => command.playerId === playerId && command.turn === state.currentTurn

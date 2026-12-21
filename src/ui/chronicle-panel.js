@@ -1,3 +1,4 @@
+import { seaResearch } from '../core/naval-data.js';
 import { runs } from '../systems/sorties.js';
 import { portrait } from './unit-art.js';
 import { relief, landYields, landName, geology } from '../world/land.js';
@@ -66,7 +67,7 @@ function techGrid(t,c,chosen,k,rate) {
       }).join('');
   }).join('')+'</div>';
 }
-function studyInfo(n,c,city,k,rate) {
+function studyInfo(n,c,city,k,rate,water) {
   const t=n.track,path=route(n.name,c.completed),budget=path.reduce((s,x)=>s+knowledge.get(x).cost-(c.pending[x]??0),0);
   const done=!path.length,planned=c.goals[t]===n.name||active(c,t)===n.name;
   const out=benefits.get(n.name);
@@ -76,6 +77,7 @@ function studyInfo(n,c,city,k,rate) {
     ${c.goals[t]&&plans.has(c.goals[t])?links([c.goals[t]],c,city):''}
     ${c.goals[t]?btn('pause',t,tracks[t]+'を一時停止','pause'):''}
     ${path.length>1?`<p>研究順　${path.join(' → ')}</p>`:''}
+    ${water&&seaResearch[n.name]?'<p class="sea-benefit">'+seaResearch[n.name]+'</p>':''}
     ${n.needs.length?`<h3>前提</h3>${links(n.needs,c,city)}`:''}
     ${out.length?`<h3>解禁先　<span>選択して条件を確認</span></h3>${links(out.map(x=>x.name),c,city)}`:''}
     <h3>次の研究</h3>${links(techs.filter(x=>x.needs.includes(n.name)).map(x=>x.name),c,city)||'この分野の最終段階'}
@@ -193,7 +195,7 @@ export class ChroniclePanel {
       <div class="chron-columns"><section class="chron-left">
       <div class="chron-toolbar">${header}</div>
       <div class="chron-scroll">${shelf?'':techGrid(t,c,this.chosen,k,rate)}</div></section>
-      <section class="chron-info">${node?studyInfo(node,c,city,k,rate):itemInfo(plans.get(this.chosen),state,city,this.site)}
+      <section class="chron-info">${node?studyInfo(node,c,city,k,rate,state.world.geographyVersion):itemInfo(plans.get(this.chosen),state,city,this.site)}
       <p class="chron-hint">先行版　兵種は基礎能力で編成。固有技能・施設の特殊効果は順次追加。</p></section></div>
       <footer><div><b>${townPicker}　${cityJob?.name??'生産なし'}</b>　習得 ${c.completed.length}/90
       <small role="status">${text(this.message||(state.unified?'未指示の行動を保留して全国家の手番を進めます。':'未行動を保留し、研究か生産の完了まで最大12ターン進めます。'))}</small></div>

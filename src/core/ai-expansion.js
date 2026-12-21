@@ -76,7 +76,9 @@ export function findSettlementSite(state, playerId, party) {
     for (let direction = 0; direction < 6; direction++) {
       const key = Hex.fromKey(current.key).neighbor(direction).key;
       if (visited.has(key) || occupied.has(key) || !guard.safe(key) || frontierEntryError(state,party,key)) continue;
-      const step = marchCost(state,party,state.world.tiles[key]), cost = current.cost + step;
+      const step = marchCost(state,party,state.world.tiles[key],current.key);
+      if (step===null) continue;
+      const cost = current.cost + step;
       if (step > party.movementMaximum || cost > policy.maxPathCost || cost >= (costs.get(key) ?? Infinity)) continue;
       costs.set(key, cost); queue.push({key,cost,previous:current});
     }
@@ -129,8 +131,8 @@ export function chooseExpeditionCommand(state, playerId, commandId) {
       if (validateFoundCity(state, playerId, party.id, unit).ok) return foundCity(playerId, state.currentTurn, party.id, unit, commandId);
       continue;
     }
-    const prefix = []; let budget = party.movementRemaining;
-    for (const key of site.path) { const cost = marchCost(state,party,state.world.tiles[key]); if (cost > budget) break; prefix.push(key); budget -= cost; }
+    const prefix = []; let budget = party.movementRemaining, from=party.location;
+    for (const key of site.path) { const cost = marchCost(state,party,state.world.tiles[key],from); from=key; if (cost===null || cost > budget) break; prefix.push(key); budget -= cost; }
     if (prefix.length && validatePartyPath(state, party, prefix).ok) return moveParty(playerId, state.currentTurn, party.id, prefix, commandId);
   }
   for (const unit of ownUnits.filter(u => u.partyId === null && settler(u))) {

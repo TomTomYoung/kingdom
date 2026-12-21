@@ -1,3 +1,4 @@
+import { transported } from '../core/naval-data.js';
 import { drawWater } from './water-art.js';
 // A cartographic layer. Every landscape is determined by the map's own
 // immutable terrain; the simulation and its random stream are never touched.
@@ -275,7 +276,7 @@ function bake(state,col,row,scale,path) {
  }
  for(const z of tiles)if(z.t.water){
   c.save();path(c,z.x,z.y,38.8);c.clip();c.translate(z.x,z.y);
-  drawWater(c,z.t,state.world.tiles);c.restore();
+  drawWater(c,z.t,state.world.tiles,false);c.restore();
  }
  // Shore, then contiguous fields, then foliage and relief in painter's order.
  for(const z of tiles)if(z.t.land){
@@ -492,7 +493,7 @@ export function group(c,state,units,marker,x,y,s,active,color,badge,selected,tar
  const leader=state.parties[marker.id]?.leaderUnitId;
  const live=units.filter(u=>u.currentHp>0);
  const sorted=live.slice().sort((a,b)=>Number(b.id===leader)-Number(a.id===leader));
- const figures=[...new Set(sorted.map(u=>u.typeId))].slice(0,3);
+ const figures=transported(state,state.parties[marker.id])?['輸送船']:[...new Set(sorted.map(u=>u.typeId))].slice(0,3);
  if(!figures.length)figures.push(units[0].typeId);
  c.save();c.translate(x,y);c.scale(s,s);
  const edge=selected?'#fff0a2':targeted?'#ff8071':color;
