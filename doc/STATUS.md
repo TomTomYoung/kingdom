@@ -1,5 +1,12 @@
 # Kingdom 進捗と既知の課題
 
+## 2026-12-22　地形と海軍
+
+[地形と水域の追加](https://github.com/TomTomYoung/kingdom/pull/40)と[架橋・渡海・海軍の追加](https://github.com/TomTomYoung/kingdom/pull/41)を公開。雪原・ツンドラ・砂漠では食料と移動力が変わる。「工学」で架橋、「測量と造船」で輸送船と哨戒艇を解禁。弩砲艦と装甲艦には追加研究が必要。[操作方法と建造費](MARITIME.md)
+
+- [自動テスト679件とブラウザ試験](https://github.com/TomTomYoung/kingdom/actions/runs/50926264667)が成功。架橋、進水、艦対艦の射撃、乗船と上陸、保存と復元を検証した。
+- [地図117の4か国戦](../tests/maritime.test.js)では自国の未処理行動を保留。他国は橋8本と軍艦2隻を建造し、乗船・上陸を各2回、軍艦からの部隊攻撃を6回行った。別途、造船を習得済みの6か国戦ではAI全5か国が軍艦を建造した。研究前に決着する場合もある。
+
 ## 2026-12-21　Kingdom の統合版
 
 [PR #37](https://github.com/TomTomYoung/kingdom/pull/37) を main にマージし、[公開版](https://tomtomyoung.github.io/kingdom/)で新規開始を一本化しました。[遊び方](UNIFIED.md)も参照してください。4・6か国のどちらでも、各国が研究・魔力・文化を進め、兵を登用し、都市を開発し、地上の戦争と並行して迷宮を探索します。自由都市・自然遺産・世界遺産は各18件が標準です。
@@ -21,7 +28,7 @@
 
 ## 総覧の更新
 
-[発展90項目](RESEARCH.md) ・ [兵種110種と開拓者](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
+[発展90項目](RESEARCH.md) ・ [陸上兵種110種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
 
 `node tools/build-reference.mjs` で各一覧を出力し、`node tools/build-reference.mjs --check` で定義との差を確認できる。新規対局の能力は初期化後の値を使う。
 

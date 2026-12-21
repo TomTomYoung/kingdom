@@ -8,7 +8,7 @@
 
 設計資料には未採用の仕様と開発時の数値を含む。新規対局に適用される数値は次の一覧を参照。
 
-[発展90項目](RESEARCH.md) ・ [兵種110種と開拓者](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
+[発展90項目](RESEARCH.md) ・ [陸上兵種110種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
 
 <details>
 <summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>

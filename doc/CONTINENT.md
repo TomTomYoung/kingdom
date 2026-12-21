@@ -9,7 +9,7 @@
 | 大 | 18・1,027マス | 4または6 | [4か国で開始](https://tomtomyoung.github.io/kingdom/?radius=18&nations=4) |
 | 特大 | 24・1,801マス | 4または6 | [6か国で開始](https://tomtomyoung.github.io/kingdom/?radius=24&nations=6) |
 
-マス数には外縁の進入不可マスも含む。どちらの広さでも[三系統の発展・建設・並行遠征](UNIFIED.md)と、開拓・攻城・魔王討伐を同じ地図で進める。
+マス数には川と海を含む。[浅瀬・橋・船の通行条件](MARITIME.md)は各国共通。どちらの広さでも[三系統の発展・建設・並行遠征](UNIFIED.md)と、開拓・攻城・魔王討伐を同じ地図で進める。
 
 ## 自由都市と遺産
 
