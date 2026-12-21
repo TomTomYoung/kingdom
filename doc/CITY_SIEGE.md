@@ -1,4 +1,17 @@
-# 都市耐久・城壁・攻城
+# 城壁と攻城
+
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+都市耐久は100。城壁を完成すると、その前に耐久60の城壁を破る必要がある。遠隔攻城では弩砲の割合が高いほど城壁に有効。防御が残る都市は近接攻城に反撃する。城壁が残っていれば距離1〜2の敵を砲撃できる。
+
+城壁は前提研究なしで生産30または金貨120。弩砲の追加生産には製鉄・工学が必要で、累計科学100を要する。
+
+[都市運営](CITY_MANAGEMENT.md) ・ [区画](DISTRICTS.md) ・ [施設](BUILDINGS.md) ・ [都市と遺産](CONTINENT_GUIDE.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/CITY_SIEGE.md)
 
 確認日: 2026-10-30。開始基準: PR #7 / 624be34。[占領](CITY_CONQUEST.md)・[現行実装](CURRENT_IMPLEMENTATION.md)・[検証](STATUS.md)。数値は暫定です。
 
@@ -52,3 +65,5 @@ KINGDOM_QA_MODULES=/path/to/node_modules node tools/qa/browser-conquest.mjs /tmp
 後者は版なし保存を明示的に用意し、旧ルールの都市0敗北・占領・AI再開を確認します。前者は版1の旧攻城保存を明示的に作り、実攻撃・破城・次手番の進入占領を確認します。新規版2の反撃と城壁AIはbrowser-city-defense.mjsで確認します。
 
 能動的な都市砲撃は新規版3へ追加しました。[適用条件・予測・保存](CITY_BOMBARDMENT.md)を参照してください。
+
+</details>

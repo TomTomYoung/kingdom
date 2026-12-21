@@ -1,5 +1,20 @@
 # 部隊の補充・合流・分割
 
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+3行3列の隊列に最大5人。初期部隊は戦士2人・弓兵2人・弩砲1基。「部隊詳細」で構成員、現在HP、射程、士気、結束、効果を確認する。部隊戦力は生存戦闘員の現在HP合計。開拓者は合計HPには含まれるが攻撃には参加しない。
+
+補充は同じマスの未編成兵から、合流は隣接する自軍から、分割は隣の空きマスへ行う。戦闘不能者も離脱まで定員に数える。再編を行った隊の行動は終了する。
+
+文化10で狩猟団を習得する。「遠征」から地上部隊を選び、初期首都から2マス先にある自国の入口へ進軍して調査する。初期部隊だけでも入れる。洞窟案内人を加えるには冒険者街と冒険者ギルドが必要。案内人は食料＋2、見通し＋1、解除率＋20ポイント。
+
+[部隊の能力](UNITS.md) ・ [並行遠征](EXPEDITION.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/PARTY_MANAGEMENT.md)
+
 確認日: 2026-10-30（JST）。PR #7の97285c1から追加。[現行実装](CURRENT_IMPLEMENTATION.md)・[操作](../wiki/rules/parties.md)・[AI](AI_SCENARIOS.md)。目標のPartyParameter集約、解散・任意離脱・手動Leader指定は後続です。
 
 ## 共通規則
@@ -37,3 +52,5 @@ KINGDOM_QA_MODULES=/path/to/node_modules node tools/qa/browser-reorganization.mj
 ```
 
 既存のAI・都市・遠隔・都市建設の回帰結果と旧保存互換は[STATUS](STATUS.md)に記録します。
+
+</details>

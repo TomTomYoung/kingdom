@@ -6,7 +6,18 @@
 
 `node --test tests/unified.test.js` で国別状態と遠征履歴を検証し、`node tools/qa/browser-unified.mjs` で公開画面から新規開始、研究、建設、迷宮、保存、復元まで確認できます。旧セーブは当時のルールを守り、新規対局からは共通の保存枠を使います。
 
+## 総覧の更新
+
+[発展90項目](RESEARCH.md) ・ [兵種110種と開拓者](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
+
+`node tools/build-reference.mjs` で各一覧を出力し、`node tools/build-reference.mjs --check` で定義との差を確認できる。新規対局の能力は初期化後の値を使う。
+
 ### 以前の検証記録
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/HANDOFF.md)
 
 [手引きと図鑑](CONTINENT_GUIDE.md)に、#34 の18件と #35 の追加分を分けて記録しました。検証には新規対局を使い、地図番号・マス数・国数・版を残してください。旧セーブには以前のルールが残ります。
 
@@ -14,7 +25,7 @@
 2. [魔境](FRONTIER.md)への進入と最後の一撃を確認します。都市制圧の勝率、交易頻度、手番の強制終了も別々に集計します。
 3. [速度の計測](CONTINENT.md)では最初の8ターンのAIの時間と保存データの一致を調べます。長期戦の決着ターンと混同しないでください。
 
-2026-12-19　[並行遠征](EXPEDITION.md)で地上の指揮と最大4隊の迷宮行動を共通ターンに統合。`?mode=chronicle&expedition=2` は旧テスト環境で第18ターンの2隊を試すための指定です。
+2026-12-19　[並行遠征](EXPEDITION.md)で地上の指揮と最大4隊の迷宮行動を共通ターンに統合。`?expedition=2` は旧テスト環境で第18ターンの2隊を試すための指定です。
 
 2026-12-17　[年代記](CHRONICLE.md)で[蛍石の迷宮](EXPEDITION.md)へ出発できるようになりました。[試験記録](EXPEDITION_TESTS.md)に再現方法があります。
 
@@ -133,3 +144,5 @@ npm run dev
 都市の検証は[都市操作](../assets/qa/browser-cities-2026-10-24.json)と[従来操作の回帰](../assets/qa/browser-city-regression-2026-10-24.json)です。前回の戦闘実ブラウザ検証は[通常・音声404](../assets/qa/browser-grid-2026-10-24.json)と[遠隔・範囲](../assets/qa/browser-ranged-2026-10-24.json)、素材・検証範囲は[台帳](ASSET_AUDIT.md)と[QA記録](ASSET_INTEGRATION_QA.md)を参照してください。人による聴取は未実施です。
 
 実挙動をCURRENT_IMPLEMENTATION、課題をSTATUS、次作業を本書へ反映します。能力・費用・操作は[Wiki更新方法](../wiki/EDITING.md)に従い一覧・個別項目・ルールを同期します。目標仕様本文を現行実装の規模へ縮小しません。
+
+</details>

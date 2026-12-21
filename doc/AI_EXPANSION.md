@@ -1,4 +1,17 @@
-# 都市拡張AI：開拓者・護衛・経路・都市建設
+# 開拓と他国の都市拡張
+
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+開拓者は研究不要で生産30または金貨120。既存都市から4マス以上離れた未所有地を探す。開拓者を含む部隊で建設可能な土地に移動し、都市を建てる。敵が近ければ戦闘員を加えて護衛する。
+
+各国はそれぞれの予算・目標・建設地・遠征隊を持つ。AIは魔力を12残し、研究は文字→工学→製鉄、魔力は魔力感知→祖霊信仰、文化は狩猟団→定住の掟を優先する。足りない知識を順に取得し、兵の生産・購入、区画の建設、迷宮の調査と帰還も行う。大陸情勢で他国の習得数を比較できる。
+
+[発展の条件](RESEARCH.md) ・ [他国の行動](../src/core/development-ai.js) ・ [検証結果](STATUS.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/AI_EXPANSION.md)
 
 更新日: 2026-11-01。基準はmain / 7da210f663fe9c1d49af81138ce12746682a1c93（PR #11）。以下は段階実装の暫定AI方針であり、目標仕様全体の完成ではありません。
 
@@ -59,3 +72,5 @@ Chromium 141.0.7390.37で全144チェック群が成功しました。都市拡�
 再検証はnpm test、npm run check。ブラウザはtools/qa/browser-ai-expansion.mjs、旧保存比較はtools/qa/save-ai-expansion-compat.mjs、運営確認はtools/qa/playthrough-ai-expansion.mjsを使用します。
 
 最終整理では検証済み735bf38からゲーム実装・テスト・ブラウザQAを変更せず、Node回帰を再実行しました。[最終確認](../assets/qa/ai-expansion-final-review-2026-11-01.json)。一時統合ヘルパーと書込み権限付き検証ワークフローはマージ前に削除し、既存の読取り専用Node CIを維持します。
+
+</details>

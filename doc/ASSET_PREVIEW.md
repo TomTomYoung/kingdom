@@ -1,4 +1,13 @@
-# Kingdom 初回素材プレビュー
+# 開発記録　Kingdom 初回素材プレビュー
+
+素材の制作・接続当時の記録。収録状況と操作説明は記録時点のもの。
+
+[資料一覧](README.md) ・ [現行仕様](CURRENT_IMPLEMENTATION.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/ASSET_PREVIEW.md)
 
 現在の接続状況（2026-10-18）: 既存素材に追加SE5点を加え、32点を接続済みです。[最新台帳](ASSET_AUDIT.md)を参照してください。以下は初回制作時の記録です。
 
@@ -58,3 +67,5 @@
 各PNGと同じフォルダにAIPaint原稿、各音声と同じフォルダにAIMusic原稿・MIDIがあります。[制作手順](../tools/assets/README.md) に再生成と編集方法を記載しています。
 
 [manifest.json](../assets/manifest.json) は全27点の出典・ハッシュ・採用状態、[verification.json](../assets/verification.json) は復号検査の結果です。全ファイルのハッシュ、透過・寸法、音声の長さ・無音・非数値・クリッピング・BGM境界を検査して成功しました。聴取済み、ゲーム表示・再生済みの意味ではありません。
+
+</details>

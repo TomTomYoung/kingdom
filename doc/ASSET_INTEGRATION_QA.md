@@ -1,4 +1,13 @@
-# 素材接続の検証記録
+# 開発記録　素材接続の検証記録
+
+素材の制作・接続当時の記録。収録状況と操作説明は記録時点のもの。
+
+[資料一覧](README.md) ・ [現行仕様](CURRENT_IMPLEMENTATION.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/ASSET_INTEGRATION_QA.md)
 
 最新確認日: 2026-10-24（日本時間）
 初回の開始基準: main / f59804d8b6dfad75704bfa40024e148dee03391b
@@ -142,3 +151,5 @@ KINGDOM_QA_MODULES=/tmp/kingdom-qa/node_modules KINGDOM_QA_AUDIO_FAILURE=1 KINGD
 ```
 
 このハーネスでもCSS実レイアウト・ブラウザ互換性・聴取は確認できません。
+
+</details>

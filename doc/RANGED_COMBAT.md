@@ -1,4 +1,17 @@
-# 遠隔・照準・範囲攻撃の現行仕様
+# 遠隔攻撃と参加兵
+
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+距離2、両軍の結束100、敵の防御18、乱数倍率1で通常射撃すると、弓兵1人でも5人でも攻撃22、基礎被害35。装甲2の敵が護衛なしで受けると33減る。弓兵2人と弩砲1基なら平均23で基礎被害37。距離3では弩砲だけが参加する。
+
+弓兵には青銅加工、弩砲には製鉄・工学が必要。初期部隊と自由都市からの期限付き徴兵はこの条件の対象外。通常の遠隔攻撃は近接の反撃を受けない。
+
+[戦闘例](../wiki/rules/combat.md) ・ [全兵種の数値](UNITS.md) ・ [部隊編成](PARTY_MANAGEMENT.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/RANGED_COMBAT.md)
 
 確認・更新日: 2026-10-24。開始基準: main / f3ca8a5ee0f7e9619ec8e7fa5ccd6ec4344fe1cb。
 
@@ -79,3 +92,5 @@ K-10: active Partyだけが地図を占有します。敗北Party・Unit・HP・
 保存はaccuracy／evasion／tauntStrength／coverPowerの0〜1有限値とstatusEffectsの文字列・type/id識別子を検証します。不正なオブジェクトを文字列へ強制変換しません。
 
 検証: [戦闘テスト](../tests/ranged-combat.test.js)、[占有テスト](../tests/defeated-occupancy.test.js)、[遠隔ブラウザQA](../assets/qa/browser-ranged-2026-10-24.json)、[従来操作と敗北QA](../assets/qa/browser-grid-2026-10-24.json)。側面・背面攻撃、射線・地形Cover、汎用Ability、AI、勝利、Dungeonは後続です。都市別作業は[CITY_MANAGEMENT.md](CITY_MANAGEMENT.md)で対応しました。
+
+</details>

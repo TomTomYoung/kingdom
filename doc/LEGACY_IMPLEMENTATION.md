@@ -1,4 +1,13 @@
-# Kingdom 旧Phaser版の実装調査（保存資料）
+# 開発記録　Kingdom 旧Phaser版の実装調査（保存資料）
+
+旧版の動作と保存記録を調べるための資料。新規対局は[共通の入口](UNIFIED.md)から始める。
+
+[資料一覧](README.md) ・ [現行仕様](CURRENT_IMPLEMENTATION.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/LEGACY_IMPLEMENTATION.md)
 
 この文書は、目標仕様を「Civilization VI 型帝国運営＋ダンジョン探索」へ再編する前の実装調査を保存したものです。
 
@@ -172,3 +181,4 @@ PLAYER_PHASE に入るたび30%の確率で ancient-ruins イベントが発生�
 
 当時はM1でモデル統一とCommand化を行う方針でした。現在はES Modules版へ置換済みです。旧版にしかない河川、カメラ、イベント等まで現行版へ移植・修正済みという意味ではありません。
 
+</details>

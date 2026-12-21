@@ -1,4 +1,13 @@
-# Kingdom 素材制作一覧
+# 開発記録　Kingdom 素材制作一覧
+
+素材の制作・接続当時の記録。収録状況と操作説明は記録時点のもの。
+
+[資料一覧](README.md) ・ [現行仕様](CURRENT_IMPLEMENTATION.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/ASSET_LIST.md)
 
 2026-12-16　[王冠戦の音楽・効果音・ドット絵と試聴室](CROWN_AUDIO.md)を追加しました。現在は画像35点、BGM5曲、終止曲を含む効果音40点です。
 
@@ -123,3 +132,5 @@ asset-id、revision、toolとcommit、用途、出力形式・寸法・長さ、
 [検証記録](../assets/verification.json) の27件はすべて成功しました。画像は4〜16色で、PNGをFFmpegで復号したRGBAがAIPaintの出力と一致します。音声は44.1kHz・ステレオ、SEは0.184〜0.894秒、地上BGMは17.778秒、戦闘BGMは13.333秒です。Ogg復号後の継ぎ目の振幅差はそれぞれ約0.000511、0.001007（振幅の基準1.0）でした。これは境界サンプルの解析であり、音楽的な接続の聴取評価ではありません。
 
 全点をchecked-candidateとして扱い、integratedはfalseです。ゲームでの表示・再生と音声聴取は未実施です。原稿の開き方と再生成は [制作手順](../tools/assets/README.md) を参照してください。
+
+</details>

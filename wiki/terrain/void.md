@@ -1,27 +1,11 @@
 # 虚無
 
-[地形一覧](./README.md) · [Wiki入口](../README.md)
+[一覧](README.md) ・ [Wiki入口](../README.md) ・ [総目次](../../doc/README.md)
 
-![虚無](../../assets/graphics/terrain-void/v001/image.png)
+移動や市民の作業、区画建設の対象外。
 
-マップ内に存在する、通行と利用ができない地形です。
+地形6種・地質8種・植生8種の産出を重ね、鉱床・化石層と霊脈の分を加える。Yで産出を確認できる。丘陵・山地・広葉樹林・針葉樹林・混交林・湿原の移動費は2で、重なっても2。他は1、虚無は通行できない。
 
-現在: 実装済みです。識別子は `void` です。
+[詳細と一覧](../../doc/LAND.md)
 
-## 産出
-
-| 項目 | 1タイル当たり |
-| --- | ---: |
-| 全産出 | 0 |
-
-虚無は市民の労働対象になりません。
-
-## 移動と特徴
-
-進入コスト: 進入不可。
-
-パーティーは進入できず、都市の労働先や新しい領土の取得候補にも入りません。通常の生成ではマップの外周に現れます。マップに存在しない座標とは別で、六角形の地形として表示されます。
-
-関連: [都市と市民配置](../rules/cities.md)・[移動](../rules/actions.md)・[領土](../rules/territory.md)。
-
-根拠: [地形定義](../../src/core/ruleset.js)、[産出対象](../../src/systems/yield-system.js)、[移動コスト](../../src/systems/movement-system.js)、[マップ生成](../../src/world/world-map.js)。
+[統合前の記録](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/wiki/terrain/void.md)

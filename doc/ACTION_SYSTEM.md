@@ -1,4 +1,19 @@
-# Kingdom 行動システム仕様
+# Kingdom 行動システムの実装範囲
+
+[遊び方](UNIFIED.md) ・ [総目次](README.md)
+
+Nで未処理を選び、Sで保留、Shift＋Sで一括保留、Enterで手番を終える。「保留して1T進む」は指示待ちを保留し、各国の手番を経て生産・収入・研究・休養を一度精算する。遠征中も地上の時間が進む。
+
+[現行の仕様](CURRENT_IMPLEMENTATION.md) ・ [機能別の資料](README.md)
+
+設計資料には未採用の仕様と開発時の数値を含む。新規対局に適用される数値は次の一覧を参照。
+
+[発展90項目](RESEARCH.md) ・ [兵種110種と開拓者](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
+
+<details>
+<summary>統合前の仕様・試験条件を読む（当時の画面名と操作を含む）</summary>
+
+以下は旧セーブの保守と開発経緯のための記録。旧画面の起動手順は現在の新規対局には使えない。[当時の原文](https://github.com/TomTomYoung/kingdom/blob/1a8536d79360afd2f2dcef25529d62f7fb555cab/doc/ACTION_SYSTEM.md)
 
 2026-11-04 手番改訂: 移動時・手番交代時のカメラ追従を廃止しました。全8モードと旧保存の画面ロードで未処理行動の一覧・個別スキップを使用し、未処理0件でのみ終了します。資源・生産・研究・休養は全参加者の行動後に一度精算し、新規開始時の収入先払いを廃止しました。以前の「ターン開始に収入」の説明より[新しい手番規則](TURN_FLOW.md)を優先してください。
 
@@ -301,3 +316,5 @@ Commandの合法性判定と実行はHuman、AI、Remote Controllerで共通化�
 12. Party内部Unitを個別にWorldMap移動させない。
 13. HumanとAIが同じ合法Command一覧を得る。
 14. 同じGameStateとCommand列から同じ結果を再現できる。
+
+</details>
