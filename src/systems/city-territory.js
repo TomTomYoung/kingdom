@@ -10,7 +10,7 @@ export function getCityTerritoryTiles(state, city) {
 }
 
 export function claimTileForCity(state, city, tile) {
-  if (!tile || tile.terrainId === 'void' || state.cities[city.id] !== city
+  if (!tile || tile.water || tile.terrainId === 'void' || state.cities[city.id] !== city
     || (tile.ownerId !== null && tile.ownerId !== city.ownerId)
     || (tile.territoryCityId !== null && tile.territoryCityId !== city.id)
     || (tile.cityId !== null && tile.cityId !== city.id)) throw new Error('この都市の領土として取得できないタイルです');

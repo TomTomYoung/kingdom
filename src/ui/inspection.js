@@ -2,7 +2,7 @@ import { landPreview } from './land-art.js';
 import { openGuide } from './field-guide.js';
 import { symbolIcon, yieldNames } from './yield-symbols.js';
 import { tileYields } from '../systems/yield-system.js';
-import { landName } from '../world/land.js';
+import { landName, climates, waters } from '../world/land.js';
 import { renderSources } from './land-panel.js';
 import { allItems, districtAt } from '../core/chronicle.js';
 import { cityDefenseLabel } from '../models/city-defense.js';
@@ -52,9 +52,12 @@ export class InspectionView {
         thumbnail = button('', () => openGuide(tile,unit?.typeId));
         thumbnail.className = 'guide-link'; thumbnail.setAttribute('aria-label','この景観を図鑑で見る');
         thumbnail.append(landPreview(tile));
-      } else thumbnail = this.assets.icon(`terrain-${tile.terrainId}`, 'terrain-art');
+      } else if (tile.water) thumbnail=landPreview(tile);
+      else thumbnail = this.assets.icon(`terrain-${tile.terrainId}`, 'terrain-art');
       title.append(thumbnail, node('div', `${landName(tile)} · (${tile.q}, ${tile.r}, ${tile.s})`)); this.tileRoot.append(title);
       this.tileRoot.append(facts([['所有国', state.kingdoms[tile.ownerId]?.name ?? '未所有'], ['所属都市', state.cities[tile.territoryCityId]?.name ?? 'なし'], ['都市中心', city?.name ?? 'なし'], ['収集時の作業', Object.values(state.cities).filter(c => c.workedTiles.includes(tile.key)).map(c => c.name).join('、') || 'なし'], ['進入コスト', terrainMovementCost(tile) ?? '進入不可']]));
+      const region=waters[tile.water]??climates[tile.land?.climate];
+      if (region) this.tileRoot.append(node('p',region.note,'hint'));
       if (tile.land) renderSources(this.tileRoot,state,tile,playerId);
       const district=districtAt(state,tile.key);
       const yields = node('div', undefined, 'yield-row');
@@ -64,7 +67,7 @@ export class InspectionView {
         const route = reachable.get(tile.key), move = button(route ? `${partyName(party)}をここへ移動 · 移動力 ${route.cost}` : 'ここへ移動', () => this.callbacks.onMove(tile.key)); move.id = 'move-party';
         move.disabled = !route || party.ownerId !== playerId || (state.activePlayerId !== playerId || state.phase !== 'PLAYER_ACTION' || state.kingdoms[playerId].controllerType === 'ai');
         this.tileRoot.append(move);
-        this.tileRoot.append(node('p', route ? `${route.path.length}セルの経路。現在のターン内に移動します。` : tile.key === party.location ? 'この部隊の現在位置です。' : tile.terrainId === 'void' ? '虚無には進入できません。' : occupants.length ? '他の部隊が占有しています。' : 'このターンの移動範囲外です。ターン終了で移動力が回復します。', 'hint'));
+        this.tileRoot.append(node('p', route ? `${route.path.length}セルの経路。現在のターン内に移動します。` : tile.key === party.location ? 'この部隊の現在位置です。' : tile.terrainId === 'void' ? landName(tile)+'には進入できません。' : occupants.length ? '他の部隊が占有しています。' : 'このターンの移動範囲外です。ターン終了で移動力が回復します。', 'hint'));
       }
       if (city && cityDefenseLabel(state, city)) this.tileRoot.append(node('p', cityDefenseLabel(state, city), 'hint'));
       const selectedCity = state.cities[cityId] ?? state.cities[state.kingdoms[playerId].cityIds[0]], cost = selectedCity ? tilePurchaseCost(state, selectedCity, tile) : Infinity;

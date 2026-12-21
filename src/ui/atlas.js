@@ -1,3 +1,4 @@
+import { drawWater } from './water-art.js';
 import { landSprite } from './land-art.js';
 import { Hex } from '../world/hex.js';
 import { SeededRng } from '../core/rng.js';
@@ -81,10 +82,12 @@ function landscape(id, variant) {
 }
 
 export const ally = '#6ce2ed', hostile = '#ff806d';
-export function drawGround(ctx, tile, p, scale, path) {
+export function drawGround(ctx, tile, p, scale, path, tiles) {
   const variant = Math.abs((tile.q * 19 + tile.r * 37) % 12);
   ctx.save(); path(ctx, p.x, p.y, 38.85 * scale); ctx.clip();
-  ctx.drawImage(tile.land ? landSprite(tile) : landscape(tile.terrainId, variant), p.x - 36*scale, p.y - 41*scale, 72*scale, 82*scale);
+  if (tile.water) {
+    ctx.translate(p.x,p.y);ctx.scale(scale,scale);drawWater(ctx,tile,tiles);
+  } else ctx.drawImage(tile.land ? landSprite(tile) : landscape(tile.terrainId, variant), p.x - 36*scale, p.y - 41*scale, 72*scale, 82*scale);
   ctx.restore();
 }
 

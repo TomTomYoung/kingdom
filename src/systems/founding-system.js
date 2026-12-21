@@ -14,6 +14,7 @@ const reject = reason => ({ ok: false, reason });
 // Placement rules shared with the expansion planner; no actions or RNG are spent.
 export function validateCitySite(state, playerId, location, partyId = null) {
   if (state.realms?.sites[location]) return reject('自由都市・自然遺産には建設できません');
+  if (state.world.tiles[location]?.water) return reject('水域には都市を建設できません');
   if (reserved(state,location)) return reject('魔境や敵の占有地には建設できません');
   if (isCrown(state) && SITES.some(site => site.key === location)) return reject('聖域の中心には都市を建設できません');
   if (state.chronicle && (isEntrance(state,location) || districtAt(state, location))) return reject('区画・迷宮入口には建設できません');

@@ -71,8 +71,10 @@ import { InspectionView, partyName, unitName } from './inspection.js';
 
 const $ = (selector) => document.querySelector(selector);
 const controller = new HumanController('kingdom-1'), assets = new AssetStore();
+const preview=document.documentElement.hasAttribute('data-art-preview');
 let storage;
-try { storage = window.localStorage; } catch { /* The game is playable without persistence. */ }
+try { const db=window.localStorage;
+  storage=preview?{getItem:key=>db.getItem('kingdom-preview.'+key),setItem:(key,value)=>db.setItem('kingdom-preview.'+key,value)}:db; } catch { /* The game is playable without persistence. */ }
 const collections = { 1: readHonours(storage), 2: readHonours(storage,2) };
 let awards = null;
 const audio = new GameAudio(assets, { storage, onStatus: (text) => { $('#audio-status').textContent = text; } });
@@ -91,6 +93,13 @@ const factories = {
   crown: () => createCrownGameState($('#battle-seed').valueAsNumber, $('#difficulty').value, Number($('#crown-edition').value)),
 };
 const landMode = $('#land-mode');
+function configureViews(game) {
+  const select=$('#land-view');
+  const story=select.querySelector('option[value="storybook"]');
+  if(game.unified && !story)select.add(new Option('絵地図','storybook'),0);
+  if(!game.unified && story)story.remove();
+  select.value=game.unified && game.world.landVersion?'storybook':'natural';
+}
 const useLayers = () => landMode.value === 'layers';
 function newGame(mode = 'single', entrance = false) {
   controller.playerId = 'kingdom-1';
@@ -98,7 +107,7 @@ function newGame(mode = 'single', entrance = false) {
   const seed = (layered || mode==='continent') && mode!=='crown' && !entrance ? $('#land-seed').valueAsNumber : 117;
   const initial = enableTurnFlow(factories[mode](seed));
   if (layered) enableLand(initial);
-  $('#land-view').value='natural';
+  configureViews(initial);
   return RuleSystem.execute(initial, controller.startTurn(initial)).state;
 }
 if (scenarioPicker) modePicker.value = initialMode(window.location?.search ?? '');
@@ -181,12 +190,14 @@ const map = new MapView($('#map'), $('#minimap'), assets, {
   onHover: (key) => { if (key !== hoveredKey) { hoveredKey = key; updateHover(); drawMap(); } },
   onCameraChange: (camera) => { $('#map-zoom').textContent = `${camera.zoom * 100}%`; $('#zoom-in').disabled = camera.zoom === 3; $('#zoom-out').disabled = camera.zoom === 1; },
 });
-$('#land-view').onchange = () => drawMap();
+const grid=$('#hex-grid'), viewPicker=$('#land-view');
+grid.onclick=()=>{grid.setAttribute('aria-pressed',String(grid.getAttribute('aria-pressed')!=='true'));drawMap()};
+viewPicker.onchange=()=>{drawMap();$('#map').focus({preventScroll:true})};
 const guideButton = document.createElement('button');
 guideButton.id = 'field-guide'; guideButton.textContent = '図鑑';
 guideButton.onclick = () => openGuide(state.world.tiles[selectedTileKey], state.units[selectedUnitId]?.typeId);
 $('#toggle-yields').after(guideButton);
-installYieldControls(storage,()=>{ updateHover(); drawMap(); });
+installYieldControls(storage,()=>{ updateHover(); drawMap(); },!state.unified);
 const effects = new MapEffects($('#effects'), map.camera);
 const inspection = new InspectionView($('#cell-content'), $('#unit-content'), assets, {
   onMove: moveTo, onParty: selectParty, onDetails: openPartyDetails, onUnit: selectUnit, onCreate: createParty,
@@ -572,6 +583,9 @@ function moveTo(key) {
   const party = state.parties[selectedPartyId];
   contextKind = 'party';
   if (!party || party.ownerId !== controller.playerId) return reject('先に自国の部隊を選択してください。待機Unitは部隊に編成すると移動できます。');
+  const water=state.world.tiles[key]?.water;
+  if (water==='river') return reject('川は飛び石のある浅瀬で渡ってください。');
+  if (water==='sea') return reject('海には進入できません。');
   const route = getReachablePartyPaths(state, party).get(key);
   const blocked=frontierEntryError(state,party,key);
   if (blocked) return reject(blocked);
@@ -585,8 +599,9 @@ function drawMap() {
     intel = mapIntel(state, controller.playerId, selectedPartyId, danger);
     intelState = state; intelParty = selectedPartyId;
   }
-  $('#land-view').hidden = !state.world.landVersion;
-  map.setState(state, { worked:nextWork, yieldMode:$('#yield-mode').value, landView:$('#land-view').value, march, intel, cityMode: contextKind === 'city', playerId: controller.playerId, selectedCityId: currentCity()?.id ?? null, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable, targetPartyId: selectedEnemyId, candidates: new Set(getTerritoryCandidates(state, currentCity()).map((t) => t.key)) });
+  viewPicker.hidden = !state.world.landVersion;
+  grid.hidden=!state.unified || viewPicker.value!=='storybook';
+  map.setState(state, { showGrid:grid.getAttribute('aria-pressed')==='true', worked:nextWork, yieldMode:$('#yield-mode').value, landView:$('#land-view').value, march, intel, cityMode: contextKind === 'city', playerId: controller.playerId, selectedCityId: currentCity()?.id ?? null, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable, targetPartyId: selectedEnemyId, candidates: new Set(getTerritoryCandidates(state, currentCity()).map((t) => t.key)) });
 }
 function renderInspection() {
   inspection.render({ state, playerId: controller.playerId, cityId: currentCity()?.id ?? null, tileKey: selectedTileKey, unitId: selectedUnitId, partyId: selectedPartyId, reachable });
@@ -642,6 +657,10 @@ function updateHover() {
     const forces = intel?.crown?.controls[SITES.indexOf(site)].force;
     $('#tile-info').textContent = site.name + '　' + site.gift + ' ／ 名声 +1、連続3回ごとに +' + (revised(state) ? 2 : 3) +
       (forces ? '　周辺戦力 ' + forces['kingdom-1'] + ' 対 ' + forces['kingdom-2'] : '');
+    return;
+  }
+  if (tile?.water) {
+    $('#tile-info').textContent=tile.water==='ford'?'浅瀬 ／ 渡河可能・移動力2':tile.water==='river'?'川 ／ 通行不可・飛び石のある浅瀬で渡れます':'海 ／ 通行不可・隣の陸地に港を建設できます';
     return;
   }
   if (tile && (tile.land || $('#yield-mode').value!=='off')) {
@@ -1126,7 +1145,7 @@ async function loadSave(slot) {
       landMode.value = 'layers';
       $('#land-seed').value = restored.seed;
     }
-    $('#land-view').value = 'natural';
+    configureViews(restored);
     if (restored.chronicle || restored.scenarioId==='continent') {
       $('#field-size').value=String(restored.world.radius);
       if (restored.scenarioId==='continent') {
@@ -1137,7 +1156,7 @@ async function loadSave(slot) {
     }
     if (isCrown(restored)) { $('#crown-edition').value = restored.crown.version; $('#difficulty').value = restored.crown.level; $('#battle-seed').value = restored.seed; }
     hud.close(false); contextKind = 'city'; cancelAi(); directing = null; state = restored; chroniclePanel.reset(); controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; modePicker.value = Object.hasOwn(factories, state.scenarioId) ? state.scenarioId : state.turnOrder.length > 1 ? 'duel' : 'single'; selectedPartyId = null; selectedUnitId = null; selectedTileKey = homeLocation(); hoveredKey = null;
-    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render(); map.focus(selectedTileKey); describeMode(); if(runs(state).length||state.chronicle?.dungeon?.queue.length)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research'); show(state.world.landVersion || !scenarioPicker ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
+    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = preview&&state.unified?2:1; render(); map.focus(selectedTileKey); describeMode(); if(runs(state).length||state.chronicle?.dungeon?.queue.length)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research'); show(state.world.landVersion || !scenarioPicker ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
   } catch (error) { state = before; ({ selectedCityId, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, selectedEnemyId, contextKind } = selection); controller.playerId = selection.playerId; render(); reject(error.message || 'セーブをロードできませんでした'); }
 };
 $('#reset').onclick = () => { if (!scenarioPicker) describeMode(); restart(false); };
@@ -1154,7 +1173,7 @@ function restart(parallel) {
   }
   awards = null; destinations.clear(); effects.clear(); audio.stop(); $('#achievement').hidden = true;
   hud.close(false); contextKind = 'party'; cancelAi(); guiding = true; directing = null; describeMode(); state = parallel?prepareExpedition(newGame('chronicle',true),true):newGame(modePicker.value); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; selectedPartyId = 'party-1'; selectedUnitId = 'unit-1'; selectedTileKey = state.parties[selectedPartyId].location; hoveredKey = null;
-  reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = 1; render();
+  reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = preview&&state.unified?2:1; render();
   map.focus(isCrown(state) && window.innerWidth >= 850 ? '0,0,0' : selectedTileKey);
   chroniclePanel.reset();
   if(parallel){openExpeditions();show('2隊が入場しました。各隊を選び、隣の部屋へ進みましょう。');return}
@@ -1285,7 +1304,10 @@ document.addEventListener('keydown', event => {
     || event.target.closest?.('select,input,textarea,[contenteditable]') || hud.view) return;
   const key = event.key.toLowerCase();
   if (key === 'enter' && event.target.closest?.('button,a')) return;
-  const shortcut = { m: '#continue-marches', n: '#next-turn-action', s: event.shiftKey && !$('#skip-rest').hidden ? '#skip-rest' : '#skip-current-action', d: '#danger', y: '#toggle-yields', enter: '#end-turn' }[key];
+  if (key==='v' && state.unified) {
+    viewPicker.value=viewPicker.value==='storybook'?'natural':'storybook';viewPicker.onchange();event.preventDefault();return;
+  }
+  const shortcut = { g:'#hex-grid', m: '#continue-marches', n: '#next-turn-action', s: event.shiftKey && !$('#skip-rest').hidden ? '#skip-rest' : '#skip-current-action', d: '#danger', y: '#toggle-yields', enter: '#end-turn' }[key];
   if (key === 'c' && isCrown(state)) {
     event.preventDefault(); hud.open('crown');
   } else if (key === 'p' || key === 'r') {
@@ -1294,10 +1316,14 @@ document.addEventListener('keydown', event => {
     event.preventDefault(); $(shortcut).click();
   }
 });
+if(preview && state.unified){
+  map.camera.zoom=2;
+  map.camera.centerOn(state.world.tiles[selectedTileKey]);
+}
 updateAudioControls(); render();
 if(state.scenarioId==='continent') {
   map.focus(selectedTileKey);
-  show(state.unified?'「研究」で研究・魔力・文化の目標を選べます。全都市制圧か魔王討伐で勝利です。':'大陸争覇　全都市制圧または魔王討伐で勝利。「大陸情勢」で各国の位置を確認できます。');
+  show(preview&&state.unified?(innerWidth<700?'「絵地図」で表示を切替。ツール列は横にスクロールできます。':'川は浅瀬で渡れます　Vで景観に切替　Gでマス目　Yで産出'):state.unified?'「研究」で研究・魔力・文化の目標を選べます。全都市制圧か魔王討伐で勝利です。':'大陸争覇　全都市制圧または魔王討伐で勝利。「大陸情勢」で各国の位置を確認できます。');
 }
 if(atEntrance)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research');
 if (isCrown(state)) {

@@ -51,7 +51,7 @@ function safety(state, playerId) {
 // of the expedition position; repeated planning therefore does not chase a
 // moving distance score. The whole visible map is used (fog is not implemented).
 export function settlementSiteScore(state, key, playerId) {
-  const land = Hex.range(Hex.fromKey(key), 1).map(h => state.world.tiles[h.key]).filter(t => t && t.ownerId === null && t.territoryCityId === null && t.terrainId !== 'void');
+  const land = Hex.range(Hex.fromKey(key), 1).map(h => state.world.tiles[h.key]).filter(t => t && t.ownerId === null && t.territoryCityId === null && !t.water && t.terrainId !== 'void');
   const value = land.reduce((sum, t) => { const y = landYields(t); return sum + 3 * y.food + 2 * y.production + y.gold + y.science; }, 0);
   const nearest = Math.min(...citiesFor(state, playerId).map(c => distance(c.centerHex, key)));
   return value - 2 * nearest;

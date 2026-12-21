@@ -1,3 +1,5 @@
+import { waterColors } from './water-art.js';
+import {panorama,vistas,group} from './panorama.js';
 import { drawRealms } from './realms-map.js';
 import { drawWastes, drawFrontier, drawMiniFrontier, frontierMarks } from './frontier-map.js';
 import { drawSymbols, symbolRows } from './yield-symbols.js';
@@ -122,7 +124,9 @@ export class MapView {
     const visible = (p) => p.x > -size * 2 && p.y > -size * 2 && p.x < rect.width + size * 2 && p.y < rect.height + size * 2;
     const { selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable = new Map(), candidates = new Set(), playerId, selectedCityId } = this.options;
     const city = state.cities[selectedCityId];
-    const {yieldMode='off',landView}=this.options;
+    const {yieldMode='off'}=this.options;
+    const story=!!state.unified && this.options.landView==='storybook';
+    const landView=story?'natural':this.options.landView;
     const symbols=yieldMode!=='off';
     const output=[];
     // Banners occupy the bottom corners of both hexes just above a city or shrine.
@@ -139,17 +143,22 @@ export class MapView {
     const worked = new Set((state.world.landVersion ? this.options.worked : city?.workedTiles) ?? []);
     const { attacks, threats, crown } = this.options.intel;
     const tiles = visibleTiles(state.world,camera,rect.width,rect.height);
-    for (const tile of tiles) drawGround(ctx, tile, project(tile), scale, hexPath);
-    drawWastes(ctx,state,tiles,project,size,hexPath);
+    if(story)panorama(this,state,ctx,rect,project,scale,hexPath);
+    else {
+      for (const tile of tiles) drawGround(ctx, tile, project(tile), scale, hexPath, state.world.tiles);
+      drawWastes(ctx,state,tiles,project,size,hexPath);
+    }
     const occupiedSites=new Set(frontierMarks(state).map(t=>t.key));
     if (state.realms) for (const key of Object.keys(state.realms.sites)) occupiedSites.add(key);
     for (const tile of tiles) {
       const p = project(tile);
       const canMove = reachable.has(tile.key);
       hexPath(ctx, p.x, p.y, size);
-      ctx.strokeStyle = '#182f324d'; ctx.lineWidth = 1; ctx.stroke();
+      if(!story || (this.options.showGrid && (tile.land || tile.water))) {
+        ctx.strokeStyle = story?'#192f398c':'#182f324d'; ctx.lineWidth = 1; ctx.stroke();
+      }
       if (tile.ownerId) {
-        ctx.fillStyle = state.scenarioId==='continent' ? flagColor(state,tile.ownerId,playerId)+'42' : tile.ownerId === playerId ? '#3ac3ec30' : '#ed46543b'; ctx.fill();
+        ctx.fillStyle = story ? flagColor(state,tile.ownerId,playerId)+'14':state.scenarioId==='continent' ? flagColor(state,tile.ownerId,playerId)+'42' : tile.ownerId === playerId ? '#3ac3ec30' : '#ed46543b'; ctx.fill();
         drawTerritory(ctx, tile, p, size, state, playerId);
       }
       if (threats.has(tile.key)) {
@@ -157,14 +166,14 @@ export class MapView {
       }
       if (canMove || attacks.has(tile.key)) {
         hexPath(ctx, p.x, p.y, size-3);
-        ctx.fillStyle = canMove ? '#bffcff4a' : '#cb281b6b'; ctx.fill();
-        ctx.strokeStyle = canMove ? '#e1ffff' : '#ffdab3'; ctx.lineWidth = 2;
-        ctx.setLineDash(canMove ? [5, 3] : []); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = canMove ? (story?'#bbffff15':'#bffcff4a') : '#cb281b6b'; ctx.fill();
+        ctx.strokeStyle = canMove ? (story?'#ecffeca0':'#e1ffff') : '#ffdab3'; ctx.lineWidth = 2;
+        ctx.setLineDash(canMove ? (story?[3,5]:[5,3]) : []); ctx.stroke(); ctx.setLineDash([]);
       }
       if (!canMove && candidates.has(tile.key) && this.options.cityMode) {
         hexPath(ctx, p.x, p.y, size-5); ctx.strokeStyle = '#ffe391aa'; ctx.lineWidth = 1.5; ctx.stroke();
       }
-      if (tile.terrainId!=='void' && (symbols || (tile.land && landView!=='natural'))) {
+      if (!tile.water && tile.terrainId!=='void' && (symbols || (tile.land && landView!=='natural'))) {
         const yields=tileYields(state,tile);
         if (tile.land) drawOverlay(ctx,tile,p,scale,landView,hexPath,yields,symbols ? (aboveBanner.has(tile.key)?11:-12) : 0);
         if (symbols && !occupiedSites.has(tile.key)) output.push({tile,p,rows:symbolRows(yields,yieldMode)});
@@ -176,6 +185,10 @@ export class MapView {
       hexPath(ctx, p.x, p.y, size - 2);
       if (tile.key === selectedTileKey || tile.key === hoveredKey) { ctx.strokeStyle = tile.key === selectedTileKey ? '#ffffff' : '#fff1be'; ctx.lineWidth = tile.key === selectedTileKey ? 3 : 2; ctx.stroke(); }
     }
+    if(story) {
+      vistas(ctx,state,tiles,project,scale,playerId,hoveredKey??selectedTileKey,worked,symbols);
+      drawFrontier(ctx,state,project,scale,true);
+    } else {
     if (state.chronicle) for (const tile of tiles) {
       const id = districtAt(state,tile.key);
       if (!isEntrance(state,tile.key) && !id) continue;
@@ -200,6 +213,7 @@ export class MapView {
         if (!assets.draw(ctx, 'building-city', p.x, p.y - 2 * scale, scale)) { ctx.fillStyle = '#ffe2a0'; ctx.font = `${24 * scale}px serif`; ctx.textAlign = 'center'; ctx.fillText('城', p.x, p.y); }
         if (state.cities[tile.cityId]?.buildings.includes('monument')) assets.draw(ctx, 'building-monument', p.x + 17 * scale, p.y - 8 * scale, scale);
       }
+    }
     }
     const route = reachable.get(hoveredKey) ?? reachable.get(selectedTileKey);
     if (route && state.parties[selectedPartyId]) {
@@ -239,6 +253,11 @@ export class MapView {
       const targeted = marker.kind === 'party' && marker.id === this.options.targetPartyId;
       const selected = marker.kind === 'party' ? marker.id === selectedPartyId : units.some((u) => u.id === selectedUnitId);
       const color = flagColor(state,ownerId,playerId);
+      if(story){
+        group(ctx,state,units,marker,x,y,scale,active,color,badge,selected,targeted);
+        this.markers.push({ ...marker,x,y,unitIds:units.map(u=>u.id) });
+        return;
+      }
       ctx.save(); ctx.beginPath(); ctx.arc(x, y, 23*scale, 0, Math.PI*2);
       ctx.fillStyle = ownerId === playerId ? '#113947ed' : '#582136ed'; ctx.fill();
       ctx.strokeStyle = selected ? '#fff3ac' : color; ctx.lineWidth = selected ? 3 : 2; ctx.stroke();
@@ -306,7 +325,7 @@ export class MapView {
         const p=hexPosition(tile);
         hexPath(base,image.width/2+p.x*scale,image.height/2+p.y*scale,HEX_SIZE*scale);
         base.fillStyle=tile.ownerId ? flagColor(state,tile.ownerId,playerId)
-          : tile.land ? landColor(tile) : RULESET.terrain[tile.terrainId].color;
+          : tile.water ? waterColors[tile.water] : tile.land ? landColor(tile) : RULESET.terrain[tile.terrainId].color;
         base.fill();
       }
       this.miniTerrain={image,tiles:state.world.tiles,playerId};

@@ -137,13 +137,13 @@ export function drawSymbols(ctx,rows,p,scale,ratio,bottom) {
 }
 
 const preferenceKey='kingdom-map-yields-v1';
-export function installYieldControls(storage,redraw) {
+export function installYieldControls(storage,redraw,initiallyVisible=true) {
   const select=document.querySelector('#yield-mode'), toggle=document.querySelector('#toggle-yields');
   const legend=document.querySelector('#yield-legend');
-  let enabled=true, style='icons';
+  let enabled=initiallyVisible, style='icons';
   try {
     const saved=JSON.parse(storage?.getItem(preferenceKey) || 'null');
-    enabled=saved?.enabled!==false;
+    enabled=saved?.enabled ?? initiallyVisible;
     if (saved?.style==='numbers') style='numbers';
   } catch { /* Storage may be disabled. */ }
   function sync() {

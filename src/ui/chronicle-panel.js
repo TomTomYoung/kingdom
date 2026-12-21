@@ -110,7 +110,7 @@ function placement(state,city,p,selected) {
   const slots=Object.keys(state.chronicle.sites[city.id]??{}).length;
   if(slots>=districtCap(city))return '<p>区画上限。'+(slots<8?'次は人口'+(slots*3+1)+'で増設できます。':'上限は8区画です。')+'</p>';
   const tiles=Object.values(state.world.tiles).filter(x=>x.territoryCityId===city.id&&!districtAt(state,x.key)&&!siteError(state,city,p.name,x.key));
-  if(!tiles.length)return '<p>建設候補地なし。'+(p.name==='迷宮開発区'?'迷宮入口に隣接する土地':p.name.includes('港')?'地図の外縁':'空き領土')+'が必要です。</p>';
+  if(!tiles.length)return '<p>建設候補地なし。'+(p.name==='迷宮開発区'?'迷宮入口に隣接する土地':p.name.includes('港')?(state.world.geographyVersion?'海に接する陸地':'地図の外縁'):'空き領土')+'が必要です。</p>';
   const worked=forecastCity(state,city).workedTiles;
   const score=x=>Object.values(adjacency(state,p.name,x.key)).reduce((a,b)=>a+b,0)-Number(worked.includes(x.key));
   tiles.sort((a,b)=>score(b)-score(a));

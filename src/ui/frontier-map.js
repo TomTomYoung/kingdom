@@ -66,8 +66,9 @@ export function frontierMarks(s) {
   if ((f.siege?.stage??0)<3) marks.push({key:f.vault,kind:'vault'});
   return marks;
 }
-export function drawFrontier(ctx,s,project,scale) {
+export function drawFrontier(ctx,s,project,scale,foesOnly=false) {
   for(const {kind,key} of frontierMarks(s)){
+    if (foesOnly && (kind==='castle'||kind==='vault')) continue;
     const {x,y}=project(s.world.tiles[key]);
     piece(ctx,x,y,scale,kind);
     label(ctx,captions[kind],x,y+16*scale,colors[kind],Math.min(scale*.83,1.2));
