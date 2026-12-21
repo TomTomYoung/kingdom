@@ -1,3 +1,4 @@
+import { wonders } from '../systems/realms.js';
 import { allItems, itemsFor, isChronicle, plans } from '../core/chronicle.js';
 import { forecastCity } from '../systems/yield-system.js';
 import { revised, council } from '../systems/council.js';
@@ -29,12 +30,21 @@ export function productionForecast(city, items = productionPlan(city), state) {
   const proposed = city?.developmentPolicy && items[0] && items[0] !== city.production.currentItemId
     ? { ...city, production: { ...city.production, currentItemId: items[0] } } : city;
   const used = new Set(), rate = Math.max(0,(forecastCity(state,proposed)?.yieldSummary.production ?? 0) + bonus);
+  const project=state?.realms?.projects[city?.id];
+  const left=project ? wonders[project.id].cost-project.work : 0;
+  const normalRate=Math.floor(rate/2);
+  const turnsFor=work=>{
+    if (!rate) return null;
+    const construction=Math.ceil(left/Math.ceil(rate/2));
+    if (normalRate && work<=construction*normalRate) return Math.max(1,Math.ceil(work/normalRate));
+    return Math.max(1,Math.ceil((work+left)/rate));
+  };
   let work = 0;
   return items.map((itemId, index) => {
     const item = allItems[itemId];
     const progress = used.has(itemId) ? 0 : city.production.progressByItem[itemId] ?? 0;
     used.add(itemId); work += Math.max(0, item.productionCost - progress);
-    return { index, itemId, progress, cost: item.productionCost, turns: rate > 0 ? Math.max(1, Math.ceil(work / rate)) : null };
+    return { index, itemId, progress, cost: item.productionCost, turns: turnsFor(work) };
   });
 }
 

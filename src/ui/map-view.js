@@ -1,3 +1,4 @@
+import { drawRealms } from './realms-map.js';
 import { drawWastes, drawFrontier, drawMiniFrontier, frontierMarks } from './frontier-map.js';
 import { drawSymbols, symbolRows } from './yield-symbols.js';
 import { tileYields } from '../systems/yield-system.js';
@@ -141,6 +142,7 @@ export class MapView {
     for (const tile of tiles) drawGround(ctx, tile, project(tile), scale, hexPath);
     drawWastes(ctx,state,tiles,project,size,hexPath);
     const occupiedSites=new Set(frontierMarks(state).map(t=>t.key));
+    if (state.realms) for (const key of Object.keys(state.realms.sites)) occupiedSites.add(key);
     for (const tile of tiles) {
       const p = project(tile);
       const canMove = reachable.has(tile.key);
@@ -181,6 +183,7 @@ export class MapView {
       const title = id ? (ready ? '' : '◇ ') + id : state.chronicle.dungeon ? '蛍石の迷宮' : '未調査の洞口';
       label(ctx, title, p.x, p.y+(symbols && !aboveBanner.has(tile.key)?-15:12)*scale, id ? ready ? ally : '#f3cf8c' : '#e3a8ff', Math.min(scale,0.9));
     }
+    drawRealms(ctx,state,project,scale);
     drawFrontier(ctx,state,project,scale);
     drawSites(ctx, crown, project, state, scale, playerId, hexPath);
     for (const tile of tiles) {
@@ -316,6 +319,10 @@ export class MapView {
       ctx.fillStyle='#0f1c27';ctx.fillRect(x-3,y-3,6,6);
       ctx.fillStyle=flagColor(state,c.ownerId,playerId);ctx.fillRect(x-2,y-2,4,4);
     }
+    drawRealms(ctx,state,t=>{
+      const p=hexPosition(t);
+      return {x:minimap.width/2+p.x*scale,y:minimap.height/2+p.y*scale};
+    },1,true);
     drawMiniFrontier(ctx,state,t=>{
       const p=hexPosition(t);
       return {x:minimap.width/2+p.x*scale,y:minimap.height/2+p.y*scale};

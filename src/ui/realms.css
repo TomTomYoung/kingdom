@@ -1,0 +1,17 @@
+#realm-panel {font-size:13px;line-height:1.6;color:#e2ecec}
+#realm-panel .realm-tabs,.realm-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#realm-panel button {font-size:12px;padding:7px 4px;min-height:34px;background:#203848;border-color:#577586;color:#effafa}
+#realm-panel button:disabled {opacity:.48}
+#realm-panel button:hover:not(:disabled),#realm-panel [aria-pressed=true] {background:#ffe1a2;color:#332616;border-color:#ffdf91}
+.realm-summary {padding:12px 3px 6px}
+#realm-panel p {font-size:12px;margin:6px 0;color:#c0d0da;line-height:1.65}
+#realm-panel strong {font-size:13px;color:#ffe1a2}
+.realm-card {--accent:#91dfeb;margin:9px 0;padding:11px 13px;border:1px solid #385160;border-left:3px solid var(--accent);background:linear-gradient(112deg,#203a48,#142532);border-radius:5px}
+.realm-card.wonder {--accent:#eac17d}.realm-card.landmark {--accent:#9ae4b5}
+.realm-head {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#realm-panel h3 {margin:0 auto 0 0;font:700 17px "Yu Mincho",serif;color:var(--accent)}
+.realm-head span,.realm-card small {font-size:11px;color:#b5cbd2}
+.realm-card small {display:block;margin:5px 0}
+#realm-panel .realm-head button {min-height:28px;padding:3px 7px}
+.realm-card progress {display:block;width:100%;height:7px;accent-color:var(--accent)}
+#realms-open {color:#ffe1a2;border-color:#97835b}

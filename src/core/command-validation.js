@@ -3,6 +3,7 @@ import { COMMAND_TYPES } from './commands.js';
 const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const identifier = (value) => typeof value === 'string' && value.trim().length > 0;
 const fields = {
+  FreeCity: ['tileKey','action'], Wonder: ['cityId','wonderId'],
   AssaultFrontier: ['partyId','tileKey'],
   SetCityDevelopment: ['cityId', 'policy'],
   SetPolicy: ['choice'], IssueEdict: ['choice'],
@@ -43,6 +44,7 @@ export function validateCommand(state, command) {
   for (const field of fields[command.type]) {
     if (!Object.hasOwn(payload, field) || !identifier(payload[field])) return `${field}が必要です`;
   }
+  if ([COMMAND_TYPES.FREE_CITY,COMMAND_TYPES.WONDER].includes(command.type) && Object.keys(payload).length!==2) return '交渉・建設の指示が不正です';
   if (command.type === COMMAND_TYPES.ASSAULT_FRONTIER && (typeof payload.ward!=='boolean' ||
       Object.hasOwn(payload,'shortcut') && typeof payload.shortcut!=='boolean' ||
       Object.keys(payload).some(k=>!['partyId','tileKey','ward','shortcut'].includes(k)))) return '討伐の指示が不正です';

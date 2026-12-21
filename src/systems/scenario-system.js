@@ -14,7 +14,7 @@ export function scenarioOutcome(state, { roundComplete = false } = {}) {
   const survivors = objective.participantIds.filter(ownerId => cities
     ? Object.values(state.cities).some(city => city.ownerId === ownerId)
     : Object.values(state.parties).some(party => party.ownerId === ownerId && party.status === 'active' && hasActiveUnits(state, party)));
-  if (state.scenarioId==='continent' && !survivors.includes('kingdom-1'))
+  if (state.scenarioId==='continent' && state.kingdoms['kingdom-1'].controllerType==='human' && !survivors.includes('kingdom-1'))
     return {outcome:'defeat',winnerId:null,reason:'cities-lost',turn:state.currentTurn};
   if (survivors.length < 2) return { outcome: survivors.length === 1 ? 'victory' : 'draw', winnerId: survivors[0] ?? null, reason: cities ? 'cities-controlled' : 'elimination', turn: state.currentTurn };
   if (isCrown(state)) return crownOutcome(state);

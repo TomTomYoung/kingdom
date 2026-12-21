@@ -80,6 +80,32 @@ try {
   checks.push('desktop, laptop, mobile and short landscape fit the viewport; only the detail body scrolls and opening panels preserves map geometry/camera');
   await page.setViewportSize({width:1440,height:900});
   for (const view of await page.locator('#hud-view-select option').evaluateAll(options=>options.map(o=>o.value))) {
+    if (view==='realms') {
+      assert.ok(await page.locator('#hud-view-select option[value=realms]').evaluate(o=>o.hidden));
+      assert.ok(await page.isHidden('#realms-open'));
+      const campaign=await context.newPage();
+      campaign.on('pageerror',err=>errors.push(err.message));
+      await campaign.goto(page.url()+'?mode=continent&radius=24&nations=6');
+      await campaign.click('#realms-open');
+      assert.equal(await campaign.locator('[data-hud-view]:visible').count(),1);
+      assert.equal(await campaign.getAttribute('#hud-drawer','data-view'),view);
+      const panel=campaign.locator('#realm-panel');
+      for (const [name,kind] of [['自然遺産','landmark'],['世界遺産','wonder'],['自由都市','port']]) {
+        await panel.getByRole('button',{name,exact:true}).click();
+        assert.equal(await panel.locator('.realm-card.'+kind).count(),6);
+      }
+      const city=panel.locator('.realm-card.port').first();
+      const levy=city.getByRole('button',{name:'徴兵 12',exact:true});
+      assert.ok(await levy.isDisabled());
+      await city.getByRole('button',{name:'使節 6',exact:true}).click();
+      assert.ok(await levy.isEnabled());
+      await levy.click();
+      assert.ok(await campaign.isHidden('#hud-drawer'));
+      assert.match(await campaign.textContent('#party-status'),/徴兵 T6まで/);
+      await campaign.close();
+      checks.push('continent-only diplomacy, three catalogs, envoy and six-turn levy');
+      continue;
+    }
     if (view==='continent') {
       // The diplomatic overview exists only in games with four or six countries.
       assert.ok(await page.locator('#hud-view-select option[value=continent]').evaluate(o=>o.hidden));

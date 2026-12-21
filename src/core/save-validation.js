@@ -1,3 +1,4 @@
+import { validateRealms } from './realm-save.js';
 import { validDevelopmentPolicy } from '../systems/city-development.js';
 import { validLand } from '../world/land.js';
 import { isChronicle, itemsFor, typesFor, districtAt, ruin } from './chronicle.js';
@@ -310,6 +311,7 @@ export function migrateAndValidateSave(state) {
   }
   if (!isChronicle(state)) validateResearchSave(state);
   validateScenarioSave(state);
+  validateRealms(state);
   validateTurnFlowSave(state);
   return state;
 }
