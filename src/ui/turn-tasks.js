@@ -1,19 +1,18 @@
 import { listTurnTasks } from '../core/turn-tasks.js';
 
+import { orderedPending } from './task-focus.js';
 import { taskName } from './turn-guide.js';
 
 export class TurnTasksPanel {
   constructor(root, { onOpen, onSkip, onResume }) { Object.assign(this, { root, onOpen, onSkip, onResume }); }
   render(state, playerId, canAct) {
     this.root.replaceChildren();
-    const tasks = listTurnTasks(state, playerId), pending = tasks.filter(task => !task.skipped);
+    const tasks = listTurnTasks(state, playerId), pending = state.unified ? orderedPending(tasks) : tasks.filter(task => !task.skipped);
     const heading = document.createElement('h2'); heading.textContent = 'このターンの行動';
     const status = document.createElement('p'); status.id = 'turn-task-status'; status.setAttribute('role', 'status');
     status.textContent = state.gameResult ? '対局は終了しました。' : !canAct ? '他プレイヤー・NPCの行動中です。終了後に生産・研究・資源を精算します。'
       : pending.length ? `未処理 ${pending.length}件。各項目を実行するか、このターンだけスキップしてください。` : '未処理の行動はありません。ターンを終了できます。';
     this.root.append(heading, status);
-    const next = document.querySelector('#next-turn-action');
-    next.disabled = !canAct || !pending.length; next.onclick = () => this.onOpen(pending[0]);
     const list = document.createElement('ul'); list.className = 'turn-task-list';
     for (const task of tasks) {
       const row = document.createElement('li'); row.dataset.turnTask = task.id;

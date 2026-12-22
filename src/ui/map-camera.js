@@ -6,6 +6,14 @@ export function hexPosition(hex) { return { x: HEX_SIZE * Math.sqrt(3) * (hex.q 
 export class MapCamera {
   constructor() { this.x = 0; this.y = 0; this.zoom = 1; }
   centerOn(hex) { Object.assign(this, hexPosition(hex)); }
+  centerInView(hex, radius, width, height, { right = 0, bottom = 0, toolbar = 0 } = {}) {
+    this.centerOn(hex);
+    this.x += right / (2 * this.zoom);
+    this.y += (bottom - toolbar) / (2 * this.zoom);
+    // A deliberate focus can put an edge tile beyond the usual drag limit.
+    // Treat that position like a previous frame, so panning back stays smooth.
+    this.lastFrame = { radius, width, height, zoom: this.zoom, x: this.x, y: this.y };
+  }
   project(hex, width, height) {
     const p = hexPosition(hex);
     return { x: width / 2 + (p.x - this.x) * this.zoom, y: height / 2 + (p.y - this.y) * this.zoom };
@@ -37,8 +45,10 @@ export class MapCamera {
     const same = prev && prev.radius === radius && prev.width === width && prev.height === height && prev.zoom === this.zoom;
     const maxX = Math.max(limit(x, width, right), same ? prev.x : 0);
     const maxY = Math.max(limit(y, height, bottom, toolbar), same ? prev.y : 0);
-    this.x = Math.min(maxX, Math.max(-limit(x, width), this.x)) || 0;
-    this.y = Math.min(maxY, Math.max(-limit(y, height), this.y)) || 0;
+    const minX = Math.min(-limit(x, width), same ? prev.x : 0);
+    const minY = Math.min(-limit(y, height), same ? prev.y : 0);
+    this.x = Math.min(maxX, Math.max(minX, this.x)) || 0;
+    this.y = Math.min(maxY, Math.max(minY, this.y)) || 0;
     this.lastFrame = { radius, width, height, zoom: this.zoom, x: this.x, y: this.y };
   }
 }

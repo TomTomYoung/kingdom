@@ -45,6 +45,7 @@ import { productionForecast } from './production-queue.js';
 import { scenarios, initialMode, capitalPlan, guideText, renderPlan, taskName, taskButton } from './turn-guide.js';
 import { ABILITIES } from '../core/abilities.js';
 import { HudShell } from './hud-shell.js';
+import { currentAction, followAction, isMapTask, mapSelection } from './task-focus.js';
 import { enableTurnFlow, pendingTurnTasks } from '../core/turn-tasks.js';
 import { TurnTasksPanel } from './turn-tasks.js';
 import { AbilityPanel } from './abilities.js';
@@ -273,6 +274,7 @@ const show = (message) => { $('#message').textContent = message; $('#message').t
 const realmView={};
 const map = new MapView($('#map'), $('#minimap'), assets, {
   onInspect: ({ tile, marker }) => {
+    focusRequested = false;
     if (targeting) return issueFieldOrder(tile.key);
     if (hud.view==='reorganization' && reorganization.pickOnMap(tile.key)) return;
     if (marker?.kind === 'party') return selectParty(marker.id, false);
@@ -309,6 +311,7 @@ function issueMaritime(type,payload,notice) {
   if (payload.partyId) destinations.delete(payload.partyId);
   if (type==='LaunchShip') selectParty(result.events.find(e=>e.type==='ShipLaunched').partyId);
   if (type==='BuildBridge') {
+    focusRequested = false;
     selectedTileKey=payload.tileKey;
     render();map.focus(selectedTileKey);
   }
@@ -422,6 +425,35 @@ const siegePanel = new SiegePanel($('#siege-panel'), {
   onAttack: (id, kind) => run(controller.attackCity(state, selectedPartyId, id, kind), '攻城を解決しました。耐久と城壁の損害を攻城ログで確認できます。'),
 });
 
+let pendingActions = [], focusRequested = false;
+
+function selectMapTask(task) {
+  const target = mapSelection(state, task);
+  if (!target) return false;
+  clearTargeting();
+  directing = null;
+  hoveredKey = selectedEnemyId = null;
+  inspection.clear();
+  if (selectedPartyId !== target.partyId) formationPanel.clear();
+  contextKind = target.kind;
+  selectedPartyId = target.partyId ?? null;
+  selectedUnitId = target.unitId ?? null;
+  if (target.cityId) selectedCityId = target.cityId;
+  selectedTileKey = target.key;
+  render();
+  return true;
+}
+
+// Wait for the command handler and any automatic marches to finish. An open
+// editor keeps its current subject until the player returns to the map.
+function focusPending() {
+  if (!focusRequested || !canAct() || state.exploration?.pending) return;
+  const task = pendingActions[0];
+  if (hud.view && hud.view !== 'tasks' && hud.view !== task?.kind) return;
+  focusRequested = false;
+  if (selectMapTask(task)) map.focusTask(selectedTileKey);
+}
+
 const turnTasksPanel = new TurnTasksPanel($('#turn-tasks'), {
   onOpen: openTurnTask,
   onSkip: id => run(controller.skipTurnAction(state, id), 'この項目を今の手番だけスキップしました。取り消すこともできます。'),
@@ -430,26 +462,30 @@ const turnTasksPanel = new TurnTasksPanel($('#turn-tasks'), {
 function openTurnTask(task, action) {
   if (!task || !canAct()) return;
   directing = null;
+  focusRequested = false;
+  const focused = state.unified && selectMapTask(task);
   let section = '#map';
   if (task.kind === 'expedition')return openExpeditions(task.entityId);
   if (task.kind === 'party') {
-    selectParty(task.entityId, false);
+    if (!focused) selectParty(task.entityId, false);
     if (!action && !task.actions.includes('移動') && task.actions.length === 1) action = task.actions[0];
     const ability = Object.values(ABILITIES).find(d => d.name === action);
     if (ability) { abilityPanel.selectAbility(state, state.parties[task.entityId], controller.playerId, ability.id); abilityPanel.render(state, state.parties[task.entityId], controller.playerId, canAct()); }
     section = ability ? '#abilities' : ['休養', '戦闘不能者の離脱'].includes(action) ? '#party-care'
       : ['部隊化','解体','補充', '合流', '分割'].includes(action) ? '#party-reorganization' : action === '都市建設' ? '#founding-panel'
       : action?.includes('攻城') || action === '都市占領' ? '#capture-panel' : action?.includes('攻撃') ? '#combat-panel' : '#map';
-  } else if (task.kind === 'unit') { selectUnit(task.entityId, false); section = '#cell-view'; }
+  } else if (task.kind === 'unit') { if (!focused) selectUnit(task.entityId, false); section = '#cell-view'; }
   else if (task.kind === 'research') {if(chroniclePanel.tab==='expedition')chroniclePanel.reset();section = '#research-panel';}
-  else { selectCity(task.entityId, false); section = task.kind === 'production' ? '#production-panel' : '#city-bombardment'; }
+  else { if (!focused) selectCity(task.entityId, false); section = task.kind === 'production' ? '#production-panel' : '#city-bombardment'; }
   hud.openFor(section);
+  if (focused) { map.focusTask(selectedTileKey); void audio.play('se-ui-select'); }
   if (section === '#map') { directing = task.id; renderHud(); }
 }
 
 const hud = new HudShell({ onLeave: old => {
   audio.stopPreview();
   if (old==='reorganization') queueMicrotask(drawMap);
+  if (focusRequested) queueMicrotask(focusPending);
 }, onView: view => {
   if (targeting) { clearTargeting();drawMap(); }
   if (view==='reorganization') drawMap();
@@ -495,10 +531,9 @@ $('#show-guide').onclick = () => {
   renderHud();
   if ($('#turn-guide').hidden) hud.open('tasks');
 };
-function renderGuide(pending) {
+function renderGuide(pending, first) {
   const plan = capitalPlan(state, controller.playerId);
   renderPlan(plan, state, canAct());
-  const first = pending[0];
   const task = directing && pending.find(t => t.id === directing && t.kind === 'party' && t.entityId === selectedPartyId);
   if (!task) directing = null;
   const guide = guideText(guiding ? plan : null, task || first, !!task, reachable.get(selectedTileKey), state.world.tiles[selectedTileKey], state.currentTurn);
@@ -554,7 +589,7 @@ function applyResult(result, command, success) {
   }
   if (command.type === 'EndTurn' || command.type === 'AdvanceChronicle' || command.type === 'MoveParty') directing = null;
   clearTargeting();
-  const previousPlayer = controller.playerId, previous = state;
+  const previousPlayer = controller.playerId, previous = state, beforeTasks = pendingActions;
   game=result.state;
   state=playerView(game);
   if(state.viewer) result={...result,state,events:result.events.filter(e=>personalEvent(state,e))};
@@ -596,10 +631,15 @@ function applyResult(result, command, success) {
   }
 
   scheduleAi();
-  if (previous.currentTurn!==state.currentTurn) resumeMarches();
+  const newTurn = previous.currentTurn !== state.currentTurn;
+  if (newTurn) resumeMarches();
+  if (state.unified && canAct() && (newTurn || followAction(beforeTasks, pendingActions, command))) {
+    focusRequested = isMapTask(pendingActions[0]);
+    if (focusRequested) queueMicrotask(focusPending);
+  }
   return result;
 }
-function cancelAi() { runner.cancel(); clearTimeout(aiTimer); aiTimer = null; aiGeneration++; aiError = null; }
+function cancelAi() { focusRequested = false; runner.cancel(); clearTimeout(aiTimer); aiTimer = null; aiGeneration++; aiError = null; }
 function scheduleAi() {
   if (aiTimer !== null || runner.pending || aiError || !isAiTurn()) return;
   if (state.scenarioId==='continent') {
@@ -726,6 +766,7 @@ function renderScenario() {
 }
 function reject(message) { show(message); void audio.play('se-ui-error'); }
 function selectParty(id, focus = true) {
+  focusRequested = false;
   clearTargeting();
   const party = state.parties[id]; if (!party) return;
   contextKind = 'party';
@@ -739,6 +780,7 @@ function selectParty(id, focus = true) {
   void audio.play('se-ui-select'); render(); if (focus) map.focus(party.location);
 }
 function selectUnit(id, focus = true) {
+  focusRequested = false;
   const unit = state.units[id]; if (!unit) return;
   contextKind = unit.partyId ? 'party' : 'unit';
   if (unit.ownerId !== controller.playerId) {
@@ -750,6 +792,7 @@ function selectUnit(id, focus = true) {
   void audio.play('se-ui-select'); render(); if (focus) map.focus(unit.location);
 }
 function deselect() {
+  focusRequested = false;
   clearTargeting();
   contextKind = 'tile'; selectedPartyId = null; selectedUnitId = null; selectedEnemyId = null; formationPanel.clear();
   void audio.play('se-ui-cancel'); show('部隊・Unitの選択を解除しました。セルはクリックで確認できます。'); render();
@@ -917,6 +960,7 @@ function renderRoster() {
   if (!root.childNodes.length) root.textContent = 'Unitがいません。都市でUnitを生産・購入してください。';
 }
 function selectCity(id, focus = true) {
+  focusRequested = false;
   if (!state.kingdoms[controller.playerId].cityIds.includes(id)) return;
   contextKind = 'city'; selectedCityId = id; selectedTileKey = currentCity().centerHex; hoveredKey = null; inspection.clear();
   render(); if (focus) map.focus(selectedTileKey); show(`${currentCity().name}を操作します。生産・購入・領土取得はこの都市が対象です。`);
@@ -1039,6 +1083,7 @@ function render() {
   reachable = party?.ownerId === controller.playerId && canAct() ? getReachablePartyPaths(state, party) : new Map();
   $('#active-kingdom').textContent = state.gameResult ? '対局終了' : `${state.kingdoms[state.activePlayerId].name}の手番${isAiTurn() ? '（AI）' : ''}`;
   const pending = turnTasksPanel.render(state, controller.playerId, canAct());
+  pendingActions = pending;
   $('#end-turn').disabled = !canAct() || pending.length > 0;
   $('#end-turn').textContent = !canAct() ? (state.gameResult ? '対局終了' : '他プレイヤー・NPCの行動中') : pending.length ? `未処理 ${pending.length}件` : 'ターンを終了 →';
   const job = city && productionForecast(city, undefined, state)[0], study = researchForecast(k, state);
@@ -1258,8 +1303,12 @@ function renderHud() {
   $('#cancel-march').hidden = !canAct() || kind !== 'party' || !destinations.has(party?.id);
   $('#map-move').hidden ||= !!march;
   $('#march').hidden = !march || kind !== 'party';
-  const pending = pendingTurnTasks(state, controller.playerId), first = pending[0];
-  renderGuide(pending);
+  const pending = pendingActions;
+  const activeId = kind === 'city' ? selectedCityId : selectedPartyId ?? selectedUnitId;
+  const first = state.unified ? currentAction(pending, activeId) : pending[0];
+  renderGuide(pending, first);
+  $('#next-turn-action').disabled = !canAct() || !first;
+  $('#next-turn-action').onclick = () => openTurnTask(first);
   $('#next-turn-action').textContent = taskButton(first);
   $('#skip-rest').hidden = !canAct() || pending.length < 2;
   $('#battle-summary').hidden ||= kind !== 'party';
@@ -1356,6 +1405,16 @@ $('#zoom-in').onclick = () => map.zoomBy(1); $('#zoom-out').onclick = () => map.
 $('#focus-city').onclick = () => { selectedTileKey = homeLocation(); renderInspection(); renderHud(); drawMap(); map.focus(selectedTileKey); };
 $('#focus-party').onclick = () => map.focus(state.parties[selectedPartyId]?.location ?? state.units[selectedUnitId]?.location);
 $('#next-party').onclick = () => {
+  if (state.unified && canAct()) {
+    const waiting = pendingActions.filter(t => t.kind === 'party' || t.kind === 'unit');
+    if (waiting.length) {
+      const index = waiting.findIndex(t => t.entityId === (selectedPartyId ?? selectedUnitId));
+      focusRequested = false;
+      selectMapTask(waiting[(index + 1) % waiting.length]);
+      map.focusTask(selectedTileKey);
+      return;
+    }
+  }
   const parties = Object.values(state.parties).filter((p) => p.ownerId === controller.playerId && p.status === 'active'&&!p.deployment);
   if (!parties.length) return reject('操作できる部隊がいません。待機Unitから部隊を作成してください。');
   const index = parties.findIndex((p) => p.id === selectedPartyId); selectParty(parties[(index + 1) % parties.length].id);
@@ -1431,7 +1490,10 @@ async function loadSave(slot) {
     }
     if (isCrown(restored)) { $('#crown-edition').value = restored.crown.version; $('#difficulty').value = restored.crown.level; $('#battle-seed').value = restored.seed; }
     hud.close(false); contextKind = 'city'; cancelAi(); directing = null; game=restored; state=playerView(game); chroniclePanel.reset(); controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; modePicker.value = Object.hasOwn(factories, state.scenarioId) ? state.scenarioId : state.turnOrder.length > 1 ? 'duel' : 'single'; selectedPartyId = null; selectedUnitId = null; selectedTileKey = homeLocation(); hoveredKey = null;
-    musterPanel.reset(); reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = preview&&state.unified?2:1; render(); map.focus(selectedTileKey); describeMode(); if(state.exploration?.pending&&canAct())hud.open('discovery'); if(runs(state).length||state.chronicle?.dungeon?.queue.length)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research'); show(state.world.landVersion || !scenarioPicker ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
+    musterPanel.reset(); reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = preview&&state.unified?2:1; render();
+    if (state.unified && canAct() && !state.exploration?.pending && selectMapTask(pendingActions[0])) map.focusTask(selectedTileKey);
+    else map.focus(selectedTileKey);
+    describeMode(); if(state.exploration?.pending&&canAct())hud.open('discovery'); if(runs(state).length||state.chronicle?.dungeon?.queue.length)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research'); show(state.world.landVersion || !scenarioPicker ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
   } catch (error) { game=before; state=playerView(game); ({ selectedCityId, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, selectedEnemyId, contextKind } = selection); controller.playerId = selection.playerId; render(); reject(error.message || 'セーブをロードできませんでした'); }
 };
 $('#reset').onclick = () => { if (!scenarioPicker) describeMode(); restart(false); };
@@ -1570,7 +1632,7 @@ $('#skip-rest').onclick = () => {
     if (!result.ok) return reject(result.reason);
     working = result.state;
   }
-  game=working; state=playerView(game); directing = null;
+  game=working; state=playerView(game); directing = null; focusRequested = false;
   show(tasks.length + '件を保留しました。一覧から個別に取り消せます。');
   render(); void audio.play('se-ui-confirm');
 };
