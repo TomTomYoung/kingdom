@@ -118,7 +118,7 @@ test('dog trains from the opening, scouts, shields grain and increases damage ag
   s=send(s,'SetCityProduction',{cityId:home,itemId:'狩猟犬',queue:[]});
   s=send(s,'PurchaseCityItem',{cityId:home,itemId:'狩猟犬',currency:'gold'});
   const uid=s.kingdoms[id].unitIds.at(-1);
-  s=send(s,'CreateParty',{unitIds:[uid],location:s.cities[home].centerHex});
+  assert.ok(s.units[uid].partyId);
   const party=s.parties[s.units[uid].partyId];
   assert.ok([...vision(s,id)].some(key=>distance(key,party.location)===4));
   assert.deepEqual(reload(s),s);

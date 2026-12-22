@@ -11,6 +11,8 @@ export function validateExpedition(state) {
     const first=state.commandLog.findIndex(c=>c.type==='Expedition');
     const origin=state.unified.origin;
     check(!state.rng.expedition && (first===-1 ? !origin : origin?.commandOffset===first && typeof origin.checkpoint==='string'));
+    if (origin?.deploymentOffset!==undefined) check(Number.isSafeInteger(origin.deploymentOffset) &&
+      origin.deploymentOffset>=first && origin.deploymentOffset<state.commandLog.length);
     const deployed=new Set();
     for (const c of [state.chronicle,...Object.values(state.unified.others)]) {
       if (!c.dungeon) continue;

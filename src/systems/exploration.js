@@ -4,6 +4,7 @@ import { SeededRng } from '../core/rng.js';
 import { isEntrance, neighbors } from '../core/chronicle.js';
 import { isActiveUnit, occupiesMapTile } from '../models/party.js';
 import { updateDerivedCapabilities } from '../models/kingdom.js';
+import { automaticDeployment } from './deployment.js';
 import { completeItem } from './production-system.js';
 import { distance, reserved } from './frontier.js';
 import { spawnTravelers } from './travelers.js';
@@ -120,7 +121,7 @@ function grant(s,visit,gift,events) {
   if (gift==='mana') k.stockpiles.mana+=20;
   if (gift==='dog'||gift==='guard') {
     completeItem(s,city,gift==='dog'?'狩猟犬':'warrior','exploration',events);
-    detail+='（待機中）';
+    detail+=automaticDeployment(s)?(events.at(-1)?.type==='DeploymentQueued'?'（空きマス待ち）':'（単独出撃）'):'（待機中）';
   }
   if (['dog','guard','food','people'].includes(gift)) detail=city.name+'　'+detail;
   updateDerivedCapabilities(k,s);

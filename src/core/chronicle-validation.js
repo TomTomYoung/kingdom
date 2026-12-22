@@ -82,7 +82,8 @@ function validateNation(state,k,c,check,record) {
       if (plans.get(id)?.kind==='district') check(c.sites[city.id]?.[id],'district');
       if (!state.unified) check(!chronicleLock(state,city,id),'locked building');
     }
-    for (const id of orders) check(!chronicleLock(state,city,id),'locked production');
+    for (const id of [...orders,...(p.muster?.types??[])]) check(!chronicleLock(state,city,id),'locked production');
+    for (const id of (p.readyGroups??[]).flat()) check(id==='settler' || route(allItems[id].name,c.completed).length===0,'locked reserve');
     for (const id of Object.keys(p.progressByItem)) {
       const name=allItems[id].name;
       // An abandoned building retains its work even when another specialty

@@ -3,6 +3,7 @@ import { COMMAND_TYPES } from './commands.js';
 const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const identifier = (value) => typeof value === 'string' && value.trim().length > 0;
 const fields = {
+  StartMuster:['cityId'], CancelMuster:['cityId'], RallyUnits:['partyId'], DisbandParty:['partyId'],
   PlaceItem:['pieceId','destination'], BuyItem:['kind'], SellItem:['pieceId'], UseItem:['pieceId'],
   FoundFaith:['cityId','kind'], PatronFaith:['faithId'], SpreadFaith:['targetId','faithId'],
   ChooseGift:['tileKey','gift'], BuildBridge:['partyId','tileKey'], LaunchShip:['bankKey','tileKey','ship'],
@@ -42,6 +43,8 @@ export function validateCommand(state, command) {
   } else if (state.phase !== 'PLAYER_ACTION') return '行動フェーズではありません';
   const payload = command.payload;
   if (!record(payload)) return 'payloadが必要です';
+  if (['StartMuster','RallyUnits'].includes(command.type) && Object.keys(payload).length!==2 ||
+      ['CancelMuster','DisbandParty'].includes(command.type) && Object.keys(payload).length!==1) return '部隊操作の指定が不正です';
   if(['BuyItem','PlaceItem','SellItem','UseItem'].includes(command.type)&&Object.keys(payload).length!==fields[command.type].length)return 'アイテムの指定が不正です';
   if (['FoundFaith','PatronFaith','SpreadFaith'].includes(command.type)&&Object.keys(payload).length!==fields[command.type].length)return '宗教の指定が不正です';
   if (command.type==='ChooseGift' && Object.keys(payload).length!==2) return '小屋と報酬を指定してください';
@@ -68,7 +71,8 @@ export function validateCommand(state, command) {
     if (!Array.isArray(payload.queue) || !payload.queue.every(identifier)) return '生産キューは対象IDの配列で指定してください';
     if (payload.itemId === null && payload.queue.length) return '生産停止時はキューを空にしてください';
   }
-  if ([COMMAND_TYPES.CREATE_PARTY, COMMAND_TYPES.REINFORCE_PARTY, COMMAND_TYPES.SPLIT_PARTY].includes(command.type) && (!Array.isArray(payload.unitIds) || !payload.unitIds.every(identifier))) return 'UnitのIDを配列で指定してください';
+  if (command.type===COMMAND_TYPES.START_MUSTER && (!Array.isArray(payload.types) || !payload.types.every(identifier))) return '兵種の配列を指定してください';
+  if ([COMMAND_TYPES.RALLY_UNITS, COMMAND_TYPES.CREATE_PARTY, COMMAND_TYPES.REINFORCE_PARTY, COMMAND_TYPES.SPLIT_PARTY].includes(command.type) && (!Array.isArray(payload.unitIds) || !payload.unitIds.every(identifier))) return 'UnitのIDを配列で指定してください';
   if (command.type === COMMAND_TYPES.MOVE_PARTY && (!Array.isArray(payload.path) || !payload.path.every(identifier))) return '移動経路はタイルIDの配列で指定してください';
   if (command.type === COMMAND_TYPES.SET_FORMATION && !record(payload.formation)) return '配置はslotとUnitの対応で指定してください';
   if (command.type === COMMAND_TYPES.SET_GUARD_ORDER && payload.mode !== 'off' && !identifier(payload.targetUnitId)) return '護衛対象のUnit IDが必要です';

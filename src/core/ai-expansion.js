@@ -1,12 +1,13 @@
+import { reservedProduction as plan } from '../systems/deployment.js';
 import { allUnits, allItems } from './chronicle.js';
 import { SearchQueue, pathKeys } from '../world/search.js';
 import { frontierEntryError } from '../systems/frontier.js';
 import { landYields } from '../world/land.js';
 import { RULESET } from './ruleset.js';
-import { COMMAND_TYPES, createParty, reinforceParty, setFormation, setGuardOrder, moveParty, foundCity, purchaseCityItem, setCityProduction } from './commands.js';
+import { command, COMMAND_TYPES, createParty, reinforceParty, setFormation, setGuardOrder, moveParty, foundCity, purchaseCityItem, setCityProduction } from './commands.js';
 import { isActiveUnit, occupiesMapTile } from '../models/party.js';
 import { validateCitySite, validateFoundCity } from '../systems/founding-system.js';
-import { validateReinforceParty } from '../systems/party-reorganization.js';
+import { rallyCandidates, validateRally, validateReinforceParty } from '../systems/party-reorganization.js';
 import { marchCost, validatePartyPath, getReachablePartyPaths } from '../systems/movement-system.js';
 import { validateGuardOrder } from '../systems/damage-grid.js';
 import { Hex } from '../world/hex.js';
@@ -17,7 +18,6 @@ const military = unit => isActiveUnit(unit) && !allUnits[unit.typeId].civilian;
 const settler = unit => isActiveUnit(unit) && unit.typeId === 'settler';
 const healthy = unit => military(unit) && unit.currentHp / unit.maxHp > 0.5;
 const distance = (a, b) => Hex.fromKey(a).distance(Hex.fromKey(b));
-const plan = city => [city.production.currentItemId, ...city.production.queue];
 const citiesFor = (state, playerId) => ordered(state.cities).filter(c => c.ownerId === playerId);
 const occupant = (state, key) => ordered(state.parties).find(p => occupiesMapTile(p) && p.location === key);
 const active = (state, playerId) => hasExpansionAi(state) && !state.gameResult && state.phase === 'PLAYER_ACTION'
@@ -106,6 +106,13 @@ export function chooseExpeditionCommand(state, playerId, commandId) {
   for (const party of ordered(state.parties).filter(p => p.ownerId === playerId && isExpansionParty(state, p))) {
     if (party.activationState !== 'ready' || party.movementRemaining < 1) continue;
     const escorts = party.unitIds.filter(id => military(state.units[id]));
+    if (!escorts.length && state.unified) {
+      const guard=rallyCandidates(state,playerId,party.id).find(c=>healthy(state.units[c.unitId]));
+      if (guard) return command('RallyUnits',playerId,state.currentTurn,{partyId:party.id,unitIds:[guard.unitId]},commandId);
+      const host=ordered(state.parties).find(p=>p.ownerId===playerId && p.unitIds.some(id=>healthy(state.units[id])) &&
+        !isExpansionParty(state,p) && validateRally(state,playerId,p.id,party.unitIds).ok);
+      if (host) return command('RallyUnits',playerId,state.currentTurn,{partyId:host.id,unitIds:[...party.unitIds]},commandId);
+    }
     if (!escorts.length) {
       const escort = ownUnits.find(u => u.partyId === null && u.location === party.location && healthy(u));
       if (escort && validateReinforceParty(state, playerId, party.id, [escort.id]).ok) return reinforceParty(playerId, state.currentTurn, party.id, [escort.id], commandId);
@@ -181,7 +188,9 @@ export function chooseExpansionSupplyCommand(state, playerId, commandId) {
       && state.kingdoms[playerId].stockpiles.gold - allItems[itemId].purchaseOptions.gold >= RULESET.aiRecruitment.goldReserve + RULESET.items.warrior.purchaseOptions.gold;
     if (livingSettlers.length || pending) {
       // Recovery of a waiting expedition whose escort was lost or unavailable.
-      if (livingSettlers.some(u => u.partyId === null && u.location === city.centerHex) && !escort && !blocking && totalMilitary < RULESET.aiRecruitment.maxCombatUnits
+      const alone=livingSettlers.some(u=>state.unified ? state.parties[u.partyId]?.unitIds.length===1 && distance(u.location,city.centerHex)<=1 :
+        u.partyId===null && u.location===city.centerHex && !blocking);
+      if (alone && !escort && totalMilitary < RULESET.aiRecruitment.maxCombatUnits
         && !plan(city).some(id => allItems[id]?.category === 'unit' && !allUnits[id].civilian)) {
         if (canBuy('warrior')) return purchaseCityItem(playerId, state.currentTurn, city.id, 'warrior', 'gold', commandId);
         if (idle) return setCityProduction(playerId, state.currentTurn, city.id, 'warrior', [], commandId);
@@ -194,8 +203,10 @@ export function chooseExpansionSupplyCommand(state, playerId, commandId) {
     const probe = { id: blocking?.id ?? null, location: city.centerHex, movementMaximum: 2 };
     if (!findSettlementSite(state, playerId, probe)) continue;
     if ((escort || existingEscort) && canBuy('settler')) return purchaseCityItem(playerId, state.currentTurn, city.id, 'settler', 'gold', commandId);
-    // A reserved warrior behind the settler guarantees recruitment capacity for
-    // an escort without replacing any existing orders or reusing progress.
+    // Train the escort and settler as a group when no guard is available.
+    // Legacy games instead reserve the warrior behind the settler.
+    if (state.unified && idle && !escort && !existingEscort)
+      return command('StartMuster',playerId,state.currentTurn,{cityId:city.id,types:['warrior','settler']},commandId);
     if (idle) return setCityProduction(playerId, state.currentTurn, city.id, 'settler', escort || existingEscort ? [] : ['warrior'], commandId);
   }
   return null;

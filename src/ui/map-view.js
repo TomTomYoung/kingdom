@@ -319,6 +319,29 @@ export class MapView {
         drawSymbols(ctx,rows,p,scale,ratio,y);
       }
     }
+    if (this.options.rallyTargets?.size) {
+      ctx.save();
+      for (const {location,x,y} of this.markers) {
+        const uid=this.options.rallyTargets.get(location);
+        if (!uid) continue;
+        const picked=this.options.rallyPicks.has(uid);
+        ctx.lineWidth=2*scale;
+        ctx.strokeStyle=picked?'#ffe2a0':'#8ae9d5';
+        ctx.beginPath(); ctx.arc(x,y,24*scale,0,2*Math.PI); ctx.stroke();
+        const bx=x+17*scale, by=y-17*scale;
+        ctx.fillStyle=ctx.strokeStyle;
+        ctx.beginPath(); ctx.arc(bx,by,10*scale,0,2*Math.PI); ctx.fill();
+        ctx.strokeStyle='#0e2831';ctx.lineCap='round';ctx.beginPath();
+        if (picked) {
+          ctx.moveTo(bx-5*scale,by);ctx.lineTo(bx-scale,by+4*scale);ctx.lineTo(bx+5*scale,by-4*scale);
+        } else {
+          ctx.moveTo(bx-5*scale,by);ctx.lineTo(bx+5*scale,by);
+          ctx.moveTo(bx,by-5*scale);ctx.lineTo(bx,by+5*scale);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
     canvas._layout = { size, center: { x: rect.width / 2 - camera.x * scale, y: rect.height / 2 - camera.y * scale } };
     this.drawMinimap(rect.width, rect.height); this.onCameraChange?.(camera);
   }

@@ -2,6 +2,7 @@ import { buildingReward } from '../systems/items.js';
 import { allItems, competingMajors } from '../core/chronicle.js';
 import { initializeUnitAbilities } from '../core/abilities.js';
 import { RULESET } from '../core/ruleset.js';
+import { automaticDeployment, finishTraining, retryDeployment } from './deployment.js';
 import { createUnit } from '../models/unit.js';
 
 export function validateProductionSelection(city, itemId, queue) {
@@ -31,6 +32,7 @@ export function normalizeProduction(city) {
 export function completeItem(state, city, itemId, source, events) {
   const item = allItems[itemId];
   if (item.category === 'unit') {
+    if (automaticDeployment(state)) { finishTraining(state,city,itemId,source,events); return true; }
     const id = `unit-${state.nextIds.unit++}`;
     state.units[id] = createUnit(id, city.ownerId, itemId, city.centerHex);
     initializeUnitAbilities(state, state.units[id]);
@@ -48,6 +50,7 @@ export function completeItem(state, city, itemId, source, events) {
 }
 
 export function applyProduction(state, city, amount, events) {
+  retryDeployment(state,city,events);
   normalizeProduction(city);
   let overflow = amount;
   while (city.production.currentItemId && overflow > 0) {

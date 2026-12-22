@@ -1,3 +1,4 @@
+import { reservedProduction } from '../systems/deployment.js';
 import { trainable } from './development-ai.js';
 import { allUnits, allItems } from './chronicle.js';
 import { chooseExpansionSupplyCommand, reservedEscortIds, isExpansionParty } from './ai-expansion.js';
@@ -45,7 +46,7 @@ export function recruitmentNeeds(state, playerId) {
   const types = Object.keys(RULESET.aiRecruitment.composition), counts = Object.fromEntries(types.map(type => [type, 0]));
   let total = 0;
   for (const unit of Object.values(state.units)) if (unit.ownerId === playerId && combatUnit(unit)) { total++; if (Object.hasOwn(counts, unit.typeId)) counts[unit.typeId]++; }
-  for (const city of cities(state, playerId)) for (const id of [city.production.currentItemId, ...city.production.queue]) {
+  for (const city of cities(state, playerId)) for (const id of reservedProduction(city)) {
     if (allItems[id]?.category !== 'unit' || allUnits[id].civilian) continue;
     total++; if (Object.hasOwn(counts, id)) counts[id]++;
   }

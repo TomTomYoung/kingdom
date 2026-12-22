@@ -102,7 +102,15 @@ test('local faith emerges without orders, national religions compete and rival A
   }
   assert.equal(churches(s,id).length,0);
   assert.ok(s.faith.communities[home].emerged);
-  assert.ok(s.eventLog.some(e=>e.type==='FaithSpread'&&s.cities[e.cityId]?.ownerId!==e.kingdomId));
+  // New troops explore as soon as they arrive. Check the mission against
+  // first contact rather than assuming an enemy city is known on turn 22.
+  const sighted=()=>s.turnOrder.slice(1).some(kid=>Object.values(s.exploration.charts[kid].cities)
+    .some(cid=>s.cities[cid] && s.cities[cid].ownerId!==kid));
+  for (let i=0;i<10 && !sighted();i++) s=round(s);
+  assert.ok(sighted(),'a rival must discover a foreign city');
+  const mission=()=>s.eventLog.some(e=>e.type==='FaithSpread'&&s.cities[e.cityId]?.ownerId!==e.kingdomId);
+  for (let i=0;i<3 && !mission();i++) s=round(s);
+  assert.ok(mission(),'a rival must send a mission by the next three-turn cycle');
   for(const {shares} of Object.values(s.faith.communities))
     assert.equal(Object.values(shares).reduce((n,v)=>n+v),100);
   assert.deepEqual(reload(s).faith,s.faith);

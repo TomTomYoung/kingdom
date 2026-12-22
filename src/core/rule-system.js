@@ -36,7 +36,8 @@ import { validatePartyPath } from '../systems/movement-system.js';
 import { validateGuardOrder } from '../systems/damage-grid.js';
 import { resolvePartyAttack } from '../systems/combat-system.js';
 import { resolveScenario, nextPlayerIndex } from '../systems/scenario-system.js';
-import { resolveReinforceParty, resolveMergeParties, resolveSplitParty } from '../systems/party-reorganization.js';
+import { startMuster, cancelMuster, retryDeployment } from '../systems/deployment.js';
+import { resolveRally, resolveDisband, resolveReinforceParty, resolveMergeParties, resolveSplitParty } from '../systems/party-reorganization.js';
 import { resolveCaptureCity } from '../systems/city-capture.js';
 import { resolveFoundCity } from '../systems/founding-system.js';
 
@@ -64,9 +65,11 @@ function finishRound(state,events,turn){
 }
 
 export class RuleSystem {
-  static execute(original, command) {
+  static execute(original, command, {legacyTraining=false}={}) {
     const invalid = context(original, command); if (invalid) return { ...invalid, state: original, events: [] };
     const state = commandDraft(original); const events = [];
+    // The exact command boundary keeps pre-upgrade dungeon histories replayable.
+    if (state.unified?.origin && !legacyTraining) state.unified.origin.deploymentOffset ??= state.commandLog.length;
     const reject = (reason) => ({ ok: false, reason, state: original, events: [] });
     const city = command.payload?.cityId ? cityFor(state, command) : null;
     if (command.payload?.cityId && !city && ![COMMAND_TYPES.CAPTURE_CITY, COMMAND_TYPES.ATTACK_CITY].includes(command.type)) return reject('この都市を操作できません');
@@ -79,7 +82,18 @@ export class RuleSystem {
         return reject('遠征中と復帰待ちの部隊には迷宮から指示してください');
     }
     if (state.exploration?.pending && command.type!=='ChooseGift') return reject('探索で小屋の報酬を選んでください');
-    if([COMMAND_TYPES.PLACE_ITEM,COMMAND_TYPES.BUY_ITEM,COMMAND_TYPES.SELL_ITEM,COMMAND_TYPES.USE_ITEM].includes(command.type)){
+    if (city?.production.muster && [COMMAND_TYPES.SET_CITY_PRODUCTION,COMMAND_TYPES.START_DISTRICT].includes(command.type))
+      return reject('部隊生産を完了するか、打ち切ってから生産を変更してください');
+    if (command.type===COMMAND_TYPES.START_MUSTER || command.type===COMMAND_TYPES.CANCEL_MUSTER) {
+      const error=command.type===COMMAND_TYPES.START_MUSTER
+        ? startMuster(state,city,command.payload.types,events) : cancelMuster(state,city,events);
+      if (error) return reject(error);
+    } else if (command.type===COMMAND_TYPES.RALLY_UNITS || command.type===COMMAND_TYPES.DISBAND_PARTY) {
+      const {partyId,unitIds}=command.payload;
+      const result=command.type===COMMAND_TYPES.RALLY_UNITS
+        ? resolveRally(state,command.playerId,partyId,unitIds,events) : resolveDisband(state,command.playerId,partyId,events);
+      if (!result.ok) return reject(result.reason);
+    } else if([COMMAND_TYPES.PLACE_ITEM,COMMAND_TYPES.BUY_ITEM,COMMAND_TYPES.SELL_ITEM,COMMAND_TYPES.USE_ITEM].includes(command.type)){
       const error=manageItem(state,command,events);
       if(error)return reject(error);
     } else if ([COMMAND_TYPES.FOUND_FAITH,COMMAND_TYPES.PATRON_FAITH,COMMAND_TYPES.SPREAD_FAITH].includes(command.type)){
@@ -105,6 +119,7 @@ export class RuleSystem {
       if (state.unified && command.payload.action==='survey' && !state.unified.origin) {
         state.unified.origin={checkpoint:JSON.stringify({...state,commandLog:[],eventLog:[]}),
           commandOffset:state.commandLog.length};
+        if (!legacyTraining) state.unified.origin.deploymentOffset=state.commandLog.length;
       }
       const reason = resolveSortie(nationView(state,command.playerId),command.playerId,command.payload,events);
       if (reason) return reject(reason);
@@ -285,6 +300,14 @@ export class RuleSystem {
       }
     } else return reject('不明なCommandです');
 
+    if (state.unified && command.type!=='EndTurn') {
+      const kingdom=state.kingdoms[command.playerId];
+      for (const id of kingdom.cityIds) {
+        const city=state.cities[id];
+        if (city.production.readyGroups) retryDeployment(state,city,events);
+      }
+      if (events.some(e=>e.type==='TroopsDeployed')) updateDerivedCapabilities(kingdom,state);
+    }
     if (state.partyRecoveryVersion === 1) for (const party of Object.values(state.parties)) {
       if (party.restOrder) { const reason = partyCareSafetyError(state, party); if (reason) cancelPartyRest(party, events, reason); }
     }
@@ -296,7 +319,7 @@ export class RuleSystem {
       if(split)visitHuts(state,state.parties[split.newPartyId],[split.location],events);
       if (state.world.tiles!==original.world.tiles || state.currentTurn!==original.currentTurn || command.type==='StartTurn')
         survey(state);
-      else if (['CreateParty','SplitParty','ReinforceParty','MergeParties','LaunchShip','RealmAction','FreeCity','Expedition','PurchaseCityItem'].includes(command.type))
+      else if (events.some(e=>e.type==='TroopsDeployed') || ['RallyUnits','DisbandParty','CreateParty','SplitParty','ReinforceParty','MergeParties','LaunchShip','RealmAction','FreeCity','Expedition','PurchaseCityItem'].includes(command.type))
         chart(state,command.playerId);
     }
     recordDeaths(state,original,events);

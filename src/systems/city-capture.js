@@ -1,3 +1,4 @@
+import { evacuateRecruits } from './deployment.js';
 import { developmentOf } from '../core/chronicle.js';
 import { changeTile } from '../world/snapshot.js';
 import { hasCityBombardment, hasCityRetaliation, hasCityDefense, isCityDefended } from '../models/city-defense.js';
@@ -27,6 +28,7 @@ export function validateCaptureCity(state, playerId, partyId, cityId) {
 export function resolveCaptureCity(state, playerId, partyId, cityId, events) {
   const validity = validateCaptureCity(state, playerId, partyId, cityId); if (!validity.ok) return validity;
   const city = state.cities[cityId], party = state.parties[partyId], previousOwnerId = city.ownerId;
+  evacuateRecruits(state,city);
   state.kingdoms[previousOwnerId].cityIds = state.kingdoms[previousOwnerId].cityIds.filter(id => id !== cityId);
   state.kingdoms[playerId].cityIds.push(cityId); city.ownerId = playerId;
   if (hasCityDefense(state)) city.defense = { hp: RULESET.cityDefense.capturedHp, wallHp: 0, lastDamagedTurn: state.currentTurn };

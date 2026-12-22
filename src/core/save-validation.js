@@ -227,6 +227,15 @@ export function migrateAndValidateSave(state) {
       if (defense.lastDamagedTurn !== null) integer(defense.lastDamagedTurn, `${path}.lastDamagedTurn`, 1, state.currentTurn);
     } else check(!Object.hasOwn(city, 'defense') && !city.buildings.includes('walls'), `cities.${id}.defense: 都市防御の版がありません`);
     const production = object(city.production, `cities.${id}.production`);
+    const validGroup = types => state.unified && Array.isArray(types) && types.length>=1 && types.length<=5 &&
+      types.every(type=>typeof type==='string' && Object.hasOwn(itemsFor(state),type) && itemsFor(state)[type].category==='unit');
+    if (Object.hasOwn(production,'readyGroups')) check(Array.isArray(production.readyGroups) &&
+      production.readyGroups.every(validGroup), 'production.readyGroups');
+    if (Object.hasOwn(production,'muster')) {
+      const {types,completed}=object(production.muster,'production.muster');
+      check(validGroup(types) && types.length>=2 && Number.isInteger(completed) && completed>=0 && completed<types.length &&
+        Array.isArray(production.queue) && types.slice(completed).every((type,i)=>type===(i?production.queue[i-1]:production.currentItemId)), 'production.muster');
+    }
     if (production.currentItemId !== null) reference(itemsFor(state), production.currentItemId, `cities.${id}.production.currentItemId`);
     array(production.queue, `cities.${id}.production.queue`).forEach((item) => reference(itemsFor(state), item, `cities.${id}.production.queue`));
     if (!defended) check(![production.currentItemId, ...production.queue, ...Object.keys(production.progressByItem ?? {})].includes('walls'), `cities.${id}.production: 城壁は都市防御の版が必要です`);

@@ -1,3 +1,4 @@
+import { evacuateRecruits } from './deployment.js';
 import { developmentOf, plans } from '../core/chronicle.js';
 import { createCity } from '../models/city.js';
 import { changeTile } from '../world/snapshot.js';
@@ -21,6 +22,7 @@ export function policeCities(s,events) {
     r.unrest[id]=safe?0:r.unrest[id]+1;
     if (r.unrest[id]<5) continue;
     const key=c.centerHex;
+    evacuateRecruits(s,c);
     k.cityIds=k.cityIds.filter(cid=>cid!==id);
     for (const t of getCityTerritoryTiles(s,c)) changeTile(s.world,t,{ownerId:null,territoryCityId:null,cityId:null});
     r.sites[key]={kind:'port',id:'bastion',title:c.name+'自治市',origin:id,votes:{},envoys:{},trades:{},available:s.currentTurn};
