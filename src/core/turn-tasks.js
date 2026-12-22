@@ -1,3 +1,4 @@
+import { automaticDeployment } from '../systems/deployment.js';
 import { forecastAssault } from '../systems/frontier-combat.js';
 import { runs, stranded } from '../systems/sorties.js';
 import { needsOrders, skipEffect } from '../systems/expedition-orders.js';
@@ -14,7 +15,7 @@ import { validateCaptureCity } from '../systems/city-capture.js';
 import { validateFoundCity } from '../systems/founding-system.js';
 import { validateAbility, abilityTargets } from '../systems/ability-system.js';
 import { previewPartyRest, validateRemoveCasualties } from '../systems/party-care.js';
-import { validateReinforceParty, validateMergeParties, validateSplitParty } from '../systems/party-reorganization.js';
+import { rallyCandidates, disbandPlan, validateReinforceParty, validateMergeParties, validateSplitParty } from '../systems/party-reorganization.js';
 import { researchSelectionError } from '../systems/research-system.js';
 import { cityEntryError } from '../models/city-defense.js';
 
@@ -58,10 +59,13 @@ export function listTurnTasks(state, playerId = state.activePlayerId) {
         validateAbility(state, playerId, { partyId: party.id, casterUnitId, targetUnitId: target.id, abilityId: ability.id }).ok))) actions.push(ability.name);
     if (previewPartyRest(state, playerId, party.id).ok) actions.push('休養');
     if (validateRemoveCasualties(state, playerId, party.id).ok) actions.push('戦闘不能者の離脱');
+    if (automaticDeployment(state) && rallyCandidates(state,playerId,party.id).length) actions.push('部隊化');
+    if (automaticDeployment(state) && party.movementRemaining>0 && party.unitIds.length>1 && disbandPlan(state,playerId,party.id).ok) actions.push('解体');
     if (units.some(u => validateReinforceParty(state, playerId, party.id, [u.id]).ok)) actions.push('補充');
     if (parties.some(p => validateMergeParties(state, playerId, party.id, p.id).ok)) actions.push('合流');
     if (party.unitIds.some(id => neighbors.some(key => validateSplitParty(state, playerId, party.id, [id], key).ok))) actions.push('分割');
-    add('party', party.id, `部隊 ${party.id}`, actions);
+    const solo=state.unified && party.unitIds.length===1 && !party.levy;
+    add('party', party.id, solo ? '単独・'+allItems[state.units[party.leaderUnitId].typeId].name : `部隊 ${party.id}`, actions);
   }
   const view=nationView(state,playerId);
   for(const r of runs(view)) if(needsOrders(view,r)) {

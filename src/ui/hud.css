@@ -143,3 +143,22 @@ main.hud-stage { display: block; position: relative; min-width: 0; min-height: 0
 #items-panel .jade { color:#91e8bd; }
 #items-panel .crown { color:#cbd9ff; }
 #items-panel .inv-diff { color:#f5dc9b; font-size:13px; font-variant-numeric:tabular-nums; }
+
+#muster-panel {
+  margin: 10px 0 14px; padding: 12px; border: 1px solid #b4975c80;
+  border-radius: 9px; background: #79928a12;
+}
+#muster-panel h3 { margin: 8px 0; }
+#muster-panel > button, #rally-units, #disband-party { width: 100%; }
+#muster-panel .hint { margin: 8px 0 0; font-size: 12px; }
+#muster-panel .hint + button { margin-top: 10px; }
+.muster-member {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 0; font-size: 13px; border-bottom: 1px solid #b4975c42;
+}
+.muster-member select { min-width: 0; flex: 1; }
+.muster-member button { width: auto; padding: 6px 12px; }
+.muster-member strong { font-size: 12px; }
+#party-reorganization .reorg-unit:has(:checked) { background: #72bfc21f; outline: 1px solid #72bfc284; }
+#party-reorganization .reorg-unit small { display: block; font-size: 12px; line-height: 1.6; }
+#party-reorganization .deployment-list { padding-left: 18px; line-height: 1.8; font-size: 13px; }

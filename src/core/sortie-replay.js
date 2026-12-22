@@ -23,7 +23,8 @@ export function verifySortieReplay(state) {
     else check(state.commandLog[d.commandOffset]?.type==='Expedition'&&state.commandLog[d.commandOffset].payload.action==='survey');
     let cursor=d.eventOffset;
     for(const cmd of state.commandLog.slice(d.commandOffset)){
-      const result=RuleSystem.execute(copy,cmd);
+      const legacyTraining=state.unified && copy.commandLog.length<(d.deploymentOffset??Infinity);
+      const result=RuleSystem.execute(copy,cmd,{legacyTraining});
       check(result.ok);
       copy=result.state;
       for(const e of copy.eventLog.slice(copy.eventLog.length-result.events.length))

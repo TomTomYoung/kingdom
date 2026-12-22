@@ -1,5 +1,7 @@
 # 黎明王国　遊び方と実装資料
 
+[単独出撃・部隊化・部隊生産](PARTY_MANAGEMENT.md)　都市で生産・購入した兵はすぐに動かせます。「部隊化」で地図の＋印か一覧から陸路3マス以内の仲間を選べます。
+
 [宗教と信仰](FAITH.md)　地図上部の「宗教」から、創始・布教・国教の変更を行える。土着信仰と都市で自然発生する宗教が共存し、他国AIも複数の宗教を創始する。各都市の主流は産出・人心に、国教は軍の戦力に影響する。
 
 [4か国で遊ぶ](https://tomtomyoung.github.io/kingdom/) ・ [6か国で遊ぶ](https://tomtomyoung.github.io/kingdom/?radius=24&nations=6) ・ [図鑑を検索](https://tomtomyoung.github.io/altchan-pages/kingdom-guide.html)

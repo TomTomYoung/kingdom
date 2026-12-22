@@ -14,7 +14,9 @@ import { getTerritoryCandidates, tilePurchaseCost } from '../systems/territory-s
 
 const stateLabels = { active: '活動中', downed: '戦闘不能', shattered: '壊滅', defeated: '敗北' };
 export const unitName = (unit) => allItems[unit.typeId]?.name ?? unit.typeId;
-export const partyName = (party) => `部隊 ${party.id.replace(/^party-/, '')}`+
+export const partyName = (party,state) => state?.unified && !party.levy && party.unitIds.length===1 && state.units[party.leaderUnitId]
+  ? '単独・'+unitName(state.units[party.leaderUnitId])+' #'+party.id.replace(/^party-/,'')
+  : `部隊 ${party.id.replace(/^party-/, '')}`+
   (party.levy?'（徴兵 T'+(party.levy.until-1)+'まで）':'');
 export const slotLabel = slot => slot?.replace('front', '前列').replace('middle', '中列').replace('rear', '後列').replace('left', '左').replace('center', '中央').replace('right', '右').replace('-', '・');
 const node = (tag, text, className) => { const element = document.createElement(tag); if (text !== undefined) element.textContent = text; if (className) element.className = className; return element; };
@@ -67,7 +69,7 @@ export class InspectionView {
       for (const [name, value] of Object.entries(tileYields(state,tile,district)).filter(([, value]) => value > 0)) { const entry = node('span'); entry.append(symbolIcon(name), `${yieldNames[name]} +${value}`); yields.append(entry); }
       this.tileRoot.append(node('h3', district ? district+'の産出' : tile.land ? '作業時の合計' : '地形の基本産出'), yields.childNodes.length ? yields : node('p', '産出なし', 'hint'));
       if (party) {
-        const route = reachable.get(tile.key), move = button(route ? `${partyName(party)}をここへ移動 · 移動力 ${route.cost}` : 'ここへ移動', () => this.callbacks.onMove(tile.key)); move.id = 'move-party';
+        const route = reachable.get(tile.key), move = button(route ? `${partyName(party,state)}をここへ移動 · 移動力 ${route.cost}` : 'ここへ移動', () => this.callbacks.onMove(tile.key)); move.id = 'move-party';
         move.disabled = !route || party.ownerId !== playerId || (state.activePlayerId !== playerId || state.phase !== 'PLAYER_ACTION' || state.kingdoms[playerId].controllerType === 'ai');
         this.tileRoot.append(move);
         this.tileRoot.append(node('p', route ? `${route.path.length}セルの経路。現在のターン内に移動します。` : tile.key === party.location ? 'この部隊の現在位置です。' : tile.terrainId === 'void' && marchCost(state,party,tile)===null ? landName(tile)+'には進入できません。' : occupants.length ? '他の部隊が占有しています。' : 'このターンの移動範囲外です。ターン終了で移動力が回復します。', 'hint'));
@@ -82,7 +84,7 @@ export class InspectionView {
       if (candidate && !affordable) this.tileRoot.append(node('p', `購入にはGold ${cost}が必要です。`, 'hint'));
       this.tileRoot.append(node('h3', `駐留部隊 ${occupants.length} · Unit記録 ${units.length}`));
       for (const p of parties) {
-        const entry = button(`${partyName(p)} · ${p.unitIds.length}体 · ${occupiesMapTile(p) ? stateLabels[p.status] : '敗北記録（占有なし）'}`, () => this.callbacks.onParty(p.id), { cellParty: p.id });
+        const entry = button(`${partyName(p,state)} · ${p.unitIds.length}体 · ${occupiesMapTile(p) ? stateLabels[p.status] : '敗北記録（占有なし）'}`, () => this.callbacks.onParty(p.id), { cellParty: p.id });
         entry.setAttribute('aria-pressed', String(p.id === partyId)); this.tileRoot.append(entry);
       }
       const roster = node('div', undefined, 'cell-roster'), checkboxes = [];
@@ -96,7 +98,7 @@ export class InspectionView {
             updateDraft();
           }; checkboxes.push(input); row.append(input);
         }
-        const select = button(`${unitName(u)} ${u.id} · HP ${u.currentHp}/${u.maxHp} · ${u.partyId ? partyName(state.parties[u.partyId]) : isActiveUnit(u) ? '待機' : '戦闘不能の記録（占有なし）'}`, () => this.callbacks.onUnit(u.id), { inspectUnit: u.id });
+        const select = button(`${unitName(u)} ${u.id} · HP ${u.currentHp}/${u.maxHp} · ${u.partyId ? partyName(state.parties[u.partyId],state) : isActiveUnit(u) ? '待機' : '戦闘不能の記録（占有なし）'}`, () => this.callbacks.onUnit(u.id), { inspectUnit: u.id });
         select.prepend(this.assets.icon('unit-'+u.typeId)); select.setAttribute('aria-pressed', String(u.id === unitId)); row.append(select); roster.append(row);
       }
       this.tileRoot.append(roster);
@@ -129,7 +131,7 @@ export class InspectionView {
     const slot = unitParty && Object.entries(unitParty.formation).find(([, id]) => id === unit.id)?.[0];
     this.unitRoot.append(facts([
       ['状態', stateLabels[unit.status] ?? unit.status], ['HP', `${unit.currentHp} / ${unit.maxHp}`], ['所属国', state.kingdoms[unit.ownerId]?.name ?? unit.ownerId],
-      ['所属部隊', unitParty ? `${partyName(unitParty)}${occupiesMapTile(unitParty) ? '' : ' · 敗北記録（占有なし）'}` : isActiveUnit(unit) ? '未編成・待機中' : '離脱済み・戦闘不能の記録'], ['位置', unit.location], ['配置', slotLabel(slot) ?? 'なし'], ['指揮者', unitParty?.leaderUnitId === unit.id ? 'このUnit' : unitParty?.leaderUnitId ?? 'なし'],
+      ['所属部隊', unitParty ? `${partyName(unitParty,state)}${occupiesMapTile(unitParty) ? '' : ' · 敗北記録（占有なし）'}` : isActiveUnit(unit) ? '未編成・待機中' : '離脱済み・戦闘不能の記録'], ['位置', unit.location], ['配置', slotLabel(slot) ?? 'なし'], ['指揮者', unitParty?.leaderUnitId === unit.id ? 'このUnit' : unitParty?.leaderUnitId ?? 'なし'],
       ['近接 / 遠隔', `${unit.meleeStrength+itemBonus(state,unit,'melee')} / ${unit.rangedStrength+itemBonus(state,unit,'ranged')}`], ['防御 / 装甲', `${unit.defenseStrength+itemBonus(state,unit,'defense')} / ${unit.armor}`], ['魔法戦闘力 / 抵抗', `${unit.magicStrength+itemBonus(state,unit,'magic')} / ${unit.resistance}`], ['射程', unit.range], ['護衛容量', `${unit.guardCapacityRemaining} / ${unit.guardCapacityMax}`], ['肩代わり率', `${Math.round(unit.guardRate * 100)}%`],
       ['命中 / 回避', `${Math.round((unit.accuracy ?? 1) * 100)}% / ${Math.round((unit.evasion ?? 0) * 100)}%`], ['挑発 / 遮蔽', `${Math.round((unit.tauntStrength ?? 0) * 100)}% / ${Math.round((unit.coverPower ?? 0) * 100)}%`],
     ]));

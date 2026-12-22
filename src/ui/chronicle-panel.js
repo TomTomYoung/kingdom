@@ -136,8 +136,8 @@ function itemInfo(p,state,city,selected) {
   const follow=items.filter(q=>q.needs.includes(p.name)).map(q=>q.name);
   const gold=item.purchaseOptions.gold;
   const error=chronicleLock(state,city,id);
-  const controls=!ready||queued?'':p.kind==='district'?placement(state,city,p,selected):error?`<p>${error}</p>`:
-    btn('make',id,'生産する','primary')+(gold?btn('purchase',id,`購入 ${gold} 金貨`,'pause',state.kingdoms[city.ownerId].stockpiles.gold<gold):'');
+  const controls=!ready||queued?'':p.kind==='district'?(city.production.muster?'部隊生産中':placement(state,city,p,selected)):error?`<p>${error}</p>`:
+    btn('make',id,city.production.muster?'部隊生産中':'生産する','primary',!!city.production.muster)+(gold?btn('purchase',id,`購入 ${gold} 金貨`,'pause',state.kingdoms[city.ownerId].stockpiles.gold<gold):'');
   return `<small>第${p.era}世代　／　${groups[p.kind]}</small><h2>${p.name}</h2>
     <div class="chron-line">必要生産 ${item.productionCost}　${queued?'生産中・予約済み':built?'建設済み':ready?'知識・施設条件を達成':'未解禁'}</div>
     ${u?`<p>近接 ${u.meleeStrength}　遠隔 ${u.rangedStrength}　防御 ${u.defenseStrength}</p>`:`<p>${yields||'都市防御'}</p>`}

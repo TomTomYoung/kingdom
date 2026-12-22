@@ -91,6 +91,7 @@ function lobby(state,city,party,b) {
     <div class="exp-steps">${recruitment}</div>
     <p>${!hasHunt?'まず文化の「狩猟団」を習得します。冒険者街にギルドを建て、洞窟案内人を登用しましょう。':
       guide?'案内人が隣の部屋を見通します。食料が2増え、罠の解除率が20ポイント上がります。':
+      state.unified?'遠征隊を選び「部隊化」で周囲3マスの案内人を加えます。案内人がいなくても調査できます。':
       '案内人は同じマスの部隊へ補充できます。案内人がいない部隊でも調査できますが、分かれ道の先は見えません。'}</p>
     ${d?`<details><summary>踏破記録と遺物図鑑</summary>${depths.map(([name,,relic],i)=>
       `<p>${d.cleared>i?'✓':'◇'}　地下${i+1}階　${name}　${d.relics.includes(i+1)?relic:'未回収'}</p>`).join('')}</details>`:''}
@@ -100,7 +101,7 @@ function lobby(state,city,party,b) {
     <h3>遠征隊　<small>${party?party.unitIds.length:0} / 5 人</small></h3>
     ${party?`<select id="exp-party" aria-label="遠征隊">${parties.map((p,i)=>
       `<option value="${esc(p.id)}" ${p===party?'selected':''}>${team(p.id)}　${members(state,p).map(nameOf).join('・')}</option>`).join('')}</select>
-    ${roster(state,party)}`:'<p>待機兵から部隊を編成してください。</p>'}
+    ${roster(state,party)}`:state.unified?'<p>都市で陸上ユニットを生産するか、地上に戻った部隊を選んでください。</p>':'<p>待機兵から部隊を編成してください。</p>'}
     ${idle.map(u=>{
       const here=parties.find(p=>p.location===u.location);
       const can=here&&validateReinforceParty(state,k.id,here.id,[u.id]).ok;

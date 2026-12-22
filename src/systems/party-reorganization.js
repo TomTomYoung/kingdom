@@ -1,3 +1,4 @@
+import { nearbyLand, REACH } from './deployment.js';
 import { atSea } from '../core/naval-data.js';
 import { frontierEntryError } from './frontier.js';
 import { cityEntryError } from '../models/city-defense.js';
@@ -22,6 +23,7 @@ function step(state, party, location) {
   if (Hex.fromKey(party.location).distance(Hex.fromKey(location)) !== 1) return reject('隣接するセルを指定してください');
   const entryError = cityEntryError(state, party.ownerId, location); if (entryError) return reject(entryError);
   const cost = terrainMovementCost(tile);
+  if (cost===null) return reject('陸上の移動可能なマスを指定してください');
   if (party.movementRemaining < cost) return reject('移動先の地形に必要な移動力が不足しています');
   return { ok: true, cost };
 }
@@ -48,13 +50,18 @@ export function validateSplitParty(state, playerId, partyId, unitIds, location) 
   if (!unitSelection(unitIds) || unitIds.length >= party.unitIds.length || unitIds.some(id => !party.unitIds.includes(id))) return reject('分割する部隊内のUnitを一部だけ、重複なく選択してください');
   const live = ids => ids.some(id => isActiveUnit(state.units[id]));
   if (!live(unitIds) || !live(party.unitIds.filter(id => !unitIds.includes(id)))) return reject('分割後の両部隊に活動中のUnitが必要です');
-  const reason=frontierEntryError(state,{...party,unitIds},location);
+  const automatic=state.unified && location==='auto';
+  if (automatic) {
+    [location]=nearbyLand(state,{...party,unitIds}).keys();
+    if (!location) return reject('周囲3マスに分割先の空きがありません');
+  }
+  const reason=automatic?null:frontierEntryError(state,{...party,unitIds},location);
   if (reason) return reject(reason);
-  const movement = step(state, party, location); if (!movement.ok) return movement;
+  const movement = automatic ? {ok:true,cost:party.movementRemaining} : step(state, party, location); if (!movement.ok) return movement;
   if (Object.values(state.parties).some(other => occupiesMapTile(other) && other.location === location)) return reject('分割先は他の活動部隊が占有しています');
   const sequence = state.nextIds.party;
   if (!Number.isSafeInteger(sequence) || sequence < 1 || sequence >= Number.MAX_SAFE_INTEGER || Object.hasOwn(state.parties, `party-${sequence}`)) return reject('部隊IDを発行できません');
-  return { ok: true, cost: movement.cost, newPartyId: `party-${sequence}` };
+  return { ok: true, location, cost: movement.cost, newPartyId: `party-${sequence}` };
 }
 
 // Reorganization consumes the whole activation and reaction. A new identity or
@@ -103,6 +110,7 @@ export function resolveMergeParties(state, playerId, sourcePartyId, targetPartyI
 
 export function resolveSplitParty(state, playerId, partyId, unitIds, location, events) {
   const check = validateSplitParty(state, playerId, partyId, unitIds, location); if (!check.ok) return check;
+  location=check.location;
   const source = state.parties[partyId], child = createParty(check.newPartyId, playerId, unitIds, location);
   child.formation = Object.fromEntries(Object.entries(source.formation).filter(([, id]) => unitIds.includes(id)));
   child.guardOrders = Object.fromEntries(Object.entries(source.guardOrders).filter(([id, order]) => unitIds.includes(id) && unitIds.includes(order.targetUnitId)));
@@ -113,4 +121,92 @@ export function resolveSplitParty(state, playerId, partyId, unitIds, location, e
   state.parties[child.id] = child; state.nextIds.party++;
   events.push({ type: 'PartySplit', partyId, newPartyId: child.id, unitIds: [...unitIds], location, cost: check.cost });
   return { ok: true };
+}
+
+// Units may rally after using their last movement point, but not after
+// ending their activation. All participants spend this turn's actions.
+function canAssemble(state, playerId, party) {
+  return state.unified && !state.gameResult && state.phase==='PLAYER_ACTION' && state.activePlayerId===playerId &&
+    occupiesMapTile(party) && party.ownerId===playerId && party.activationState==='ready' && !party.restOrder &&
+    !party.levy && !atSea(state,party) && hasActiveUnits(state,party);
+}
+
+export function rallyCandidates(state,playerId,partyId) {
+  const target=ownedParty(state,playerId,partyId);
+  if (!canAssemble(state,playerId,target) || target.unitIds.length>=5) return [];
+  const options=[];
+  for (const other of Object.values(state.parties)) {
+    if (other===target || other.unitIds.length!==1 || !canAssemble(state,playerId,other) ||
+        Hex.fromKey(other.location).distance(Hex.fromKey(target.location))>REACH) continue;
+    const distance=nearbyLand(state,other,'rally').get(target.location);
+    if (distance) options.push({unitId:other.unitIds[0],distance});
+  }
+  return options.sort((a,b)=>a.distance-b.distance);
+}
+
+export function validateRally(state,playerId,partyId,unitIds) {
+  const target=ownedParty(state,playerId,partyId);
+  if (!canAssemble(state,playerId,target)) return reject('行動を終了していない自国の陸上ユニットを選んでください');
+  if (!unitSelection(unitIds)) return reject('合流する単独ユニットを選んでください');
+  if (unitIds.length+target.unitIds.length>5) return reject('部隊は最大5体です');
+  const candidates=rallyCandidates(state,playerId,partyId);
+  if (!unitIds.every(id=>candidates.some(c=>c.unitId===id))) return reject('陸路3マス以内の行動可能な自国の単独ユニットだけを選べます');
+  return {ok:true};
+}
+
+export function resolveRally(state,playerId,partyId,unitIds,events) {
+  const check=validateRally(state,playerId,partyId,unitIds);
+  if (!check.ok) return check;
+  const target=state.parties[partyId], sourcePartyIds=unitIds.map(id=>state.units[id].partyId);
+  assignSlots(target,unitIds);
+  for (const id of sourcePartyIds) {
+    const source=state.parties[id], unit=state.units[source.unitIds[0]];
+    unit.location=target.location;
+    unit.partyId=partyId;
+    target.unitIds.push(unit.id);
+    for (const key of ['morale','cohesion','movementMaximum','attacksMaximum']) target[key]=Math.min(target[key],source[key]);
+    target.hasAttacked ||= source.hasAttacked;
+    delete state.parties[id];
+  }
+  repairLeader(state,target,events);
+  target.hasMoved=true;
+  endActions(target);
+  events.push({type:'UnitsRallied',partyId,sourcePartyIds,unitIds:[...unitIds],location:target.location});
+  return {ok:true};
+}
+
+export function disbandPlan(state,playerId,partyId) {
+  const p=ownedParty(state,playerId,partyId);
+  if (!canAssemble(state,playerId,p) || p.unitIds.length<2) return reject('陸上で行動可能な2体以上の部隊を選んでください');
+  if (!p.unitIds.every(id=>isActiveUnit(state.units[id]))) return reject('先に休養画面で戦闘不能者を離脱させてください');
+  const placements=[{unitId:p.leaderUnitId,location:p.location}];
+  const taken=new Set([p.location]);
+  for (const unitId of p.unitIds) {
+    if (unitId===p.leaderUnitId) continue;
+    const [location]=[...nearbyLand(state,{...p,unitIds:[unitId]}).keys()].filter(key=>!taken.has(key));
+    if (!location) return reject('周囲3マスに全員分の空きがありません。移動するか、一部を分割してください');
+    const next=state.nextIds.party+placements.length-1;
+    if (!Number.isSafeInteger(next+1) || state.parties['party-'+next]) return reject('部隊IDを発行できません');
+    placements.push({unitId,location});
+    taken.add(location);
+  }
+  return {ok:true,placements};
+}
+
+export function resolveDisband(state,playerId,partyId,events) {
+  const check=disbandPlan(state,playerId,partyId);
+  if (!check.ok) return check;
+  const source=state.parties[partyId];
+  for (const {unitId,location} of check.placements) {
+    const id=unitId===source.leaderUnitId?partyId:'party-'+state.nextIds.party++;
+    const solo=createParty(id,playerId,[unitId],location);
+    for (const key of ['morale','cohesion','movementMaximum','attacksMaximum','hasAttacked']) solo[key]=source[key];
+    solo.formation={'front-center':unitId};
+    solo.hasMoved=true;
+    endActions(solo);
+    state.parties[id]=solo;
+    Object.assign(state.units[unitId],{partyId:id,location});
+  }
+  events.push({type:'PartyDisbanded',partyId,placements:check.placements});
+  return {ok:true};
 }

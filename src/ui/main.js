@@ -69,6 +69,7 @@ import { validateCaptureCity, hasCityObjective } from '../systems/city-capture.j
 import { validateFoundCity } from '../systems/founding-system.js';
 import { AssetStore } from './assets.js';
 import { GameAudio, soundForResult, musicForState } from './audio.js';
+import { MusterPanel } from './muster.js';
 import { ReorganizationPanel } from './reorganization.js';
 import { FormationPanel } from './formation.js';
 import { MapView } from './map-view.js';
@@ -174,6 +175,7 @@ const show = (message) => { $('#message').textContent = message; $('#message').t
 const realmView={};
 const map = new MapView($('#map'), $('#minimap'), assets, {
   onInspect: ({ tile, marker }) => {
+    if (hud.view==='reorganization' && reorganization.pickOnMap(tile.key)) return;
     if (marker?.kind === 'party') return selectParty(marker.id, false);
     if (marker?.kind === 'unit') return selectUnit(marker.id, false);
     const site=siteAt(state,tile.key);
@@ -262,6 +264,18 @@ const researchPanel = new ResearchPanel($('#research-panel'), {
     return result;
   },
 });
+const armyCommand=(type,payload)=>command(type,controller.playerId,state.currentTurn,payload,controller.nextId(state));
+const musterPanel = new MusterPanel($('#muster-panel'),(type,payload,message)=>{
+  const result=run(armyCommand(type,payload),message);
+  if (!result.ok) return;
+  const deployed=result.events.filter(e=>e.type==='TroopsDeployed');
+  const blocked=result.events.filter(e=>e.type==='DeploymentQueued');
+  if (deployed.length) {
+    hud.close(false);
+    selectParty(deployed[0].partyId);
+  }
+  if (deployed.length || blocked.length) show('単独出撃 '+deployed.length+'体'+(blocked.length?'　空きマス待ち '+blocked.length+'体':''));
+});
 const productionQueue = new ProductionQueuePanel($('#production-queue'), {
   onApply: (cityId, items) => run(controller.setProduction(state, cityId, items[0] ?? null, items.slice(1)), items.length ? '生産キューを確定しました。途中の進捗は保持しています。' : '生産を停止しました。途中の進捗は再選択すると引き継ぎます。'),
 });
@@ -274,6 +288,9 @@ const partyCare = new PartyCarePanel($('#party-care'), {
   onRemove: partyId => { const result = run(controller.removeCasualties(state, partyId), '戦闘不能者が部隊から離脱しました。補充は次の全体ターンから行えます。'); if (result.ok) { reorganization.clear(); formationPanel.clear(); inspection.clear(); selectedUnitId = state.parties[partyId].leaderUnitId; render(); } },
 });
 const reorganization = new ReorganizationPanel($('#party-reorganization'), {
+  onPicks: drawMap,
+  onRally: (partyId,unitIds) => reorganize(armyCommand('RallyUnits',{partyId,unitIds}),'選んだ'+unitIds.length+'体を吸収しました。次のターンから部隊で行動できます。'),
+  onDisband: partyId => reorganize(armyCommand('DisbandParty',{partyId}),'部隊を解体しました。次のターンから個別に行動できます。'),
   onReinforce: (partyId, ids) => reorganize(controller.reinforceParty(state, partyId, ids), '待機兵を補充しました。部隊の行動はこのターン終了です。'),
   onMerge: (source, target) => reorganize(controller.mergeParties(state, source, target), '部隊を合流しました。合流先の行動はこのターン終了です。'),
   onSplit: (partyId, ids, location) => reorganize(controller.splitParty(state, partyId, ids, location), '部隊を分割しました。両部隊の行動はこのターン終了です。'),
@@ -282,8 +299,10 @@ const reorganization = new ReorganizationPanel($('#party-reorganization'), {
 function reorganize(command, message) {
   const result = run(command, message);
   if (result.ok) {
-    const event = result.events.find(event => ['PartyReinforced', 'PartiesMerged', 'PartySplit'].includes(event.type));
+    const event = result.events.find(event => ['UnitsRallied','PartyDisbanded','PartyReinforced', 'PartiesMerged', 'PartySplit'].includes(event.type));
     reorganization.clear(); formationPanel.clear(); inspection.clear();
+    for (const id of [event.partyId,event.targetPartyId,event.sourcePartyId,...(event.sourcePartyIds??[])]) destinations.delete(id);
+    if (state.unified) hud.close(false);
     selectParty(event.newPartyId ?? event.targetPartyId ?? event.partyId);
   }
   return result;
@@ -320,7 +339,7 @@ function openTurnTask(task, action) {
     const ability = Object.values(ABILITIES).find(d => d.name === action);
     if (ability) { abilityPanel.selectAbility(state, state.parties[task.entityId], controller.playerId, ability.id); abilityPanel.render(state, state.parties[task.entityId], controller.playerId, canAct()); }
     section = ability ? '#abilities' : ['休養', '戦闘不能者の離脱'].includes(action) ? '#party-care'
-      : ['補充', '合流', '分割'].includes(action) ? '#party-reorganization' : action === '都市建設' ? '#founding-panel'
+      : ['部隊化','解体','補充', '合流', '分割'].includes(action) ? '#party-reorganization' : action === '都市建設' ? '#founding-panel'
       : action?.includes('攻城') || action === '都市占領' ? '#capture-panel' : action?.includes('攻撃') ? '#combat-panel' : '#map';
   } else if (task.kind === 'unit') { selectUnit(task.entityId, false); section = '#cell-view'; }
   else if (task.kind === 'research') {if(chroniclePanel.tab==='expedition')chroniclePanel.reset();section = '#research-panel';}
@@ -329,7 +348,11 @@ function openTurnTask(task, action) {
   if (section === '#map') { directing = task.id; renderHud(); }
 }
 
-const hud = new HudShell({ onLeave: () => audio.stopPreview(), onView: view => {
+const hud = new HudShell({ onLeave: old => {
+  audio.stopPreview();
+  if (old==='reorganization') queueMicrotask(drawMap);
+}, onView: view => {
+  if (view==='reorganization') drawMap();
   if(view==='items'&&document.activeElement===$('#items-open'))
     Object.assign(bag,newBag(),{uid:selectedUnitId,cid:currentCity()?.id});
   if (view==='research' && state.chronicle) chroniclePanel.render(state,currentCity());
@@ -632,7 +655,7 @@ function createParty(unitIds, location) {
 function moveTo(key) {
   const party = state.parties[selectedPartyId];
   contextKind = 'party';
-  if (!party || party.ownerId !== controller.playerId) return reject('先に自国の部隊を選択してください。待機Unitは部隊に編成すると移動できます。');
+  if (!party || party.ownerId !== controller.playerId) return reject('先に自国のユニットか部隊を選択してください。');
   if(state.world.tiles[key]?.hidden)return reject('未探索です。手前のマスまで部隊を進めてください。');
   const water=state.world.tiles[key]?.water;
   if (water==='river') return reject('浅瀬か橋を使います。工学を習得すると「橋・海軍」で架橋できます。');
@@ -643,7 +666,7 @@ function moveTo(key) {
   if (blocked) return reject(blocked);
   if (!route) return reject(key === party.location ? '部隊の現在位置です。' : '移動できません。残り移動力・地形・他部隊の占有を確認してください。');
   destinations.delete(party.id);
-  const result = run(controller.moveParty(state, party.id, route.path), `${partyName(party)}を移動しました（移動力 ${route.cost}）`);
+  const result = run(controller.moveParty(state, party.id, route.path), `${partyName(party,state)}を移動しました（移動力 ${route.cost}）`);
   if (result.ok) { selectedTileKey = key; render(); }
 }
 function drawMap() {
@@ -655,7 +678,8 @@ function drawMap() {
   $('#navy-open').disabled=isAiTurn();
   viewPicker.hidden = !state.world.landVersion;
   grid.hidden=!state.unified || viewPicker.value!=='storybook';
-  map.setState(state, { showGrid:grid.getAttribute('aria-pressed')==='true', worked:nextWork, yieldMode:$('#yield-mode').value, landView:$('#land-view').value, march, intel, cityMode: contextKind === 'city', playerId: controller.playerId, selectedCityId: currentCity()?.id ?? null, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable, targetPartyId: selectedEnemyId, candidates: new Set(getTerritoryCandidates(state, currentCity()).map((t) => t.key)) });
+  const rally=hud.view==='reorganization'?reorganization:null;
+  map.setState(state, { rallyTargets:rally?.targets, rallyPicks:rally?.picks, showGrid:grid.getAttribute('aria-pressed')==='true', worked:nextWork, yieldMode:$('#yield-mode').value, landView:$('#land-view').value, march, intel, cityMode: contextKind === 'city', playerId: controller.playerId, selectedCityId: currentCity()?.id ?? null, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, reachable, targetPartyId: selectedEnemyId, candidates: new Set(getTerritoryCandidates(state, currentCity()).map((t) => t.key)) });
 }
 function renderInspection() {
   inspection.render({ state, playerId: controller.playerId, cityId: currentCity()?.id ?? null, tileKey: selectedTileKey, unitId: selectedUnitId, partyId: selectedPartyId, reachable });
@@ -771,16 +795,16 @@ function renderRoster() {
       const row = document.createElement('div'), details = document.createElement('button');
       row.className = 'party-roster-row';
       details.textContent = '詳細'; details.dataset.partyDetails = id;
-      details.setAttribute('aria-label', partyName(state.parties[id]) + 'の詳細');
+      details.setAttribute('aria-label', partyName(state.parties[id],state) + 'の詳細');
       details.onclick = () => openPartyDetails(id);
       row.append(button, details); root.append(row);
     } else root.append(button);
   };
-  for (const party of Object.values(state.parties).filter((p) => p.ownerId === controller.playerId&&!p.deployment)) append(`${partyName(party)}${party.restOrder ? '（休養中）' : ''}${party.status === 'defeated' ? '（敗北記録・占有なし）' : ''} · ${party.unitIds.length}体 · 移動 ${party.movementRemaining}/${party.movementMaximum} · (${party.location})`, 'selectParty', party.id, selectedPartyId === party.id, () => selectParty(party.id));
+  for (const party of Object.values(state.parties).filter((p) => p.ownerId === controller.playerId&&!p.deployment)) append(`${partyName(party,state)}${party.restOrder ? '（休養中）' : ''}${party.status === 'defeated' ? '（敗北記録・占有なし）' : ''} · ${party.unitIds.length}体 · 移動 ${party.movementRemaining}/${party.movementMaximum} · (${party.location})`, 'selectParty', party.id, selectedPartyId === party.id, () => selectParty(party.id));
   for (const unit of Object.values(state.units).filter((u) => u.ownerId === controller.playerId && !u.partyId)) append(`${isActiveUnit(unit) ? '待機' : '戦闘不能の記録'} ${unitName(unit)} ${unit.id} · HP ${unit.currentHp}/${unit.maxHp} · (${unit.location})`, 'selectUnit', unit.id, selectedUnitId === unit.id, () => selectUnit(unit.id));
   for(const p of Object.values(state.parties).filter(p=>p.deployment&&p.ownerId===controller.playerId)){
     const r=state.chronicle.dungeon.runs[p.id];
-    append(partyName(p)+' · '+(r?'遠征中　地下'+r.floor+'階':'地上復帰待ち')+' · '+p.unitIds.length+'人　迷宮へ', 'openExpedition',p.id,false,()=>openExpeditions(r?p.id:'lobby'));
+    append(partyName(p,state)+' · '+(r?'遠征中　地下'+r.floor+'階':'地上復帰待ち')+' · '+p.unitIds.length+'人　迷宮へ', 'openExpedition',p.id,false,()=>openExpeditions(r?p.id:'lobby'));
   }
   if (!root.childNodes.length) root.textContent = 'Unitがいません。都市でUnitを生産・購入してください。';
 }
@@ -895,7 +919,9 @@ function render() {
     researchPanel.render(state, controller.playerId, canAct());
   }
   bombardmentPanel.render(state, controller.playerId, city?.id, selectedEnemyId, canAct());
-  productionQueue.render(state, city, controller.playerId, canAct());
+  musterPanel.render(state,city,canAct());
+  $('#production-queue').hidden=!!city?.production.muster;
+  productionQueue.render(state, city, controller.playerId, canAct() && !city?.production.muster);
   $('#city-defense').textContent = cityDefenseLabel(state, city); $('#city-defense').hidden = !hasCityDefense(state) || !city;
   if (!state.parties[selectedPartyId]||state.parties[selectedPartyId].deployment) selectedPartyId = null;
   if (state.parties[state.units[selectedUnitId]?.partyId]?.deployment)selectedUnitId=null;
@@ -986,17 +1012,17 @@ function render() {
   $('#party-status').replaceChildren();
   if (party) {
     const ship=transported(state,party)?'輸送船':vesselOf(state,party)?state.units[party.leaderUnitId].typeId:null;
-    $('#party-status').append(assets.icon(`unit-${ship??state.units[party.leaderUnitId]?.typeId??'warrior'}`, 'unit-art'), (ship?ship+' · '+partyName(party):`${partyName(party)} · ${party.unitIds.length}体`) + (revised(state) ? ' · 士気 ' + party.morale : '')); $('#party-detail').textContent = `HP ${party.unitIds.reduce((n,id) => n + state.units[id].currentHp, 0)} · 移動力 ${party.movementRemaining}/${party.movementMaximum} · 攻撃回数 ${party.attacksRemaining}/${party.attacksMaximum}`; }
+    $('#party-status').append(assets.icon(`unit-${ship??state.units[party.leaderUnitId]?.typeId??'warrior'}`, 'unit-art'), (ship?ship+' · '+partyName(party,state):`${partyName(party,state)} · ${party.unitIds.length}体`) + (revised(state) ? ' · 士気 ' + party.morale : '')); $('#party-detail').textContent = `HP ${party.unitIds.reduce((n,id) => n + state.units[id].currentHp, 0)} · 移動力 ${party.movementRemaining}/${party.movementMaximum} · 攻撃回数 ${party.attacksRemaining}/${party.attacksMaximum}`; }
   else { $('#party-status').textContent = selectedUnitId ? `${unitName(state.units[selectedUnitId])} ${selectedUnitId} · ${isActiveUnit(state.units[selectedUnitId]) ? '待機中' : '戦闘不能の記録'}` : '部隊・Unitを選択してください'; $('#party-detail').textContent = '地図の駒または上の一覧から選べます。'; }
   if (!party && selectedUnitId) $('#party-status').prepend(assets.icon('unit-'+state.units[selectedUnitId].typeId,'unit-art'));
   $('#deselect-party').disabled = !party && !selectedUnitId; $('#focus-party').disabled = !party && !selectedUnitId;
-  $('#map-mode').textContent = party ? `${partyName(party)} 選択中` : selectedUnitId ? '待機Unit 選択中' : 'セル確認';
+  $('#map-mode').textContent = party ? `${partyName(party,state)} 選択中` : selectedUnitId ? '待機Unit 選択中' : 'セル確認';
   renderFounding(); renderRoster(); formationPanel.render(state, party); partyCare.render(state, party, controller.playerId); abilityPanel.render(state, party, controller.playerId, canAct()); reorganization.render(state, party, controller.playerId); renderInspection(); drawMap(); updateHover();
   combatPanel.render(state, selectedPartyId, selectedEnemyId, controller.playerId);
   const soundtrack=musicForState(state, state.parties[selectedEnemyId]?.status === 'active');
   void audio.setMusic(soundtrack);
   $('#music-name').textContent = soundtrack ? '戦場の曲　' + SCORE_BANK[soundtrack].title : '対局終了';
-  document.querySelectorAll('[data-produce],[data-buy]').forEach(button => { const id = button.dataset.produce ?? button.dataset.buy; const reason = itemResearchError(state, controller.playerId, id, city); button.hidden = id === 'walls' && !hasCityDefense(state) || !!allItems[id].requiredTechnology && !hasResearch(state) && !state.chronicle; button.title = reason ?? ''; button.disabled = button.hidden || !city || !canAct() || !!reason || allItems[id].category === 'building' && city.buildings.includes(id); });
+  document.querySelectorAll('[data-produce],[data-buy]').forEach(button => { const id = button.dataset.produce ?? button.dataset.buy; const reason = itemResearchError(state, controller.playerId, id, city); button.hidden = id === 'walls' && !hasCityDefense(state) || !!allItems[id].requiredTechnology && !hasResearch(state) && !state.chronicle; button.title = reason ?? ''; button.disabled = button.hidden || !city || !canAct() || !!reason || !!(button.dataset.produce && city.production.muster) || allItems[id].category === 'building' && city.buildings.includes(id); });
   document.querySelectorAll('.production-item').forEach(row => { row.hidden = [...row.querySelectorAll('button')].every(button => button.hidden); });
   renderHud();
 }
@@ -1081,7 +1107,7 @@ function renderHud() {
   if (hud.view==='frontier') renderHunt();
   const party = state.parties[selectedPartyId], unit = state.units[selectedUnitId], city = currentCity();
   const kind = contextKind === 'city' && city ? 'city' : party ? 'party' : unit ? 'unit' : 'tile';
-  $('#map-mode').textContent = kind === 'city' ? '都市を操作中' : party ? `${partyName(party)} 選択中` : unit ? '待機Unit 選択中' : 'セル確認';
+  $('#map-mode').textContent = kind === 'city' ? '都市を操作中' : party ? `${partyName(party,state)} 選択中` : unit ? '待機Unit 選択中' : 'セル確認';
   // Enemy inspection must not replace the friendly party that owns move/attack orders.
   const inspected = unit?.partyId && unit.partyId === selectedEnemyId && unit.ownerId !== controller.playerId ? state.parties[unit.partyId] : party;
   if (hud.view === 'party') {
@@ -1099,6 +1125,7 @@ function renderHud() {
     button.hidden = !button.dataset.context.split(' ').includes(kind);
     if (button.hasAttribute('data-needs-action')) button.disabled = !canAct() || kind === 'party' && party?.ownerId !== controller.playerId;
     const view = button.dataset.hudOpen;
+    if (view==='reorganization') button.textContent=state.unified?(party?.unitIds.length>1?'部隊化・解体':'部隊化'):'再編';
     if (view === 'party') {
       button.hidden ||= !inspected;
       button.textContent = inspected && inspected.ownerId !== controller.playerId ? '敵部隊詳細' : '部隊詳細';
@@ -1167,7 +1194,19 @@ for (const type of ['pointerdown','pointerup','touchend','click','keydown']) {
 }
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { event.preventDefault(); if (!hud.close()) deselect(); } });
 document.querySelectorAll('[data-produce]').forEach((button) => { button.onclick = () => run(controller.setProduction(state, currentCity()?.id, button.dataset.produce, queueForSelection(currentCity(), button.dataset.produce)), `${allItems[button.dataset.produce].name}の生産を開始しました`); });
-document.querySelectorAll('[data-buy]').forEach((button) => { const item = allItems[button.dataset.buy]; button.textContent = `購入 ${item.purchaseOptions.gold}`; button.setAttribute('aria-label', `${item.name}を購入 · Gold ${item.purchaseOptions.gold}`); button.onclick = () => run(controller.purchaseItem(state, currentCity()?.id, button.dataset.buy), item.category === 'unit' ? `${item.name}を購入しました。${currentCity()?.name ?? ''}の待機Unitに追加しました` : `${item.name}を建設しました。生産キューを更新しました`); });
+document.querySelectorAll('[data-buy]').forEach(button => {
+  const item=allItems[button.dataset.buy];
+  button.textContent='購入 '+item.purchaseOptions.gold;
+  button.setAttribute('aria-label',item.name+'を購入 · Gold '+item.purchaseOptions.gold);
+  button.onclick=()=>{
+    const message=item.category!=='unit' ? item.name+'を建設しました。生産キューを更新しました。' :
+      item.name+'を購入しました。'+(state.unified?'すぐに行動できます。':'待機Unitに追加しました。');
+    const r=run(controller.purchaseItem(state,currentCity()?.id,item.itemId),message);
+    const arrival=r.events.find(e=>e.type==='TroopsDeployed' && e.source==='purchase');
+    if (arrival) { hud.close(false); selectParty(arrival.partyId); }
+    if (r.events.some(e=>e.type==='DeploymentQueued')) show(item.name+'を購入しました。空きマスができ次第、出撃します。');
+  };
+});
 $('#founding-settler').onchange = event => { selectedUnitId = event.target.value; renderInspection(); renderFounding(); };
 $('#found-city').onclick = () => {
   const result = run(controller.foundCity(state, selectedPartyId, $('#founding-settler').value), '都市を建設しました');
@@ -1266,7 +1305,7 @@ async function loadSave(slot) {
     }
     if (isCrown(restored)) { $('#crown-edition').value = restored.crown.version; $('#difficulty').value = restored.crown.level; $('#battle-seed').value = restored.seed; }
     hud.close(false); contextKind = 'city'; cancelAi(); directing = null; game=restored; state=playerView(game); chroniclePanel.reset(); controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; modePicker.value = Object.hasOwn(factories, state.scenarioId) ? state.scenarioId : state.turnOrder.length > 1 ? 'duel' : 'single'; selectedPartyId = null; selectedUnitId = null; selectedTileKey = homeLocation(); hoveredKey = null;
-    reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = preview&&state.unified?2:1; render(); map.focus(selectedTileKey); describeMode(); if(state.exploration?.pending&&canAct())hud.open('discovery'); if(runs(state).length||state.chronicle?.dungeon?.queue.length)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research'); show(state.world.landVersion || !scenarioPicker ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
+    musterPanel.reset(); reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = preview&&state.unified?2:1; render(); map.focus(selectedTileKey); describeMode(); if(state.exploration?.pending&&canAct())hud.open('discovery'); if(runs(state).length||state.chronicle?.dungeon?.queue.length)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research'); show(state.world.landVersion || !scenarioPicker ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
   } catch (error) { game=before; state=playerView(game); ({ selectedCityId, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, selectedEnemyId, contextKind } = selection); controller.playerId = selection.playerId; render(); reject(error.message || 'セーブをロードできませんでした'); }
 };
 $('#reset').onclick = () => { if (!scenarioPicker) describeMode(); restart(false); };
@@ -1283,7 +1322,7 @@ function restart(parallel) {
   }
   awards = null; destinations.clear(); effects.clear(); audio.stop(); $('#achievement').hidden = true;
   hud.close(false); contextKind = 'party'; cancelAi(); guiding = true; directing = null; describeMode(); game = parallel?prepareExpedition(newGame('chronicle',true),true):newGame(modePicker.value); state=playerView(game); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; selectedPartyId = 'party-1'; selectedUnitId = 'unit-1'; selectedTileKey = state.parties[selectedPartyId].location; hoveredKey = null;
-  reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = preview&&state.unified?2:1; render();
+  musterPanel.reset(); reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = preview&&state.unified?2:1; render();
   map.focus(isCrown(state) && window.innerWidth >= 850 ? '0,0,0' : selectedTileKey);
   chroniclePanel.reset();
   if(parallel){openExpeditions();show('2隊が入場しました。各隊を選び、隣の部屋へ進みましょう。');return}
