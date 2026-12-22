@@ -1,3 +1,4 @@
+import { settleStance, holdPosition } from '../systems/party-stance.js';
 import { advanceFaith } from '../systems/faith.js';
 import { advanceTravelers } from '../systems/travelers.js';
 import { resetAtlasParty } from '../systems/realm-effects.js';
@@ -24,7 +25,10 @@ import { isActiveUnit, hasActiveUnits } from '../models/party.js';
 function collectRound(state, events) {
   // Resolve all rest orders against the same round boundary before any city
   // expands territory; kingdom iteration order must not decide recovery.
-  for (const party of Object.values(state.parties)) processPartyRest(state, party, events);
+  for (const party of Object.values(state.parties)) {
+    processPartyRest(state, party, events);
+    settleStance(state, party, events);
+  }
   policeCities(state,events);
   realmIncome(state,events);
   for (const kingdom of Object.values(state.kingdoms)) {
@@ -97,6 +101,7 @@ export function processTurnStart(state, events) {
       party.attacksRemaining = active ? party.attacksMaximum : 0;
       party.activationState = active ? 'ready' : 'ended';
       party.hasMoved = false; party.hasAttacked = false; party.reactionCharges = active && !party.deployment ? 1 : 0;
+      if (active && party.stance) holdPosition(party);
       for (const unitId of party.unitIds) {
         const unit = state.units[unitId];
         if (unit) unit.guardCapacityRemaining = active && isActiveUnit(unit) ? unit.guardCapacityMax : 0;

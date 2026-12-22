@@ -1,3 +1,4 @@
+import { fortification } from '../systems/party-stance.js';
 import { itemBonus } from '../systems/items.js';
 import { faithBonus } from '../systems/faith.js';
 import { FORMATION_COLUMNS, isActiveUnit } from '../models/party.js';
@@ -27,7 +28,7 @@ export function resolveMagicStrike(state, checked, events, damageRoll = rollDama
   const { party, caster, target, defender, definition: d } = checked, targeting = magicTargeting(state, checked);
   const metadata = { attackerPartyId: party.id, defenderPartyId: defender.id, casterUnitId: caster.id,
     attackType: 'magic', attackId: d.id, abilityId: d.id, attackName: d.name, counter: false };
-  const rawDamage = damageRoll(state, power(state,checked), 0), hit = d.pattern === 'row' || hitRoll(state, targeting.hitChance);
+  const rawDamage = damageRoll(state, power(state,checked), fortification(state,checked.defender)), hit = d.pattern === 'row' || hitRoll(state, targeting.hitChance);
   for (const taunter of targeting.taunts) events.push({ type: 'CombatTaunt', ...metadata, tauntUnitId: taunter.id, targetUnitId: target.id });
   let targets = targeting.targets;
   if (!hit) {
@@ -46,7 +47,8 @@ export function resolveMagicStrike(state, checked, events, damageRoll = rollDama
 // Each recipient's own resistance is applied after Guard/Intercept allocation.
 export function previewMagicStrike(state, checked) {
   const targeting = magicTargeting(state, checked), d = RULESET.combat;
-  const minimum = boundedDamage(power(state,checked), 0, d.randomMinimum), maximum = boundedDamage(power(state,checked), 0, d.randomMaximum);
+  const defense = fortification(state,checked.defender);
+  const minimum = boundedDamage(power(state,checked), defense, d.randomMinimum), maximum = boundedDamage(power(state,checked), defense, d.randomMaximum);
   const ids = checked.defender.unitIds, damage = Object.fromEntries(ids.map(id => [id, { min: Infinity, max: 0 }]));
   const guards = new Set(), intercepts = new Set(), totalDamage = { min: Infinity, max: 0 };
   const hits = targeting.hitChance <= 0 ? [false] : targeting.hitChance >= 1 ? [true] : [false, true];

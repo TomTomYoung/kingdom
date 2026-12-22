@@ -1,3 +1,4 @@
+import { partyStanceQA } from "./party-stance.mjs";
 import { pendingFocusQA } from "./pending-focus.mjs";
 import { fieldOrdersQA } from "./field-orders.mjs";
 import assert from 'node:assert/strict';
@@ -433,6 +434,7 @@ try {
   console.log('PASS • immediate deployments, absorption, disbanding, saved muster and mobile cancel');
   await fieldOrdersQA(page,url,output);
   await pendingFocusQA(page,url,output);
+  await partyStanceQA(page,url,output);
   assert.deepEqual(errors,[]);
 } finally {
   await browser?.close();

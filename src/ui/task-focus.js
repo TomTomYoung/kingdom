@@ -21,6 +21,7 @@ export function mapSelection(state, task) {
 export function followAction(before, after, command) {
   if (!isMapTask(after[0])) return false;
   const { type, payload } = command;
+  if (type === 'SetPartyStance') return payload.mode !== 'wake';
   if (type === 'SkipTurnAction' || type === 'ResumeTurnAction') return true;
   // Nearby units can lose an option when someone else moves. Only advance
   // when the acting entity has finished its own decision.

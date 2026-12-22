@@ -1,3 +1,4 @@
+import { stanceHint, stanceStatus } from './stances.js';
 import { marchProfile, transport } from '../systems/field-movement.js';
 import { atSea } from '../core/naval-data.js';
 import { equipped, affinity, items } from '../systems/items.js';
@@ -132,6 +133,7 @@ function effectsPanel(state, party, summary, terrain) {
     effect('敗北', '有効な補正なし');
     return panel;
   }
+  if (party.stance) effect(stanceStatus(state,party), stanceHint(state,party,party.stance.mode), 'pd-plus');
   if (state.unified?.orders && !atSea(state,party)) {
     const m=marchProfile(members.map(x=>x.unit));
     effect('基本移動力',m.speed+'　'+(m.carried?'全員搭乗可':m.capacity && m.capacity<members.length?'定員不足・最も遅い兵に合わせる':'各兵の最低値'));
@@ -192,7 +194,7 @@ export function renderPartyDetails(root, state, party, viewerId, assets, actions
   const summary = summarizeParty(state, party);
   const title = element('div', null, 'pd-title');
   const terrain = landName(state.world.tiles[party.location]);
-  const status = party.status === 'defeated' ? '敗北記録' : party.restOrder ? '休養中' : party.activationState === 'ended' ? '行動終了' : '活動中';
+  const status = party.status === 'defeated' ? '敗北記録' : party.stance ? stanceStatus(state,party) : party.restOrder ? '休養中' : party.activationState === 'ended' ? '行動終了' : '活動中';
   const enemy = party.ownerId !== viewerId;
   title.append(element('strong', partyName(party)), element('b', (enemy ? '敵軍 · ' : '') + state.kingdoms[party.ownerId].name, enemy ? 'dusk' : 'dawn'),
     element('span', terrain + '　' + status),

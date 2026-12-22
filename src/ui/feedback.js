@@ -28,6 +28,8 @@ export class MapEffects {
     };
     for (const e of events) {
       const city = state.cities[e.cityId], party = state.parties[e.partyId];
+      if (e.type === 'PartyStanceRecovery' && party?.ownerId === player)
+        burst(party.location, 'HP ＋'+e.recovery.reduce((sum,r)=>sum+r.hp,0), '#a9ffbe');
       if (e.type === 'PartyMoved' && party && previous.parties[e.partyId]) burst(party.location, '', party.ownerId === player ? ally : hostile, previous.parties[e.partyId].location, 'move');
       if (e.type === 'CombatDamage') {
         const target = state.units[e.targetUnitId]; if (!target) continue;

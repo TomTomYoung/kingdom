@@ -1,3 +1,5 @@
+import { renderStances, stanceKeys, stanceStatus } from './stances.js';
+import { stanceNames } from '../systems/party-stance.js';
 import { actionNames as orderNames, fieldActions, fieldOrder, targetArea } from './field-orders.js';
 import { productionEffect, renderEffect } from './production-effects.js';
 import { newBag, renderItems } from './items-panel.js';
@@ -179,7 +181,20 @@ function armOrder(mode) {
   $('#map').focus({preventScroll:true});
   renderInspection();renderHud();drawMap();updateHover();
 }
+function issueStance(id, mode) {
+  const p = state.parties[id];
+  const result = run(controller.setPartyStance(state,id,mode), () => {
+    const action = mode === 'wake' ? '指示を解除しました' : stanceNames[mode] + 'を指示しました';
+    return partyName(p,state) + '　' + action;
+  });
+  if (!result.ok) return;
+  hud.close(false);
+  if (mode === 'wake') selectParty(id, false);
+  $('#map').focus({preventScroll:true});
+}
+
 function renderFieldActions(p) {
+  renderStances($('#stance-actions'),state,p,controller.playerId,issueStance,canAct() && !state.exploration?.pending);
   const bar=$('#field-actions');
   const actions=canAct() && !state.exploration?.pending ? fieldActions(state,p) : [];
   bar.hidden=!actions.length;
@@ -451,11 +466,11 @@ function focusPending() {
   const task = pendingActions[0];
   if (hud.view && hud.view !== 'tasks' && hud.view !== task?.kind) return;
   focusRequested = false;
-  if (selectMapTask(task)) map.focusTask(selectedTileKey);
+  if (selectMapTask(task)) map.focus(selectedTileKey, { delay: 180 });
 }
 
 const turnTasksPanel = new TurnTasksPanel($('#turn-tasks'), {
-  onOpen: openTurnTask,
+  onOpen: openTurnTask, onStance: issueStance,
   onSkip: id => run(controller.skipTurnAction(state, id), 'この項目を今の手番だけスキップしました。取り消すこともできます。'),
   onResume: id => run(controller.resumeTurnAction(state, id), 'この項目を未処理に戻しました。'),
 });
@@ -478,7 +493,7 @@ function openTurnTask(task, action) {
   else if (task.kind === 'research') {if(chroniclePanel.tab==='expedition')chroniclePanel.reset();section = '#research-panel';}
   else { if (!focused) selectCity(task.entityId, false); section = task.kind === 'production' ? '#production-panel' : '#city-bombardment'; }
   hud.openFor(section);
-  if (focused) { map.focusTask(selectedTileKey); void audio.play('se-ui-select'); }
+  if (focused) { map.focus(selectedTileKey); void audio.play('se-ui-select'); }
   if (section === '#map') { directing = task.id; renderHud(); }
 }
 
@@ -599,6 +614,7 @@ function applyResult(result, command, success) {
     awards = recordVictory(state, collections[state.crown.version], storage);
     collections[state.crown.version] = awards.records;
   }
+  if (command.type === 'SetPartyStance') destinations.delete(command.payload.partyId);
   if (state.unified?.orders && ['AttackParty','AttackCity','AssaultFrontier','UseAbility','RestParty'].includes(command.type))
     destinations.delete(command.payload.attackerPartyId??command.payload.partyId);
   if (command.type === 'MoveParty' && destinations.get(command.payload.partyId) === command.payload.path.at(-1)) destinations.delete(command.payload.partyId);
@@ -639,7 +655,7 @@ function applyResult(result, command, success) {
   }
   return result;
 }
-function cancelAi() { focusRequested = false; runner.cancel(); clearTimeout(aiTimer); aiTimer = null; aiGeneration++; aiError = null; }
+function cancelAi() { map.stopFocus(); focusRequested = false; runner.cancel(); clearTimeout(aiTimer); aiTimer = null; aiGeneration++; aiError = null; }
 function scheduleAi() {
   if (aiTimer !== null || runner.pending || aiError || !isAiTurn()) return;
   if (state.scenarioId==='continent') {
@@ -951,7 +967,7 @@ function renderRoster() {
       row.append(button, details); root.append(row);
     } else root.append(button);
   };
-  for (const party of Object.values(state.parties).filter((p) => p.ownerId === controller.playerId&&!p.deployment)) append(`${partyName(party,state)}${party.restOrder ? '（休養中）' : ''}${party.status === 'defeated' ? '（敗北記録・占有なし）' : ''} · ${party.unitIds.length}体 · 移動 ${party.movementRemaining}/${party.movementMaximum} · (${party.location})`, 'selectParty', party.id, selectedPartyId === party.id, () => selectParty(party.id));
+  for (const party of Object.values(state.parties).filter((p) => p.ownerId === controller.playerId&&!p.deployment)) append(`${partyName(party,state)}${party.stance ? '（'+stanceStatus(state,party)+'）' : party.restOrder ? '（休養中）' : ''}${party.status === 'defeated' ? '（敗北記録・占有なし）' : ''} · ${party.unitIds.length}体 · 移動 ${party.movementRemaining}/${party.movementMaximum} · (${party.location})`, 'selectParty', party.id, selectedPartyId === party.id, () => selectParty(party.id));
   for (const unit of Object.values(state.units).filter((u) => u.ownerId === controller.playerId && !u.partyId)) append(`${isActiveUnit(unit) ? '待機' : '戦闘不能の記録'} ${unitName(unit)} ${unit.id} · HP ${unit.currentHp}/${unit.maxHp} · (${unit.location})`, 'selectUnit', unit.id, selectedUnitId === unit.id, () => selectUnit(unit.id));
   for(const p of Object.values(state.parties).filter(p=>p.deployment&&p.ownerId===controller.playerId)){
     const r=state.chronicle.dungeon.runs[p.id];
@@ -1175,6 +1191,7 @@ function render() {
     const ship=transported(state,party)?'輸送船':vesselOf(state,party)?state.units[party.leaderUnitId].typeId:null;
     $('#party-status').append(assets.icon(`unit-${ship??state.units[party.leaderUnitId]?.typeId??'warrior'}`, 'unit-art'), (ship?ship+' · '+partyName(party,state):`${partyName(party,state)} · ${party.unitIds.length}体`) + (revised(state) ? ' · 士気 ' + party.morale : '')); $('#party-detail').textContent = `HP ${party.unitIds.reduce((n,id) => n + state.units[id].currentHp, 0)} · 移動力 ${party.movementRemaining}/${party.movementMaximum} · 攻撃回数 ${party.attacksRemaining}/${party.attacksMaximum}`; }
   else { $('#party-status').textContent = selectedUnitId ? `${unitName(state.units[selectedUnitId])} ${selectedUnitId} · ${isActiveUnit(state.units[selectedUnitId]) ? '待機中' : '戦闘不能の記録'}` : '部隊・Unitを選択してください'; $('#party-detail').textContent = '地図の駒または上の一覧から選べます。'; }
+  if (party?.stance) $('#party-status').append(' · ' + stanceStatus(state, party));
   if (!party && selectedUnitId) $('#party-status').prepend(assets.icon('unit-'+state.units[selectedUnitId].typeId,'unit-art'));
   $('#deselect-party').disabled = !party && !selectedUnitId; $('#focus-party').disabled = !party && !selectedUnitId;
   $('#map-mode').textContent = party ? `${partyName(party,state)} 選択中` : selectedUnitId ? '待機Unit 選択中' : 'セル確認';
@@ -1328,9 +1345,10 @@ function renderHud() {
     if (hint) hint.hidden = !empty;
   }
   const log = $('#hud-event-log'); log.replaceChildren();
-  const names = { SellItem:'アイテム売却', UseItem:'アイテム使用', BuyItem:'アイテム購入', PlaceItem:'アイテム配置', FoundFaith:'宗教創始',PatronFaith:'国教変更',SpreadFaith:'布教',ChooseGift:'小屋の報酬', RealmAction:'特別行動', FreeCity:'自由都市', Wonder:'世界遺産', AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
+  const names = { SetPartyStance:'待機・防御', SellItem:'アイテム売却', UseItem:'アイテム使用', BuyItem:'アイテム購入', PlaceItem:'アイテム配置', FoundFaith:'宗教創始',PatronFaith:'国教変更',SpreadFaith:'布教',ChooseGift:'小屋の報酬', RealmAction:'特別行動', FreeCity:'自由都市', Wonder:'世界遺産', AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
   for (const command of state.commandLog.filter(c=>!state.viewer||c.playerId===state.viewer).slice(-40).reverse()) {
     const li = document.createElement('li'); li.textContent = `T${command.turn} ${state.kingdoms[command.playerId]?.name ?? command.playerId} · ${names[command.type] ?? command.type}`;
+    if (command.type==='SetPartyStance') li.textContent += ' · 第'+command.payload.partyId.slice(6)+'隊　'+stanceNames[command.payload.mode];
     if (command.type==='FreeCity' && state.realms?.sites[command.payload.tileKey])
       li.textContent+=' · '+siteName(state.realms.sites[command.payload.tileKey])+' '+({envoy:'使節',trade:'交易',levy:'徴兵'})[command.payload.action];
     if (command.type==='RealmAction') li.textContent+=' · '+actionNames[command.payload.action];
@@ -1411,7 +1429,7 @@ $('#next-party').onclick = () => {
       const index = waiting.findIndex(t => t.entityId === (selectedPartyId ?? selectedUnitId));
       focusRequested = false;
       selectMapTask(waiting[(index + 1) % waiting.length]);
-      map.focusTask(selectedTileKey);
+      map.focus(selectedTileKey);
       return;
     }
   }
@@ -1491,8 +1509,8 @@ async function loadSave(slot) {
     if (isCrown(restored)) { $('#crown-edition').value = restored.crown.version; $('#difficulty').value = restored.crown.level; $('#battle-seed').value = restored.seed; }
     hud.close(false); contextKind = 'city'; cancelAi(); directing = null; game=restored; state=playerView(game); chroniclePanel.reset(); controller.playerId = viewerId(); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; modePicker.value = Object.hasOwn(factories, state.scenarioId) ? state.scenarioId : state.turnOrder.length > 1 ? 'duel' : 'single'; selectedPartyId = null; selectedUnitId = null; selectedTileKey = homeLocation(); hoveredKey = null;
     musterPanel.reset(); reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = preview&&state.unified?2:1; render();
-    if (state.unified && canAct() && !state.exploration?.pending && selectMapTask(pendingActions[0])) map.focusTask(selectedTileKey);
-    else map.focus(selectedTileKey);
+    if (state.unified && canAct() && !state.exploration?.pending && isMapTask(pendingActions[0])) selectMapTask(pendingActions[0]);
+    map.focus(selectedTileKey, { instant: true });
     describeMode(); if(state.exploration?.pending&&canAct())hud.open('discovery'); if(runs(state).length||state.chronicle?.dungeon?.queue.length)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research'); show(state.world.landVersion || !scenarioPicker ? 'セーブをロードしました' : 'セーブをロードしました（従来の地図）。三層地図はメニューの新規開始で選べます。'); void audio.play('se-load'); scheduleAi();
   } catch (error) { game=before; state=playerView(game); ({ selectedCityId, selectedPartyId, selectedUnitId, selectedTileKey, hoveredKey, selectedEnemyId, contextKind } = selection); controller.playerId = selection.playerId; render(); reject(error.message || 'セーブをロードできませんでした'); }
 };
@@ -1511,7 +1529,7 @@ function restart(parallel) {
   awards = null; clearTargeting(); destinations.clear(); effects.clear(); audio.stop(); $('#achievement').hidden = true;
   hud.close(false); contextKind = 'party'; cancelAi(); guiding = true; directing = null; describeMode(); game = parallel?prepareExpedition(newGame('chronicle',true),true):newGame(modePicker.value); state=playerView(game); selectedCityId = state.kingdoms[controller.playerId].cityIds[0]; selectedEnemyId = null; selectedPartyId = 'party-1'; selectedUnitId = 'unit-1'; selectedTileKey = state.parties[selectedPartyId].location; hoveredKey = null;
   musterPanel.reset(); reorganization.clear(); formationPanel.clear(); inspection.clear(); combatPanel.reset(); abilityPanel.clear(); map.camera.zoom = preview&&state.unified?2:1; render();
-  map.focus(isCrown(state) && window.innerWidth >= 850 ? '0,0,0' : selectedTileKey);
+  map.focus(isCrown(state) && window.innerWidth >= 850 ? '0,0,0' : selectedTileKey, { instant: true });
   chroniclePanel.reset();
   if(parallel){openExpeditions();show('2隊が入場しました。各隊を選び、隣の部屋へ進みましょう。');return}
   if (state.chronicle && !state.unified) hud.open('research');
@@ -1578,7 +1596,7 @@ window.addEventListener('pageshow', event => {
   if (event.persisted) audio.setHidden(document.hidden);
   scheduleAi();
 });
-window.addEventListener('resize', () => map.draw());
+window.addEventListener('resize', () => { map.stopFocus(); map.draw(); });
 $('#quick-sound').onclick = () => $('#audio-toggle').click();
 $('#danger').onclick = () => {
   danger = !danger; intel = null;
@@ -1644,6 +1662,11 @@ document.addEventListener('keydown', event => {
   if (key==='v' && state.unified) {
     viewPicker.value=viewPicker.value==='storybook'?'natural':'storybook';viewPicker.onchange();event.preventDefault();return;
   }
+  if (Object.hasOwn(stanceKeys,key)) {
+    const b = $('#stance-actions [data-stance="' + stanceKeys[key] + '"]');
+    if (b && !b.disabled) { event.preventDefault(); b.click(); }
+    return;
+  }
   const shortcut = { g:'#hex-grid', m: '#continue-marches', n: '#next-turn-action', s: event.shiftKey && !$('#skip-rest').hidden ? '#skip-rest' : '#skip-current-action', d: '#danger', y: '#toggle-yields', enter: '#end-turn' }[key];
   if (key === 'c' && isCrown(state)) {
     event.preventDefault(); hud.open('crown');
@@ -1659,7 +1682,7 @@ if(preview && state.unified){
 }
 updateAudioControls(); render();
 if(state.scenarioId==='continent') {
-  map.focus(selectedTileKey);
+  map.focus(selectedTileKey, { instant: true });
   show(state.exploration?'「探索」で発見した小屋を確認できます。部隊で小屋のマスを通ると報酬を受け取れます。':preview&&state.unified?(innerWidth<700?'「絵地図」で表示を切替。ツール列は横にスクロールできます。':'川は浅瀬で渡れます　Vで景観に切替　Gでマス目　Yで産出'):state.unified?'「研究」で研究・魔力・文化の目標を選べます。全都市制圧か魔王討伐で勝利です。':'大陸争覇　全都市制圧または魔王討伐で勝利。「大陸情勢」で各国の位置を確認できます。');
 }
 if(atEntrance)openExpeditions();else if (state.chronicle && !state.unified) hud.open('research');

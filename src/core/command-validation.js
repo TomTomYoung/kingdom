@@ -15,7 +15,7 @@ const fields = {
   UseAbility: ['partyId', 'casterUnitId', 'abilityId', 'targetUnitId'],
   Expedition: ['partyId','action'], AdvanceChronicle: [], Study: ['track'], StartDistrict: ['cityId','itemId','tileKey'],
   SelectResearch: [],
-  RestParty: ['partyId'], RemoveCasualties: ['partyId'],
+  SetPartyStance: ['partyId','mode'], RestParty: ['partyId'], RemoveCasualties: ['partyId'],
   BombardParty: ['cityId', 'defenderPartyId'],
   AttackCity: ['partyId', 'cityId', 'attackType'],
   CaptureCity: ['partyId', 'cityId'],
@@ -47,6 +47,7 @@ export function validateCommand(state, command) {
       ['CancelMuster','DisbandParty'].includes(command.type) && Object.keys(payload).length!==1) return '部隊操作の指定が不正です';
   if(['BuyItem','PlaceItem','SellItem','UseItem'].includes(command.type)&&Object.keys(payload).length!==fields[command.type].length)return 'アイテムの指定が不正です';
   if (['FoundFaith','PatronFaith','SpreadFaith'].includes(command.type)&&Object.keys(payload).length!==fields[command.type].length)return '宗教の指定が不正です';
+  if (command.type === COMMAND_TYPES.SET_PARTY_STANCE && Object.keys(payload).length !== 2) return '部隊と行動を指定してください';
   if (command.type==='ChooseGift' && Object.keys(payload).length!==2) return '小屋と報酬を指定してください';
   if (command.type==='BuildBridge' && Object.keys(payload).length!==2) return '部隊と川を指定してください';
   if (command.type==='LaunchShip' && (Object.hasOwn(payload,'partyId')&&!identifier(payload.partyId)

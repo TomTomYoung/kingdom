@@ -3,6 +3,13 @@ import { Hex } from '../world/hex.js';
 export const HEX_SIZE = 38;
 export function hexPosition(hex) { return { x: HEX_SIZE * Math.sqrt(3) * (hex.q + hex.r / 2), y: HEX_SIZE * 1.5 * hex.r }; }
 
+// Travel time is measured in screen pixels, independent of frame rate.
+export const focusDuration = pixels => Math.min(1000, 460 + pixels * 0.48);
+export function focusProgress(elapsed, duration) {
+  const t = Math.min(1, Math.max(0, elapsed / duration));
+  return t * t * (3 - 2 * t);
+}
+
 export class MapCamera {
   constructor() { this.x = 0; this.y = 0; this.zoom = 1; }
   centerOn(hex) { Object.assign(this, hexPosition(hex)); }
@@ -10,6 +17,9 @@ export class MapCamera {
     this.centerOn(hex);
     this.x += right / (2 * this.zoom);
     this.y += (bottom - toolbar) / (2 * this.zoom);
+    this.rememberPosition(radius, width, height);
+  }
+  rememberPosition(radius, width, height) {
     // A deliberate focus can put an edge tile beyond the usual drag limit.
     // Treat that position like a previous frame, so panning back stays smooth.
     this.lastFrame = { radius, width, height, zoom: this.zoom, x: this.x, y: this.y };
@@ -49,7 +59,7 @@ export class MapCamera {
     const minY = Math.min(-limit(y, height), same ? prev.y : 0);
     this.x = Math.min(maxX, Math.max(minX, this.x)) || 0;
     this.y = Math.min(maxY, Math.max(minY, this.y)) || 0;
-    this.lastFrame = { radius, width, height, zoom: this.zoom, x: this.x, y: this.y };
+    this.rememberPosition(radius, width, height);
   }
 }
 

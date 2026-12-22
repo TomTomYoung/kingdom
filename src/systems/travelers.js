@@ -1,3 +1,4 @@
+import { fortification } from '../systems/party-stance.js';
 import { banditLoot, items, grant } from './items.js';
 import { SeededRng } from '../core/rng.js';
 import { neighbors } from '../core/chronicle.js';
@@ -94,7 +95,7 @@ function raidFood(s,a,city,events) {
 function attack(s,a,p,events) {
   const army=soldiers(s,p);
   const victims=a.role==='放浪魔術師'?army:army.slice(0,a.members?.filter(m=>m.hp).length??1);
-  const amount=encounter(a).force;
+  const amount=Math.max(1,encounter(a).force - fortification(s,p));
   const hits=new Map(victims.map(unit=>[unit.id,{unit,amount,roles:new Set(['area'])}]));
   const {damage}=applyPartyDamage(s,p,victims[0],hits,amount*hits.size,events,
     {defenderPartyId:p.id,attackType:'frontier',attackName:a.role,sourceKey:a.key});

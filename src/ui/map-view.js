@@ -15,7 +15,7 @@ import { hasCityDefense } from '../models/city-defense.js';
 import { Hex } from '../world/hex.js';
 import { RULESET } from '../core/ruleset.js';
 import { occupiesMapTile, hasPartyRecovery, isActiveUnit } from '../models/party.js';
-import { visibleTiles, MapCamera, HEX_SIZE, hexPosition } from './map-camera.js';
+import { focusDuration, focusProgress, visibleTiles, MapCamera, HEX_SIZE, hexPosition } from './map-camera.js';
 
 function hexPath(ctx, x, y, size) {
   ctx.beginPath();
@@ -42,6 +42,30 @@ function drawerInsets(rect) {
   }
 }
 
+function stanceBadge(ctx, x, y, scale, mode) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  const wait = mode === 'wait', heal = mode === 'heal';
+  ctx.fillStyle = wait ? '#383024' : heal ? '#134737' : '#163952';
+  ctx.strokeStyle = wait ? '#ffce77' : heal ? '#9bffca' : '#a8ddff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  if (wait) ctx.arc(0,0,8,0,Math.PI*2);
+  else {
+    ctx.moveTo(-8,-7); ctx.lineTo(0,-9); ctx.lineTo(8,-7);
+    ctx.quadraticCurveTo(9,4,0,10); ctx.quadraticCurveTo(-9,4,-8,-7);
+  }
+  ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  if (wait) { ctx.moveTo(0,-5); ctx.lineTo(0,0); ctx.lineTo(4,2); }
+  else {
+    ctx.moveTo(0,-5); ctx.lineTo(0,4);
+    if (heal) { ctx.lineWidth = 2.5; ctx.moveTo(-4,-1); ctx.lineTo(4,-1); }
+  }
+  ctx.stroke(); ctx.restore();
+}
+
 export class MapView {
   constructor(canvas, minimap, assets, { onInspect, onMove, onHover, onCameraChange }) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.minimap = minimap; this.assets = assets;
@@ -54,8 +78,9 @@ export class MapView {
       if (this.suppressClick) { this.suppressClick = false; return; }
       inspect(event);
     };
-    canvas.oncontextmenu = (event) => { event.preventDefault(); const hit = this.hitAt(event); if (hit.tile) onMove(hit.tile.key); };
+    canvas.oncontextmenu = (event) => { this.stopFocus(); event.preventDefault(); const hit = this.hitAt(event); if (hit.tile) onMove(hit.tile.key); };
     canvas.onpointerdown = (event) => {
+      this.stopFocus();
       if (event.button !== 0 || event.isPrimary === false) return;
       this.suppressClick = false;
       this.drag = { id: event.pointerId, start: event.timeStamp, x: event.clientX, y: event.clientY, cameraX: this.camera.x, cameraY: this.camera.y, moved: false };
@@ -93,10 +118,12 @@ export class MapView {
     canvas.onkeydown = (event) => {
       const delta = { ArrowLeft: [-100, 0], ArrowRight: [100, 0], ArrowUp: [0, -100], ArrowDown: [0, 100] }[event.key];
       if (!delta) return;
+      this.stopFocus();
       event.preventDefault(); this.camera.x += delta[0] / this.camera.zoom; this.camera.y += delta[1] / this.camera.zoom; this.draw();
     };
     minimap.onclick = (event) => {
       if (!this.miniLayout) return;
+      this.stopFocus();
       const rect = minimap.getBoundingClientRect(), layout = this.miniLayout;
       this.camera.x = ((event.clientX - rect.left) * minimap.width / rect.width - minimap.width / 2) / layout.scale;
       this.camera.y = ((event.clientY - rect.top) * minimap.height / rect.height - minimap.height / 2) / layout.scale;
@@ -105,15 +132,51 @@ export class MapView {
   }
 
   setState(state, options) { this.state = state; this.options = options; this.draw(); }
-  focus(key) { if (this.state?.world.tiles[key]) { this.camera.centerOn(this.state.world.tiles[key]); this.draw(); } }
-  focusTask(key) {
+  stopFocus() {
+    if (this.focusFrame == null) return;
+    cancelAnimationFrame(this.focusFrame);
+    this.focusFrame = null;
+    delete this.canvas.dataset.focusing;
+  }
+  focus(key, { instant = false, delay = 0 } = {}) {
+    this.stopFocus();
     const tile = this.state?.world.tiles[key];
     if (!tile) return;
-    const rect = this.canvas.getBoundingClientRect();
-    this.camera.centerInView(tile, this.state.world.radius, rect.width, rect.height, drawerInsets(rect));
-    this.draw();
+    const camera = this.camera;
+    if (!this.state.unified) {
+      camera.centerOn(tile);
+      this.draw();
+      return;
+    }
+    const rect = this.canvas.getBoundingClientRect(), radius = this.state.world.radius;
+    const target = new MapCamera();
+    target.zoom = camera.zoom;
+    target.centerInView(tile, radius, rect.width, rect.height, drawerInsets(rect));
+    const x = camera.x, y = camera.y;
+    const distance = Math.hypot(target.x - x, target.y - y) * camera.zoom;
+    const move = t => {
+      camera.x = t === 1 ? target.x : x + (target.x - x) * t;
+      camera.y = t === 1 ? target.y : y + (target.y - y) * t;
+      camera.rememberPosition(radius, rect.width, rect.height);
+      this.draw();
+    };
+    if (instant || distance < 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      move(1);
+      return;
+    }
+    const duration = focusDuration(distance);
+    const start = performance.now() + delay;
+    this.canvas.dataset.focusing = 'true';
+    const animate = now => {
+      const t = focusProgress(now - start, duration);
+      if (t > 0) move(t);
+      if (t < 1) this.focusFrame = requestAnimationFrame(animate);
+      else this.stopFocus();
+    };
+    this.focusFrame = requestAnimationFrame(animate);
   }
   zoomBy(delta, anchor) {
+    this.stopFocus();
     const rect = this.canvas.getBoundingClientRect(); this.camera.setZoom(this.camera.zoom + delta, rect.width, rect.height, anchor); this.draw();
   }
   hitAt(event) {
@@ -315,6 +378,10 @@ export class MapView {
     for (const party of Object.values(state.parties).filter(occupiesMapTile)) {
       const others = [...waiting.values()].some((units) => units[0].location === party.location);
       drawMarker({ kind: 'party', id: party.id, location: party.location }, party.unitIds.map((id) => state.units[id]).filter(Boolean), party.ownerId, String(party.unitIds.filter(id => isActiveUnit(state.units[id])).length), party.status === 'active', others || state.world.tiles[party.location]?.cityId ? -18 : 0);
+    }
+    for (const marker of this.markers) {
+      const stance = state.parties[marker.id]?.stance;
+      if (stance) stanceBadge(ctx, marker.x - 17*scale, marker.y - 15*scale, scale, stance.mode);
     }
     for (const units of waiting.values()) drawMarker({ kind: 'unit', id: units[0].id, location: units[0].location }, units, units[0].ownerId, `待${units.length}`, units.some((u) => u.currentHp > 0 && u.status === 'active'), 18);
     if (symbols) {

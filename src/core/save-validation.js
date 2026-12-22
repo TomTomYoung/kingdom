@@ -1,3 +1,4 @@
+import { stanceNames } from '../systems/party-stance.js';
 import { validateItems } from './item-save.js';
 import { validateFaith } from './faith-save.js';
 import { validateExploration } from './exploration-save.js';
@@ -13,7 +14,7 @@ import { validateResearchSave } from '../systems/research-system.js';
 import { partyCareSafetyError } from '../systems/party-care.js';
 import { validateScenarioSave } from '../systems/scenario-system.js';
 import { RULESET } from './ruleset.js';
-import { validateFormation, occupiesMapTile, hasActiveUnits } from '../models/party.js';
+import { validateFormation, occupiesMapTile, hasActiveUnits, isActiveUnit } from '../models/party.js';
 import { assignLegacyCityTerritories } from '../systems/city-territory.js';
 import { calculateCityYields } from '../systems/yield-system.js';
 import { updateDerivedCapabilities } from '../models/kingdom.js';
@@ -103,6 +104,12 @@ export function migrateAndValidateSave(state) {
   for (const entry of array(state.commandLog, 'commandLog')) {
     object(entry, 'commandLog'); text(entry.commandId, 'commandLog.commandId');
     check(!commandIds.has(entry.commandId), 'commandLog.commandId'); commandIds.add(entry.commandId);
+    if (entry.type === 'SetPartyStance') {
+      const payload = object(entry.payload, 'commandLog.SetPartyStance');
+      text(payload.partyId, 'commandLog.SetPartyStance.partyId');
+      check(state.unified && typeof payload.mode === 'string' && Object.hasOwn(stanceNames,payload.mode)
+        && Object.keys(payload).length === 2, 'commandLog.SetPartyStance');
+    }
     if (!recovery) check(!['RestParty', 'RemoveCasualties'].includes(entry.type), 'commandLog: 休養・離脱の版がありません');
     text(entry.type, 'commandLog.type'); object(entry.payload, 'commandLog.payload');
     reference(state.kingdoms, entry.playerId, 'commandLog.playerId'); integer(entry.turn, 'commandLog.turn', 1, state.currentTurn);
@@ -308,6 +315,17 @@ export function migrateAndValidateSave(state) {
     if (party.status === 'defeated') check(!hasActiveUnits(state, party), `parties.${id}.status: 敗北部隊に活動中のUnitがあります`);
     check(['ready', 'ended'].includes(party.activationState), `parties.${id}.activationState`);
     for (const key of ['hasMoved', 'hasAttacked']) check(typeof party[key] === 'boolean', `parties.${id}.${key}`);
+    if (Object.hasOwn(party, 'stance')) {
+      const path = `parties.${id}.stance`, order = object(party.stance, path);
+      check(state.unified && !party.deployment && !party.restOrder && party.status === 'active' && hasActiveUnits(state,party), path);
+      check(Object.keys(order).length === 4 && typeof order.mode === 'string' && Object.hasOwn(stanceNames,order.mode) && order.mode !== 'wake', path);
+      integer(order.since, path + '.since', 1, state.currentTurn);
+      integer(order.move, path + '.move', 1, party.movementMaximum);
+      integer(order.attacks, path + '.attacks', 0, party.attacksMaximum);
+      check(order.mode !== 'wait' || order.since === state.currentTurn, path);
+      check(party.activationState === 'ended' && !party.hasAttacked && party.movementRemaining === 0 && party.attacksRemaining === 0, path);
+      check(order.mode !== 'heal' || party.unitIds.some(uid => isActiveUnit(state.units[uid]) && state.units[uid].currentHp < state.units[uid].maxHp), path);
+    }
     if (Object.hasOwn(party, 'restOrder')) {
       const path = `parties.${id}.restOrder`;
       check(recovery, `${path}: 休養の版がありません`);

@@ -45,6 +45,7 @@ export function listTurnTasks(state, playerId = state.activePlayerId) {
       skipped: state.turnTasks.skipped.includes(`${kind}:${id}`) });
   };
   for (const party of parties.filter(p => p.ownerId === playerId && occupiesMapTile(p) && hasActiveUnits(state, p))) {
+    if (party.stance) continue;
     const actions = [], neighbors = Array.from({ length: 6 }, (_, d) => Hex.fromKey(party.location).neighbor(d).key);
     if (state.frontier && neighbors.some(key=>!forecastAssault(state,party,key).reason)) actions.push('討伐');
     if (neighbors.some(key => validatePartyPath(state, party, [key]).ok)) actions.push('移動');

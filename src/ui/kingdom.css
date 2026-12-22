@@ -336,3 +336,29 @@ canvas.ore-icon { display:inline-block;width:24px;height:24px }
   #field-preview { bottom:6px; font-size:12px; padding:6px 10px }
   .hud-stage:has(#field-preview:not([hidden])) :is(#tile-info,#message,.minimap-box) { display:none }
 }
+
+/* Keep turn orders reachable even when the attack strip is scrolled. */
+.hud-selection-location:has(#stance-actions:not([hidden])) { align-items:center; min-height:29px }
+#map-selection-name { overflow:hidden; text-overflow:ellipsis }
+#stance-actions,.task-stances { display:flex; align-items:center; gap:5px; flex:none }
+#stance-actions { margin-left:auto }
+#stance-actions button,.task-stances button {
+  min-height:28px; padding:4px 10px; margin:0; font-size:12px;
+  color:#e5eff5; background:#213b4d; border:1px solid #577589; white-space:nowrap
+}
+#stance-actions [data-stance="wait"],.task-stances [data-stance="wait"] { background:#34372f; border-color:#91835c; color:#ffdf9e }
+#stance-actions [data-stance="heal"],.task-stances [data-stance="heal"] { background:#143d37; border-color:#518979; color:#c7f6da }
+#stance-actions [data-stance="wake"] { color:#ffeab3; background:#4e3e28; border-color:#c59955 }
+#stance-actions button:disabled,.task-stances button:disabled { opacity:.55 }
+#stance-actions button:enabled:hover,.task-stances button:enabled:hover { border-color:#ffe4a5; filter:brightness(1.2) }
+@media(max-width:740px) {
+  .hud-selection-location:has(#stance-actions:not([hidden])) { gap:4px; min-height:26px }
+  #stance-actions { gap:3px }
+  #stance-actions button { min-height:26px; padding:3px 6px; font-size:11px }
+  .hud-selection-location #map-mode { padding:3px 4px; overflow:hidden; text-overflow:ellipsis }
+  .hud-context:has(#stance-actions:not([hidden])) { gap:2px }
+}
+@media(max-height:520px) and (min-width:601px) {
+  .hud-selection-location:has(#stance-actions:not([hidden])) { display:flex; min-height:24px }
+  #stance-actions button { min-height:23px; padding:2px 7px }
+}

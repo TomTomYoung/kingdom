@@ -1,10 +1,11 @@
+import { renderStances } from './stances.js';
 import { listTurnTasks } from '../core/turn-tasks.js';
 
 import { orderedPending } from './task-focus.js';
 import { taskName } from './turn-guide.js';
 
 export class TurnTasksPanel {
-  constructor(root, { onOpen, onSkip, onResume }) { Object.assign(this, { root, onOpen, onSkip, onResume }); }
+  constructor(root, { onOpen, onSkip, onResume, onStance }) { Object.assign(this, { root, onOpen, onSkip, onResume, onStance }); }
   render(state, playerId, canAct) {
     this.root.replaceChildren();
     const tasks = listTurnTasks(state, playerId), pending = state.unified ? orderedPending(tasks) : tasks.filter(task => !task.skipped);
@@ -21,6 +22,12 @@ export class TurnTasksPanel {
       for (const action of task.actions) {
         const button = document.createElement('button'); button.className = 'secondary'; button.textContent = action; button.disabled = !canAct;
         button.onclick = () => this.onOpen(task, action); actions.append(button);
+      }
+      if (state.unified && task.kind === 'party') {
+        const bar = document.createElement('div');
+        bar.className = 'task-stances';
+        renderStances(bar,state,state.parties[task.entityId],playerId,this.onStance,canAct && !state.exploration?.pending);
+        actions.append(bar);
       }
       const skip = document.createElement('button'); skip.className = 'secondary'; skip.disabled = !canAct;
       skip.dataset[task.skipped ? 'resumeTask' : 'skipTask'] = task.id;
