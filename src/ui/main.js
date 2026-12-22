@@ -1,3 +1,4 @@
+import { productionEffect, renderEffect } from './production-effects.js';
 import { newBag, renderItems } from './items-panel.js';
 import { renderFaith, fieldInfo } from './faith-panel.js';
 import { playerView, personalEvent, renderDiscovery, newsText } from './discovery-view.js';
@@ -1008,7 +1009,15 @@ function render() {
     $('#food-bar').style.width = '0%'; $('#culture-bar').style.width = '0%';
     $('#production-status').textContent = '所有都市なし';
   }
-  document.querySelectorAll('[data-produce]').forEach((button) => { const item = allItems[button.dataset.produce]; const estimate = city && productionForecast(city, [item.itemId], state)[0].turns; button.textContent = estimate ? '生産 ' + estimate + 'T' : '生産'; button.setAttribute('aria-label', `${item.name}を生産`); button.closest('.production-item')?.querySelector('.production-item-name').replaceChildren(assets.icon(item.category === 'unit' ? `unit-${item.itemId}` : 'building-'+item.itemId, 'unit-art'), item.name); });
+  document.querySelectorAll('[data-produce]').forEach(button=>{
+    const item=allItems[button.dataset.produce], row=button.closest('.production-item');
+    const estimate=city && productionForecast(city,[item.itemId],state)[0].turns;
+    button.textContent=estimate?'生産 '+estimate+'T':'生産';
+    button.setAttribute('aria-label',item.name+'を生産');
+    row.querySelector('.production-item-name').replaceChildren(
+      assets.icon((item.category==='unit'?'unit-':'building-')+item.itemId,'unit-art'),item.name);
+    renderEffect(row.querySelector('.production-effect'),city && productionEffect(state,city,item.itemId));
+  });
   $('#party-status').replaceChildren();
   if (party) {
     const ship=transported(state,party)?'輸送船':vesselOf(state,party)?state.units[party.leaderUnitId].typeId:null;
@@ -1181,7 +1190,12 @@ function renderHud() {
 for (const button of document.querySelectorAll('[data-produce]')) {
   const id = button.dataset.produce, buy = document.querySelector(`[data-buy="${id}"]`), row = document.createElement('div'), name = document.createElement('span');
   row.className = 'production-item'; name.className = 'production-item-name';
+  const effect=document.createElement('div');
+  effect.className='production-effect'; effect.id='produce-effect-'+id;
+  button.setAttribute('aria-describedby',effect.id);
+  buy?.setAttribute('aria-describedby',effect.id);
   button.before(row); row.append(name, button); if (buy) row.append(buy);
+  row.append(effect);
 }
 
 // On touch devices the first permitted activation can be the release.

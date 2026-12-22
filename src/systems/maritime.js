@@ -28,10 +28,11 @@ export function bridgeError(s,id,{partyId,tileKey}) {
   if (s.kingdoms[id].stockpiles.gold<bridgePrice) return '架橋には金貨'+bridgePrice+'が必要です';
 }
 
+export const launchDiscount = dock => dock==='軍港区'?20:dock==='港湾区'?10:0;
 export function launchCost(s,bank,ship) {
   const dock=districtAt(s,bank.key);
   const built=s.cities[bank.territoryCityId]?.buildings.includes(dock);
-  const discount=built?(dock==='軍港区'?20:dock==='港湾区'?10:0):0;
+  const discount=built?launchDiscount(dock):0;
   return vessels[ship].gold-discount;
 }
 export function launchError(s,id,{bankKey,tileKey,ship,partyId}) {

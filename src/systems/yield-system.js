@@ -55,9 +55,9 @@ export function adjacency(state, id, key) {
   return {};
 }
 
-function buildingYields(state,city,id) {
+export function buildingYields(state,city,id,{exhibits=true}={}) {
   const yields = id === 'monument' ? { ...emptyYields(), culture: 2 } : { ...emptyYields(), ...allItems[id].yields };
-  for(const [k,v] of Object.entries(displayIncome(state,city,id)))yields[k]+=v;
+  if (exhibits) for(const [k,v] of Object.entries(displayIncome(state,city,id)))yields[k]+=v;
   if(state.faith&&faithBuildings.includes(id))yields.religion+=1;
   const key=developmentOf(state,city.ownerId)?.sites[city.id]?.[id];
   if (key) for (const [stat,bonus] of Object.entries(adjacency(state,id,key))) yields[stat]+=bonus;
