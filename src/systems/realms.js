@@ -82,6 +82,7 @@ export function discover(s,player,path,events) {
 
 export const price=(s,player,action)=>action==='trade' && owns(s,'market',player)?3:prices[action];
 export function diplomacyError(s,player,{tileKey,action}) {
+  if(s.exploration&&!s.exploration.charts[player].land.includes(tileKey))return '未発見の自由都市です';
   const site=s.realms?.sites[tileKey];
   if (site?.kind!=='port' || !Object.hasOwn(prices,action)) return '自由都市と交渉内容を指定してください';
   if (action==='envoy' && site.envoys[player]===s.currentTurn) return '今ターンは派遣済みです';

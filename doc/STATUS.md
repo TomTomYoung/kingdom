@@ -28,7 +28,7 @@
 
 ## 総覧の更新
 
-[発展90項目](RESEARCH.md) ・ [陸上兵種110種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
+[発展90項目](RESEARCH.md) ・ [陸上兵種111種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [都市施設20種と区画内施設165種](BUILDINGS.md)
 
 `node tools/build-reference.mjs` で各一覧を出力し、`node tools/build-reference.mjs --check` で定義との差を確認できる。新規対局の能力は初期化後の値を使う。
 

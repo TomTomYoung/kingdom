@@ -297,7 +297,7 @@ function bake(state,col,row,scale,path) {
  return tileImage;
 }
 export function panorama(view,state,c,rect,project,s,path) {
- const id=[state.world.geographyVersion,state.realms?.version,state.seed,state.world.radius,state.turnOrder.length,state.realms?.all,state.frontier.castle,...state.turnOrder.map(k=>(state.unified.others[k]??state.chronicle).entrance)].join('/');
+ const id=[state.book?.land.join('|'),state.world.geographyVersion,state.realms?.version,state.seed,state.world.radius,state.turnOrder.length,state.realms?.all,state.frontier.castle,...state.turnOrder.map(k=>(state.unified.others[k]??state.chronicle).entrance)].join('/');
  if(!view.scenery||view.scenery.id!==id)view.scenery={id,cache:new Map()};
  const cache=view.scenery.cache;
  const start=project({q:0,r:0}),step=chunk*s,detail=s===1?1:2;

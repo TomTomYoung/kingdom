@@ -128,6 +128,7 @@ export function renderRealms(root,s,player,ui,{issue,focus,canAct}) {
   const home=s.cities[k.cityIds[0]]?.centerHex;
   const rank=key=>key===ui.key?-1:home?distance(key,home):0;
   const entries=Object.entries(sites).filter(([,t])=>t.kind===tab).sort(([a],[b])=>rank(a)-rank(b));
+  if(!entries.length && s.viewer)root.append(el('p',(portsTab?'自由都市':'自然遺産')+'は未発見です。部隊を進めて探索しましょう。'));
   for (const [key,t] of entries) {
     const card=el('article','','realm-card '+tab),head=el('div','','realm-head');
     const label=siteName(t);

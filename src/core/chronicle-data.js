@@ -96,6 +96,7 @@ export const discoveries = [
 // Name, category, first era, AND requirements, district or short description.
 // A local requirement refers to an actual completed building in the producing city.
 export const unlocks = [
+  ["狩猟犬","unit",1,[],"部隊の視界が4マスに広がり、放浪者への与ダメージが1.5倍になる。2マス以内のネズミから食料を守る。"],
   ["戦士","unit",1,[]],
   ["狩人","unit",1,["狩猟採集"]],
   ["投石兵","unit",1,["狩猟採集"]],

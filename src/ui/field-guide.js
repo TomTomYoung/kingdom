@@ -103,6 +103,7 @@ export function openGuide(tile,selected,showUnits=false) {
       const ship=vessels[id];
       if(ship)text.append(el('p','',ship.role+'　移動 '+ship.speed+'　射程 '+ship.range+'　基本費用 '+ship.gold+'金貨'),
         el('p','','「橋・海軍」から進水。必要研究　'+[...new Set(['測量と造船',ship.tech])].join('・')));
+      if(id==='狩猟犬') text.append(el('p','guide-note',plans.get(id).detail));
       detail.replaceChildren(portrait(id),text);
       for(const [key,btn] of choices)pressed(btn,id===key);
     }

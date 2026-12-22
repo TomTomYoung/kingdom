@@ -15,7 +15,7 @@ import { diplomacyError, patron, projectError } from '../systems/realms.js';
 function policy(s,k,issue,armies,threatened) {
   const cities=k.cityIds.map(id=>s.cities[id]);
   const near=key=>Math.min(...cities.map(c=>distance(c.centerHex,key)));
-  const ports=Object.entries(s.realms.sites).filter(([,t])=>t.kind==='port')
+  const ports=Object.entries(s.realms.sites).filter(([key,t])=>t.kind==='port' && (!s.exploration||s.exploration.charts[k.id].land.includes(key)))
     .sort(([a],[b])=>near(a)-near(b));
   const transact=(tileKey,action)=>diplomacyError(s,k.id,{tileKey,action}) ? null :
     issue('FreeCity',{tileKey,action});
@@ -180,13 +180,18 @@ export function continentPlan(s,id,reserved) {
   // the throne to do so. Regular tactical fire handles the final approach.
   for (const p of own.filter(ready)) {
     if (reserved.has(p.id) || p.hasMoved || !p.movementRemaining || enemies.some(e=>distance(e.location,p.location)<=2)) continue;
-    const city=Object.values(s.cities).find(c=>c.ownerId!==k.id && s.kingdoms[c.ownerId].cityIds.length===1 &&
+    const city=Object.values(s.cities).find(c=>c.ownerId!==k.id && (!s.exploration||s.exploration.charts[k.id].cities[c.centerHex]) && s.kingdoms[c.ownerId].cityIds.length===1 &&
       distance(c.centerHex,p.location)<=6 && !enemies.some(e=>e.ownerId===c.ownerId && distance(e.location,c.centerHex)<=2));
     if (city && (!isCityDefended(s,city) || distance(p.location,city.centerHex)>3)) {
       const move=march(s,p,city.centerHex,isCityDefended(s,city),issue);
       if (move) return move;
     }
     if (threatened || stage>=3) continue;
+    const hut=Object.keys(s.exploration?.huts??{}).find(key=>distance(key,p.location)<=2);
+    if (hut) {
+      const move=march(s,p,hut,false,issue);
+      if (move) return move;
+    }
     const site=Object.entries(s.realms.sites).find(([key,t])=>t.kind==='landmark' && !t.seen.includes(k.id) &&
       distance(key,p.location)<=2 && !parties.some(a=>a.location===key));
     if (site) {

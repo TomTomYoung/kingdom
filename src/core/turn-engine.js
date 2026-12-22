@@ -1,3 +1,4 @@
+import { advanceTravelers } from '../systems/travelers.js';
 import { resetAtlasParty } from '../systems/realm-effects.js';
 import { policeCities } from '../systems/realm-independence.js';
 import { realmIncome, invest, finishProjects } from '../systems/realms.js';
@@ -101,6 +102,7 @@ export function processTurnStart(state, events) {
     }
   }
   advanceFrontier(state,events);
+  advanceTravelers(state,events);
   rechargeAbilities(state);
   state.lastProcessedTurn = state.currentTurn; state.phase = 'PLAYER_ACTION';
 }

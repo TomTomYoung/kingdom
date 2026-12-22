@@ -56,6 +56,8 @@ const cityYield = {
 // Pilot economy. Until individual skills are implemented, cohorts use role
 // templates with the normal party/formation rules. No invented abilities.
 function training({ name, era }) {
+  if(name==='狩猟犬')return Object.freeze({...RULESET.unitTypes.warrior,scaleClass:'individual',
+    maxHp:75,meleeStrength:16,defenseStrength:10,armor:0,evasion:.2,guardCapacity:0,guardRate:0});
   const guard = /盾兵|重装|近衛|騎士|守護者|ゴーレム|戦車|巨神兵/.test(name);
   const scholar = /術師|魔導|神官|僧侶|賢者|神託|精霊|魔神|天使/.test(name);
   const ranged = scholar || /弓|弩|銃|投石|狙撃|砲|狩人|機関|飛行|飛竜/.test(name);

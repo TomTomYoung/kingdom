@@ -1,3 +1,4 @@
+import { rewardOptions, sightRadius, vision } from '../systems/exploration.js';
 import { navalOrder } from './naval-ai.js';
 import { developmentOrder } from './development-ai.js';
 import { continentPlan } from './continent-strategy.js';
@@ -20,7 +21,7 @@ import { chooseCityExitCommand, chooseDeploymentCommand, chooseSupplyCommand, ch
 import { RuleSystem } from './rule-system.js';
 import { validatePartyAttack } from '../systems/combat-system.js';
 import { participatingUnits } from '../systems/combat-attacks.js';
-import { marchCost, validatePartyPath } from '../systems/movement-system.js';
+import { marchCost, validatePartyPath, getReachablePartyPaths } from '../systems/movement-system.js';
 import { isActiveUnit, occupiesMapTile, hasActiveUnits } from '../models/party.js';
 import { hasCityObjective, validateCaptureCity } from '../systems/city-capture.js';
 import { Hex } from '../world/hex.js';
@@ -97,6 +98,12 @@ export class AIController {
       const task = pendingTurnTasks(actual, this.playerId)[0];
       return task ? skipTurnAction(this.playerId, state.currentTurn, task.id, id) : endTurn(this.playerId, state.currentTurn, id);
     };
+    const visit=state.exploration?.pending;
+    if (visit) {
+      const options=rewardOptions(state,visit);
+      const gift=['heal','level','people','science'].find(g=>options.includes(g))??options[0];
+      return order('ChooseGift',this.playerId,state.currentTurn,{tileKey:visit.tileKey,gift},id);
+    }
     if (forceEnd) return finish();
     if(state.unified){
       const development=developmentOrder(state,id);
@@ -105,7 +112,10 @@ export class AIController {
       if (fleet) return fleet;
     }
     const conquest = hasCityObjective(state);
-    const enemyCities = conquest ? ordered(state.cities).filter(city => city.ownerId !== this.playerId) : [];
+    const book=state.exploration?.charts[this.playerId];
+    const visible=book&&vision(state,this.playerId);
+    const enemyCities = conquest ? ordered(state.cities).filter(city => city.ownerId !== this.playerId &&
+      (!book || book.cities[city.centerHex] || visible.has(city.centerHex))) : [];
     if (conquest) for (const party of ordered(state.parties).filter(p => !p.deployment && !isExpansionParty(state, p))) for (const city of enemyCities) {
       if (validateCaptureCity(state, this.playerId, party.id, city.id).ok) return captureCity(this.playerId, state.currentTurn, party.id, city.id, id);
     }
@@ -143,7 +153,7 @@ export class AIController {
       const command = chooseReinforcementCommand(state, this.playerId, id) ?? chooseCityExitCommand(state, this.playerId, id) ?? chooseDeploymentCommand(state, this.playerId, id);
       if (command) return command;
     }
-    const parties = ordered(state.parties), enemies = parties.filter(p => p.ownerId !== this.playerId && occupiesMapTile(p) && hasActiveUnits(state, p));
+    const parties = ordered(state.parties), enemies = parties.filter(p => p.ownerId !== this.playerId && occupiesMapTile(p) && hasActiveUnits(state, p) && (!visible||visible.has(p.location)));
     const own = parties.filter(p => !isExpansionParty(state, p) && p.ownerId === this.playerId && occupiesMapTile(p) && p.activationState === 'ready' && p.attacksRemaining > 0 && hasActiveUnits(state, p));
     for (const party of own) for (const enemy of enemies) {
       const kind = attackTypeAt(state, party, enemy);
@@ -155,7 +165,7 @@ export class AIController {
     }
     if (state.frontier) for (const party of own) {
       const f=state.frontier;
-      for (const tileKey of [f.castle,f.vault,...f.foes.map(x=>x.key)]) {
+      for (const tileKey of [f.castle,f.vault,...[...f.foes,...(state.exploration?.roamers??[]),...(state.exploration?.camps??[])].map(x=>x.key)]) {
         const r=forecastAssault(state,party,tileKey);
         if (!r.reason && !r.fallen) return order('AssaultFrontier',this.playerId,state.currentTurn,{partyId:party.id,tileKey,ward:false},id);
       }
@@ -170,6 +180,17 @@ export class AIController {
       const near=conquest && firingPositions(party,state,enemyCities.map(c=>c.centerHex));
       const path = (conquest ? pathToward(state, party, key => near.has(key) && enemyCities.some(city => isCityDefended(state, city) ? cityAttackTypeAt(state, { ...party, location: key }, city) : city.centerHex === key), { preserveGoal: true }) : null) ?? approachPath(state, party, enemies);
       if (path?.length) return moveParty(this.playerId, state.currentTurn, party.id, path, id);
+      if (book && !party.hasMoved && !path && !party.restOrder) {
+        // Without a known military objective, favour revealing new land.
+        const known=new Set(book.land);
+        let best=0, route;
+        for(const [key,move] of getReachablePartyPaths(state,party)) {
+          const gain=Hex.range(Hex.fromKey(key),sightRadius(state,party))
+            .filter(h=>state.world.tiles[h.key]&&!known.has(h.key)).length;
+          if(gain>best){best=gain;route=move.path;}
+        }
+        if(route)return moveParty(this.playerId,state.currentTurn,party.id,route,id);
+      }
     }
     if (recruits) {
       const command = chooseSupplyCommand(state, this.playerId, id);

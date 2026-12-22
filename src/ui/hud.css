@@ -84,3 +84,14 @@ main.hud-stage { display: block; position: relative; min-width: 0; min-height: 0
   .plan-option h3 { font-size: 13px; }
   #plan-options .plan-option p { font-size: 12px; }
 }
+
+#discovery-panel { display:grid; gap:10px; color:#e1e8d5; font-size:14px; line-height:1.65; }
+#discovery-panel :is(h2,h3,p) { margin:0; }
+#discovery-panel h3 { color:#ffda91; border-top:1px solid #41574c; padding-top:12px; margin-top:8px; }
+#discovery-panel button { text-align:left; padding:10px 14px; background:#28453f; color:#fff3ce; border:1px solid #647f6a; }
+#discovery-panel button:hover { border-color:#ffda91; background:#39554c; }
+#discovery-panel small { display:block; color:#c0dbce; }
+.discovery-offer,.discovery-head { display:grid; gap:9px; padding:16px; background:linear-gradient(135deg,#23443f,#182d2a); border:1px solid #657c65; border-radius:8px; }
+.discovery-offer { background:linear-gradient(130deg,#533d25,#2b261c); border-color:#d1a45c; }
+.discovery-head progress { width:100%; accent-color:#e2bd72; height:9px; }
+.discovery-note { padding:7px 12px; background:#162d2a; border-left:2px solid #e0b974; }

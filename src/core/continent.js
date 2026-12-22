@@ -1,3 +1,4 @@
+import { enableExploration } from '../systems/exploration.js';
 import { initialChronicle } from './chronicle.js';
 import { siteAt } from '../systems/realm-catalog.js';
 import { distance, inWaste, enableFrontier } from '../systems/frontier.js';
@@ -98,5 +99,6 @@ export function createKingdomGame(seed=117,settings={}) {
     else s.unified.others[id]=c;
   }
   shapeContinent(s);
+  enableExploration(s);
   return s;
 }

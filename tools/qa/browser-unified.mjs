@@ -44,6 +44,15 @@ try {
   assert.equal(await page.isVisible('#realms-open'),true);
   assert.equal(await page.isVisible('#frontier-open'),true);
   await page.screenshot({path:path.join(output,'start.png')});
+  for (const selector of ['#crown-score','#realms-open','#frontier-open','#discovery-open']) {
+    await click(selector);
+    const text=await page.innerText('#hud-drawer-body');
+    assert.doesNotMatch(text,/夕映王国|白嶺公国|翡翠連邦/);
+    if(selector==='#realms-open')assert.match(text,/自由都市は未発見/);
+    if(selector==='#frontier-open')assert.match(text,/魔境は未探索/);
+    if(selector==='#discovery-open')assert.match(text,/集落/);
+    await click('#hud-close');
+  }
   await research();
   for(const [track,goal] of Object.entries({T:'文字',M:'魔力感知',C:'狩猟団'})){
     await click('[data-track='+track+']');
@@ -198,6 +207,34 @@ try {
   assert.match(await page.textContent('#party-status'),/哨戒艇/);
   console.log('PASS • bridge construction, vessel research gates, launch, mobile and fleet reload');
   console.log('PASS • public start, three trees, district, expedition, worker, reload, 6 nations and old links');
+  // Exercise a saved choice and an adjacent thief on the same normal map.
+  await page.evaluate(async()=>{
+    const {createKingdomGame}=await import('/src/core/continent.js');
+    const {enableTurnFlow}=await import('/src/core/turn-tasks.js');
+    const {enableLand}=await import('/src/systems/land-system.js');
+    const {command}=await import('/src/core/commands.js');
+    const {RuleSystem}=await import('/src/core/rule-system.js');
+    const s=RuleSystem.execute(enableLand(enableTurnFlow(createKingdomGame(117))),
+      command('StartTurn','kingdom-1',1,{},'huts')).state;
+    const tileKey='-9,0,9';
+    s.exploration.huts[tileKey]={kind:'賢者',gift:'mana',choice:true};
+    s.exploration.roamers.find(a=>a.role==='盗賊').key='-9,-1,10';
+    const r=RuleSystem.execute(s,command('MoveParty','kingdom-1',1,{partyId:'party-1',path:[tileKey]},'visit'));
+    if(!r.ok)throw Error(r.reason);
+    localStorage.setItem('kingdom-unified-v1',JSON.stringify(r.state));
+  });
+  await page.reload();await menu();await page.selectOption('#save-slot','kingdom-unified-v1');
+  await click('#load');
+  await page.waitForSelector('[data-gift="science"]');
+  await page.screenshot({path:path.join(output,'hut.png')});
+  await click('[data-gift="science"]');
+  await click('#discovery-open');
+  assert.match(await page.innerText('#discovery-panel'),/科学＋24/);
+  await click('#discovery-panel button:has-text("盗賊")');
+  await click('#frontier-panel [data-ward="false"]');
+  await click('#discovery-open');
+  assert.match(await page.innerText('#discovery-panel'),/盗賊の宝/);
+  console.log('PASS • fog, hidden lists, resumed hut choice, traveler assault and treasure');
   assert.deepEqual(errors,[]);
 } finally {
   await browser?.close();

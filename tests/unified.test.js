@@ -35,7 +35,7 @@ function round(s) {
 
 test('a single new game has the full catalogue, capitals, nearby entrances, demon and wonders',()=>{
   assert.deepEqual(['T','M','C'].map(t=>[...knowledge.values()].filter(n=>n.track===t).length),[30,30,30]);
-  assert.deepEqual(['unit','district','city','building'].map(t=>[...plans.values()].filter(n=>n.kind===t).length),[110,42,20,165]);
+  assert.deepEqual(['unit','district','city','building'].map(t=>[...plans.values()].filter(n=>n.kind===t).length),[111,42,20,165]);
   for(const [count,radius] of [[4,18],[6,18],[4,24],[6,24]]) {
     const s=start(count,radius);
     assert.equal(s.scenarioObjective.type,'control-cities');

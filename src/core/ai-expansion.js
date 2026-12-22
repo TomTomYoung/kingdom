@@ -49,7 +49,7 @@ function safety(state, playerId) {
 
 // Score only land the new city would actually receive. The score is independent
 // of the expedition position; repeated planning therefore does not chase a
-// moving distance score. The whole visible map is used (fog is not implemented).
+// moving distance score. Only surveyed sites are considered on the unified map.
 export function settlementSiteScore(state, key, playerId) {
   const land = Hex.range(Hex.fromKey(key), 1).map(h => state.world.tiles[h.key]).filter(t => t && t.ownerId === null && t.territoryCityId === null && !t.water && t.terrainId !== 'void');
   const value = land.reduce((sum, t) => { const y = landYields(t); return sum + 3 * y.food + 2 * y.production + y.gold + y.science; }, 0);
@@ -67,7 +67,7 @@ export function findSettlementSite(state, playerId, party) {
   let best=null;
   while (queue.length) {
     const current = queue.pop(); if (visited.has(current.key)) continue; visited.add(current.key);
-    if (guard.safe(current.key) && validateCitySite(state, playerId, current.key, party.id).ok
+    if ((!state.exploration || state.exploration.charts[playerId].land.includes(current.key)) && guard.safe(current.key) && validateCitySite(state, playerId, current.key, party.id).ok
       && cities.some(c => distance(c.centerHex, current.key) <= policy.maxSiteDistance)) {
       const score=settlementSiteScore(state,current.key,playerId);
       // The queue already breaks score ties by cost, then key.
