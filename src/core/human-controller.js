@@ -1,4 +1,4 @@
-import { skipTurnAction, resumeTurnAction, useAbility, selectResearch, bombardParty, restParty, removeCasualties, attackCity, captureCity, reinforceParty, mergeParties, splitParty, attackParty, createParty, endTurn, foundCity, moveParty, purchaseCityItem, purchaseTile, setCityProduction, setFormation, setGuardOrder, startTurn } from './commands.js';
+import { setPartyStance, skipTurnAction, resumeTurnAction, useAbility, selectResearch, bombardParty, restParty, removeCasualties, attackCity, captureCity, reinforceParty, mergeParties, splitParty, attackParty, createParty, endTurn, foundCity, moveParty, purchaseCityItem, purchaseTile, setCityProduction, setFormation, setGuardOrder, startTurn } from './commands.js';
 export class HumanController {
   constructor(playerId) { this.playerId = playerId; }
   nextId(state) { return `${this.playerId}-${state.currentTurn}-${state.commandLog.length + 1}`; }
@@ -18,6 +18,7 @@ export class HumanController {
   attackCity(state, partyId, cityId, attackType = 'melee') { return attackCity(this.playerId, state.currentTurn, partyId, cityId, attackType, this.nextId(state)); }
   captureCity(state, partyId, cityId) { return captureCity(this.playerId, state.currentTurn, partyId, cityId, this.nextId(state)); }
   bombardParty(state, cityId, defenderPartyId) { return bombardParty(this.playerId, state.currentTurn, cityId, defenderPartyId, this.nextId(state)); }
+  setPartyStance(state, partyId, mode) { return setPartyStance(this.playerId, state.currentTurn, partyId, mode, this.nextId(state)); }
   restParty(state, partyId) { return restParty(this.playerId, state.currentTurn, partyId, this.nextId(state)); }
   removeCasualties(state, partyId) { return removeCasualties(this.playerId, state.currentTurn, partyId, this.nextId(state)); }
   selectResearch(state, technologyId) { return selectResearch(this.playerId, state.currentTurn, technologyId, this.nextId(state)); }

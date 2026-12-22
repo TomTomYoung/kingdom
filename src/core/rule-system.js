@@ -1,3 +1,4 @@
+import { setPartyStance, reconcileStance } from '../systems/party-stance.js';
 import { setPace } from '../systems/field-movement.js';
 import { manageItem, reconcileItems } from '../systems/items.js';
 import { actOnFaith } from '../systems/faith.js';
@@ -225,6 +226,9 @@ export class RuleSystem {
         : resolveSplitParty(state, command.playerId, p.partyId, p.unitIds, p.location, events);
       if (!result.ok) return reject(result.reason);
       if (command.type===COMMAND_TYPES.SPLIT_PARTY) discover(state,command.playerId,[p.location],events);
+    } else if (command.type === COMMAND_TYPES.SET_PARTY_STANCE) {
+      const error = setPartyStance(state, command.playerId, command.payload, events);
+      if (error) return reject(error);
     } else if ([COMMAND_TYPES.REST_PARTY, COMMAND_TYPES.REMOVE_CASUALTIES].includes(command.type)) {
       const resolver = command.type === COMMAND_TYPES.REST_PARTY ? resolvePartyRest : resolveRemoveCasualties;
       const result = resolver(state, command.playerId, command.payload.partyId, events);
@@ -348,6 +352,7 @@ export class RuleSystem {
     }
     recordDeaths(state,original,events);
     reconcileItems(state,events);
+    if (state.unified) for (const p of Object.values(state.parties)) if (p.stance) reconcileStance(state,p,events);
     resolveScenario(state, events);
     reopenActedTasks(state, command);
     if (state.gameResult && state.turnTasks) state.turnTasks.skipped = [];

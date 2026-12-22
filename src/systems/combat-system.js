@@ -1,3 +1,4 @@
+import { fortification } from '../systems/party-stance.js';
 import { clearShot } from './field-terrain.js';
 import { itemBonus, wear } from '../systems/items.js';
 import { faithBonus } from '../systems/faith.js';
@@ -20,7 +21,8 @@ export function partyCombatProfile(state, party, kind = 'melee', distance = 1, d
   const property = kind === 'defense' ? 'defenseStrength' : `${kind}Strength`;
   const base = units.reduce((sum, unit) => sum + (unit[property] ?? 0) + itemBonus(state,unit,kind), 0) / units.length;
   const cohesion = 0.5 + party.cohesion / 200;
-  const strength = base * cohesion + faithBonus(state,party.ownerId,kind);
+  const strength = base * cohesion + faithBonus(state,party.ownerId,kind)
+    + (kind === 'defense' ? fortification(state,party) : 0);
   if (!revised(state)) return { units, strength, cohesion };
   const terrain = state.world.tiles[party.location].terrainId;
   const morale = Math.max(0, Math.min(100,party.morale)) / 100;

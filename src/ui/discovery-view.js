@@ -58,6 +58,7 @@ export function personalEvent(s,e) {
     s.units[e.targetUnitId]?.ownerId===id || e.type==='TurnEnded'||e.type==='GameEnded';
 }
 export function newsText(e) {
+  if(e.type==='PartyStanceEnded' && e.reason==='healed')return '第'+e.partyId.slice(6)+'隊が全快し、防御を解除しました';
   if(e.type==='HutReward')return e.kind+'　'+e.detail;
   if(e.type==='RatRaid')return e.guard?'狩猟犬がネズミを追い払った':'ネズミの食害　食料 −'+e.loss;
   if(e.type==='TravelerAttack')return e.enemy+'の襲撃　第'+e.partyId.slice(6)+'隊に計'+e.damage+'の損害';

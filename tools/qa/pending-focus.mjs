@@ -15,6 +15,7 @@ export async function pendingFocusQA(page, url, output) {
     return {x,y,dx:x-(rect.left+right)/2,dy:y-cy,size};
   },[q,r]);
   const centered = async (q,r) => {
+    await page.waitForFunction(() => !document.querySelector("#map").hasAttribute("data-focusing"));
     const p = await point(q,r);
     assert.ok(Math.abs(p.dx)<1 && Math.abs(p.dy)<1, JSON.stringify(p));
     return p;
