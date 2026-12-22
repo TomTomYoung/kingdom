@@ -1,6 +1,6 @@
 # 研究・魔力・文化の全90項目
 
-[遊び方](UNIFIED.md) ・ [発展90項目](RESEARCH.md) ・ [陸上兵種111種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [施設185種](BUILDINGS.md) ・ [遠征](EXPEDITION.md)
+[宗教と信仰](FAITH.md) ・ [遊び方](UNIFIED.md) ・ [発展90項目](RESEARCH.md) ・ [陸上兵種111種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [施設185種](BUILDINGS.md) ・ [遠征](EXPEDITION.md)
 
 Rで「研究」を開き、目標を選ぶ。「総覧」では欲しい兵種や施設から必要な研究を一括予約できる。各国が毎ターン、各系統で最大1件ずつ、合計最大3件を習得する。同じ世代の全項目を取る必要はない。
 

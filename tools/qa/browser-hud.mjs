@@ -85,6 +85,11 @@ try {
   checks.push('desktop, laptop, mobile and short landscape fit the viewport; only the detail body scrolls and opening panels preserves map geometry/camera');
   await page.setViewportSize({width:1440,height:900});
   for (const view of await page.locator('#hud-view-select option').evaluateAll(options=>options.map(o=>o.value))) {
+    if (view==='faith') {
+      assert.ok(await page.locator('#hud-view-select option[value=faith]').evaluate(o=>o.hidden));
+      assert.ok(await page.isHidden('#faith-open'));
+      continue;
+    }
     if (view==='discovery') {
       // New games are covered by browser-unified; archived scenarios
       // retain the map and discovery rules they were started with.

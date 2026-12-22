@@ -1,3 +1,4 @@
+import { actOnFaith } from '../systems/faith.js';
 import { chooseGift, visitHuts, chart, survey } from '../systems/exploration.js';
 import { vesselOf } from '../core/naval-data.js';
 import { maritimeOrder } from '../systems/maritime.js';
@@ -77,7 +78,10 @@ export class RuleSystem {
         return reject('遠征中と復帰待ちの部隊には迷宮から指示してください');
     }
     if (state.exploration?.pending && command.type!=='ChooseGift') return reject('探索で小屋の報酬を選んでください');
-    if (command.type===COMMAND_TYPES.CHOOSE_GIFT) {
+    if ([COMMAND_TYPES.FOUND_FAITH,COMMAND_TYPES.PATRON_FAITH,COMMAND_TYPES.SPREAD_FAITH].includes(command.type)){
+      const error=actOnFaith(state,command,events);
+      if(error)return reject(error);
+    } else if (command.type===COMMAND_TYPES.CHOOSE_GIFT) {
       const error=chooseGift(state,command.payload,events);
       if (error) return reject(error);
     } else if ([COMMAND_TYPES.BUILD_BRIDGE,COMMAND_TYPES.LAUNCH_SHIP].includes(command.type)) {

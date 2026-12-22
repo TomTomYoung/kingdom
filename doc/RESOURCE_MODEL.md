@@ -1,5 +1,7 @@
 # Kingdom 資源・軍事力・統治力の実装範囲
 
+[宗教と信仰](FAITH.md)　地図上部の「宗教」から、創始・布教・国教の変更を行える。土着信仰と都市で自然発生する宗教が共存し、他国AIも複数の宗教を創始する。各都市の主流は産出・人心に、国教は軍の戦力に影響する。
+
 [遊び方](UNIFIED.md) ・ [総目次](README.md)
 
 「研究」（R）で研究・魔力・文化の各30項目から目標を選ぶ。各国が1ターンに系統ごとに1件、最大3件を習得できる。科学と文化は累計から習得済みと研究中の投入分を引き、魔力は国庫の最低備蓄を残して使う。未習得の前提は目標からたどれる。「総覧」では生産物から必要な研究をまとめて予約できる。
@@ -23,7 +25,7 @@
 
 現在は都市food／production、王国gold／mana／popularSupport、science／culture進捗、人的資源欄、軍事力・統治力・負荷の簡略計算を実装しています。人口成長はnativeを増加させますが、他の人的資源への徴募・訓練・登用はありません。
 
-religionは地形Yieldとして集計されるだけで、現行GovernanceCapacityには入りません。manaの消費、技術解禁、国外人材、物流・補給、統治負荷Penalty、個別loyaltyは未実装です。MilitaryPowerとGovernanceCapacityは完成した実効制約ではなく、現状は暫定的な表示指標です。係数の一部はsrc/models/kingdom.js等に直書きされています。
+religionは都市と霊脈、宗教施設から得て、宗教指示に使います。現行GovernanceCapacityには入りません。国外人材、物流・補給、統治負荷Penalty、個別loyaltyは未実装です。MilitaryPowerとGovernanceCapacityは完成した実効制約ではなく、現状は暫定的な表示指標です。係数の一部はsrc/models/kingdom.js等に直書きされています。
 
 ## 1. 三層構造
 

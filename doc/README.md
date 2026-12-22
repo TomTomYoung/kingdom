@@ -1,5 +1,7 @@
 # 黎明王国　遊び方と実装資料
 
+[宗教と信仰](FAITH.md)　地図上部の「宗教」から、創始・布教・国教の変更を行える。土着信仰と都市で自然発生する宗教が共存し、他国AIも複数の宗教を創始する。各都市の主流は産出・人心に、国教は軍の戦力に影響する。
+
 [4か国で遊ぶ](https://tomtomyoung.github.io/kingdom/) ・ [6か国で遊ぶ](https://tomtomyoung.github.io/kingdom/?radius=24&nations=6) ・ [図鑑を検索](https://tomtomyoung.github.io/altchan-pages/kingdom-guide.html)
 
 標準は地図117、半径18の1,027マス、自国とAI 3か国。メニューで地図番号、広さ、国数、自由都市・遺産の配置を変更できる。半径24の1,801マス、6か国でも研究、都市建設、戦争、外交、迷宮遠征が同じ対局で進む。

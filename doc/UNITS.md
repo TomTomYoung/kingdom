@@ -1,6 +1,6 @@
 # 陸上兵種111種・開拓者・海軍3種
 
-[遊び方](UNIFIED.md) ・ [発展90項目](RESEARCH.md) ・ [陸上兵種111種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [施設185種](BUILDINGS.md) ・ [遠征](EXPEDITION.md)
+[宗教と信仰](FAITH.md) ・ [遊び方](UNIFIED.md) ・ [発展90項目](RESEARCH.md) ・ [陸上兵種111種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [施設185種](BUILDINGS.md) ・ [遠征](EXPEDITION.md)
 
 狩猟犬は第1世代から生産可能。編入すると視界が2から4マスに伸び、放浪者への与ダメージが1.5倍になり、2マス以内のネズミから食料を守る。
 

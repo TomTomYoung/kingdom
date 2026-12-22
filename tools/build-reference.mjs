@@ -8,6 +8,8 @@ import { vessels } from '../src/core/naval-data.js';
 import { wildNames } from '../src/systems/frontier.js';
 import { relief, geology, vegetation, deposits } from '../src/world/land.js';
 
+import { faithBuildings } from '../src/systems/faith.js';
+
 const stats = { food:'食料', production:'生産', gold:'金貨', science:'科学', mana:'魔力', culture:'文化' };
 const bonus = x => Object.entries(x ?? {}).filter(([,v])=>v).map(([k,v])=>stats[k]+(v>0?'＋':'')+v).join('、');
 const join = xs => xs.join('・') || 'なし';
@@ -46,6 +48,7 @@ const items = [...plans.values(),{name:'開拓者',kind:'civilian',era:1,needs:[
     row.ability=Object.keys(soldier.abilityStates).map(k=>ABILITIES[k].name).join('・');
   } else {
     row.yield=id==='walls'?'城壁耐久60':id==='monument'?'文化＋2':bonus(a.yields);
+    if(faithBuildings.includes(name))row.yield+='、信仰＋1';
     row.rule=rules[name]??'';
     if(kind==='building') row.district=detail;
   }
@@ -62,7 +65,7 @@ if(process.argv.includes('--json')) {
 }
 const table=(headers,rows)=>[headers,headers.map(()=>'---'),...rows]
   .map(r=>'| '+r.map(v=>v===''?'—':v).join(' | ')+' |').join('\n');
-const toc='[遊び方](UNIFIED.md) ・ [発展90項目](RESEARCH.md) ・ [陸上兵種111種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [施設185種](BUILDINGS.md) ・ [遠征](EXPEDITION.md)';
+const toc='[宗教と信仰](FAITH.md) ・ [遊び方](UNIFIED.md) ・ [発展90項目](RESEARCH.md) ・ [陸上兵種111種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [施設185種](BUILDINGS.md) ・ [遠征](EXPEDITION.md)';
 function write(path,title,blocks) {
   const body=['# '+title,toc,...blocks,'[定義データ](../src/core/chronicle-data.js) ・ [算出規則](../src/core/chronicle.js) ・ [表の再生成](../tools/build-reference.mjs)'].join('\n\n')+'\n';
   if(process.argv.includes('--check')) {

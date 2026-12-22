@@ -1,3 +1,4 @@
+import { settleCommunity } from '../systems/faith.js';
 import { reserved } from './frontier.js';
 import { districtAt, isEntrance } from '../core/chronicle.js';
 import { isCrown, SITES } from './crown.js';
@@ -54,6 +55,7 @@ export function resolveFoundCity(state, playerId, partyId, settlerUnitId, events
   // Leave collection snapshots empty. The next global turn start collects once.
   state.nextIds.city += 1;
   initializeCityDefense(state, city);
+  settleCommunity(state,city);
   state.cities[city.id] = city; kingdom.cityIds.push(city.id);
   const center = Hex.fromKey(city.centerHex), tile = state.world.tiles[center.key], claimedTileKeys = [];
   for (const hex of [center, ...Array.from({ length: 6 }, (_, direction) => center.neighbor(direction))]) {

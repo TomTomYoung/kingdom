@@ -1,3 +1,4 @@
+import { validateFaith } from './faith-save.js';
 import { validateExploration } from './exploration-save.js';
 import { vessels } from '../core/naval-data.js';
 import { validateRealms } from './realm-save.js';
@@ -341,6 +342,7 @@ export function migrateAndValidateSave(state) {
   validateScenarioSave(state);
   validateRealms(state);
   validateExploration(state);
+  validateFaith(state);
   validateTurnFlowSave(state);
   return state;
 }

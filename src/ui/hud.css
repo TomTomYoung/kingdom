@@ -95,3 +95,15 @@ main.hud-stage { display: block; position: relative; min-width: 0; min-height: 0
 .discovery-offer { background:linear-gradient(130deg,#533d25,#2b261c); border-color:#d1a45c; }
 .discovery-head progress { width:100%; accent-color:#e2bd72; height:9px; }
 .discovery-note { padding:7px 12px; background:#162d2a; border-left:2px solid #e0b974; }
+
+#faith-panel { display:grid; gap:12px; font-size:14px; color:#e2eada; line-height:1.6; }
+#faith-panel section { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; padding:14px; background:#152e29; border:1px solid #3b5c51; border-radius:8px; }
+#faith-panel section:first-child { background:linear-gradient(135deg,#3b3d2a,#153834); border-color:#a78a52; }
+#faith-panel h3 { margin:0; font-size:16px; color:#f8d491; }
+#faith-panel small { font-size:12px; color:#c1d7cb; }
+#faith-panel :is(p,b) { white-space:pre-line; margin:0; }
+#faith-panel p,.faith-row { border-left:3px solid #b3a276; padding-left:9px; }
+#faith-panel :is(select,button) { width:100%; min-width:0; padding:7px; font-size:14px; background:#233e35; color:#f8edd3; border:1px solid #527565; border-radius:5px; }
+#faith-panel button:enabled { color:#201e13; background:#e2c682; border-color:#f3dea4; font-weight:bold; }
+#faith-panel button:enabled:hover { background:#f8dda2; }
+.faith-bar { display:flex; height:8px; overflow:hidden; background:#445450; border-radius:4px; }

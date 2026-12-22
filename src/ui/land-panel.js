@@ -103,7 +103,7 @@ export function renderWorkers(root,state,city,canAct,order,inspect) {
   root.dataset.view = view;
   const list=node('div','','worker-list');
   root.replaceChildren(node('summary','市民の配置と理由　優先 '+pinned.length+' / '+city.population),
-    node('p','「優先」で作業地を固定します。同点なら座標順です。国の累積信仰 '+k.progress.religion+'。','hint'),list);
+    node('p','「優先」で作業地を固定します。同点なら座標順です。国の保有信仰 '+k.progress.religion+'。','hint'),list);
   root.open=open;
   for (const t of tiles) {
     const fixed=pinned.includes(t.key);

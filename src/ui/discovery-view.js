@@ -1,3 +1,4 @@
+import { militaryFaith } from '../systems/faith.js';
 import { vision, gifts, lodges, rewardOptions, sightRadius } from '../systems/exploration.js';
 import { encounter } from '../systems/travelers.js';
 import { occupiesMapTile } from '../models/party.js';
@@ -31,6 +32,14 @@ export function playerView(s,id=s.turnOrder[0]) {
   const exploration={...x,huts:book.huts,roamers:x.roamers.filter(inSight),camps:x.camps.filter(inSight)};
   const frontier={...s.frontier,foes:s.frontier.foes.filter(inSight),strength:resistance(s,id)};
   const view={...s,world:{...s.world,tiles},kingdoms,units,cities,parties,realms,frontier,exploration,book,visible,viewer:id};
+  if(s.faith) {
+    const f=s.faith,n=f.nations[id];
+    const communities=subset(f.communities,(_,cid)=>cities[cid]);
+    const visibleArmies=Object.fromEntries([...new Set(Object.values(parties).map(p=>p.ownerId))].map(k=>[k,militaryFaith(s,k)]));
+    const known=new Set([n.patron,...Object.values(visibleArmies),...Object.values(communities).flatMap(c=>Object.keys(c.shares))]);
+    const religions=subset(f.religions,r=>known.has(r.id)||r.origin==='folk'||r.founder===id);
+    view.faith={...f,nations:{[id]:n},communities,religions,visibleArmies};
+  }
   view.eventLog=s.eventLog.filter(e=>personalEvent(view,e));
   return view;
 }

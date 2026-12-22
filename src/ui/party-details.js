@@ -1,3 +1,5 @@
+import { militaryFaith, ofFaith } from '../systems/faith.js';
+import { bonuses } from './faith-panel.js';
 import { landName } from '../world/land.js';
 import { ports } from '../systems/realm-catalog.js';
 import { isActiveUnit } from '../models/party.js';
@@ -127,6 +129,8 @@ function effectsPanel(state, party, summary, terrain) {
     effect('敗北', '有効な補正なし');
     return panel;
   }
+  const d=ofFaith(state,militaryFaith(state,party.ownerId));
+  if(d)effect('国教・'+d.name,bonuses(d.army));
   const city=state.realms?.sites[party.levy?.tileKey];
   if (city) {
     const corps=ports[city.id];

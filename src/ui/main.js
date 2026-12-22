@@ -1,3 +1,4 @@
+import { renderFaith, fieldInfo } from './faith-panel.js';
 import { playerView, personalEvent, renderDiscovery, newsText } from './discovery-view.js';
 import { maritimePanel } from './maritime-panel.js';
 import { bridgeError, researched } from '../systems/maritime.js';
@@ -99,6 +100,9 @@ const factories = {
 const landMode = $('#land-mode');
 function configureViews(game) {
   const select=$('#land-view');
+  const faith=select.querySelector('option[value="beliefs"]');
+  if(game.faith&&!faith)select.add(new Option('信仰分布','beliefs'));
+  if(!game.faith&&faith)faith.remove();
   const story=select.querySelector('option[value="storybook"]');
   if(game.unified && !story)select.add(new Option('絵地図','storybook'),0);
   if(!game.unified && story)story.remove();
@@ -692,6 +696,9 @@ function renderInspection() {
 function updateHover() {
   const tile = state.world.tiles[hoveredKey];
   if(tile?.hidden){$('#tile-info').textContent='未探索　部隊を近づけると地形がわかります';return;}
+  if(tile&&state.faith&&viewPicker.value==='beliefs'&&!tile.water&&tile.terrainId!=='void'){
+    $('#tile-info').textContent=fieldInfo(state,tile);return;
+  }
   const hut=state.exploration?.huts[hoveredKey];
   if(hut){$('#tile-info').textContent=hut.kind+(hut.choice?'　◆ 選択イベント':'　訪問報酬')+'　部隊で通過して訪問';return;}
   const realm=siteAt(state,hoveredKey);
@@ -918,6 +925,7 @@ function render() {
     run(setPolicy(controller.playerId, state.currentTurn, key, controller.nextId(state)), '国是を「' + policies[key].name + '」に定めました。');
   });
   const continent=state.scenarioId==='continent';
+  $('#faith-open').hidden=$('#hud-view-select [value="faith"]').hidden=!state.faith;
   $('#discovery-open').hidden=$('#hud-view-select [value="discovery"]').hidden=!state.exploration;
   $('#discovery-open').textContent=state.exploration?.pending?'選択！':'探索';
   $('#realms-open').hidden=$('#hud-view-select [value="realms"]').hidden=!state.realms;
@@ -1013,6 +1021,11 @@ function renderHunt() {
   });
 }
 function renderHud() {
+  if(hud.view==='faith')renderFaith($('#faith-panel'),state,{
+    canAct:canAct(),showing:viewPicker.value==='beliefs',
+    issue:(type,payload,notice)=>run(command(type,controller.playerId,state.currentTurn,payload,controller.nextId(state)),notice),
+    map:()=>{viewPicker.value=viewPicker.value==='beliefs'?'storybook':'beliefs';drawMap();renderHud();}
+  });
   if (hud.view==='discovery') renderDiscovery($('#discovery-panel'),state,state.parties[selectedPartyId],{
     choose:(tileKey,gift)=>{
       const r=run(command('ChooseGift',controller.playerId,state.currentTurn,{tileKey,gift},controller.nextId(state)),'報酬を受け取りました。');
@@ -1098,7 +1111,7 @@ function renderHud() {
     if (hint) hint.hidden = !empty;
   }
   const log = $('#hud-event-log'); log.replaceChildren();
-  const names = { ChooseGift:'小屋の報酬', RealmAction:'特別行動', FreeCity:'自由都市', Wonder:'世界遺産', AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
+  const names = { FoundFaith:'宗教創始',PatronFaith:'国教変更',SpreadFaith:'布教',ChooseGift:'小屋の報酬', RealmAction:'特別行動', FreeCity:'自由都市', Wonder:'世界遺産', AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
   for (const command of state.commandLog.filter(c=>!state.viewer||c.playerId===state.viewer).slice(-40).reverse()) {
     const li = document.createElement('li'); li.textContent = `T${command.turn} ${state.kingdoms[command.playerId]?.name ?? command.playerId} · ${names[command.type] ?? command.type}`;
     if (command.type==='FreeCity' && state.realms?.sites[command.payload.tileKey])

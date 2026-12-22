@@ -235,6 +235,18 @@ try {
   await click('#discovery-open');
   assert.match(await page.innerText('#discovery-panel'),/盗賊の宝/);
   console.log('PASS • fog, hidden lists, resumed hut choice, traveler assault and treasure');
+  await page.goto(url);
+  await click('#faith-open');
+  await page.selectOption('#faith-panel select[aria-label=教義]','coin');
+  await click('#faith-found');
+  assert.match(await page.innerText('#faith-panel'),/黄金律・自国　55%/);
+  assert.ok(await page.isDisabled('#faith-found'));
+  await click('#faith-panel button:has-text("信仰分布")');
+  assert.equal(await page.inputValue('#land-view'),'beliefs');
+  await page.screenshot({path:path.join(output,'faith.png')});
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.locator('#faith-panel').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+  console.log('PASS • founding, religious map and phone panel');
   assert.deepEqual(errors,[]);
 } finally {
   await browser?.close();

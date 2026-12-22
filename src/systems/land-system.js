@@ -11,7 +11,7 @@ export function enableLand(state) {
   generateLand(state,state.chronicle ? ruin : null,state.crown ? SITES.map(s=>s.key) : []);
   for (const city of Object.values(state.cities)) calculateCityYields(state,city);
   for (const k of Object.values(state.kingdoms)) {
-    k.progress.religion = 0;
+    if(!state.faith)k.progress.religion = 0;
     updateDerivedCapabilities(k,state);
   }
   return state;
