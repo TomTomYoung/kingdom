@@ -5,7 +5,7 @@ function check(ok) {
 }
 export function validateItems(s) {
   if(!Object.hasOwn(s,'inventory')){
-    check(!s.commandLog.some(c=>['BuyItem','PlaceItem'].includes(c.type)));
+    check(!s.commandLog.some(c=>['BuyItem','PlaceItem','SellItem','UseItem'].includes(c.type)));
     return;
   }
   const inv=s.inventory;

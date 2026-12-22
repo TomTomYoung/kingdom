@@ -79,7 +79,7 @@ export class RuleSystem {
         return reject('遠征中と復帰待ちの部隊には迷宮から指示してください');
     }
     if (state.exploration?.pending && command.type!=='ChooseGift') return reject('探索で小屋の報酬を選んでください');
-    if(command.type===COMMAND_TYPES.PLACE_ITEM||command.type===COMMAND_TYPES.BUY_ITEM){
+    if([COMMAND_TYPES.PLACE_ITEM,COMMAND_TYPES.BUY_ITEM,COMMAND_TYPES.SELL_ITEM,COMMAND_TYPES.USE_ITEM].includes(command.type)){
       const error=manageItem(state,command,events);
       if(error)return reject(error);
     } else if ([COMMAND_TYPES.FOUND_FAITH,COMMAND_TYPES.PATRON_FAITH,COMMAND_TYPES.SPREAD_FAITH].includes(command.type)){

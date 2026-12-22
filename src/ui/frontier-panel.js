@@ -1,3 +1,4 @@
+import { items, vault } from '../systems/items.js';
 import { eras } from '../core/chronicle.js';
 import { occupiesMapTile } from '../models/party.js';
 import { frontierTarget, passage, gateText, distance, stages, stageHp, resistance, soldiers } from '../systems/frontier.js';
@@ -51,6 +52,14 @@ export function renderFrontier(root,s,owner,selected,key,handlers) {
   head.querySelector('p').className='hunt-instructions';
   if(s.world.tiles[objective].hidden) head.append(node('small','魔境は未探索です。大陸中央で封竜の迷宮と魔王城を探してください。'));
   root.append(head);
+  const reward=s.eventLog.findLast(e=>e.kingdomId===owner&&e.treasureId&&e.turn===s.currentTurn);
+  const prize=s.inventory?.pieces[reward?.treasureId];
+  if(prize?.ownerId===owner&&prize.slot===vault){
+    const open=button(items[prize.kind].name+'　倉庫で確認',handlers.loot,'hunt-foe');
+    open.id='hunt-loot';
+    open.append(node('small','ユニットに装備・施設に展示・金 '+items[prize.kind].sale+' で売却'));
+    root.append(open);
+  }
   const picks=node('div',null,'hunt-picks');
   for (const dest of [f.vault,f.castle]) {
     const t=frontierTarget(s,dest,owner);
@@ -68,6 +77,7 @@ export function renderFrontier(root,s,owner,selected,key,handlers) {
   if (!focus.cleared) {
     box.append(node('h3',focus.enemy));
     if(focus.info)box.append(node('p',focus.info));
+    if(focus.role==='盗賊'&&s.inventory)box.append(node('small','宝は倉庫へ。装備・展示・売却を選べます。武具も1点獲得します。'));
     const bar=node('progress');
     bar.max=focus.max; bar.value=focus.hp;
     bar.setAttribute('aria-label','残り耐久');
@@ -141,6 +151,8 @@ export function renderFrontier(root,s,owner,selected,key,handlers) {
   for (const e of recent) {
     const what=e.type==='FrontierRaided'?(s.cities[e.cityId]?.name??'都市')+'で金貨 −'+e.gold:
       (e.repelled?'撃退されました':e.hp?'残り '+e.hp:'撃破')+(e.gold?'　金貨 +'+e.gold:'')+(e.mana?'　魔力 +'+e.mana:'');
-    root.append(node('p','T'+e.turn+'　'+e.enemy+'　'+(e.treasure?'「'+e.treasure+'」 '+what:what),'hunt-log'));
+    const loot=[e.treasureId&&e.treasure,e.lootName].filter(Boolean);
+    const detail=e.treasure&&!e.treasureId?'「'+e.treasure+'」 '+what:what;
+    root.append(node('p','T'+e.turn+'　'+e.enemy+'　'+detail+(loot.length?'　入手 '+loot.join('・'):''),'hunt-log'));
   }
 }

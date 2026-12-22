@@ -1,3 +1,5 @@
+import { itemOrder } from '../src/core/item-ai.js';
+import { salePrice, previewUse, category, banditLoot } from '../src/systems/items.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createKingdomGame } from '../src/core/continent.js';
@@ -186,4 +188,124 @@ test('all rival states use the same items without revealing their stores, across
   assert.ok(Object.values(view.inventory.pieces).every(o=>o.ownerId===id));
   assert.deepEqual(reload(b).inventory,b.inventory);
   assert.deepEqual(round(a).inventory,b.inventory);
+});
+
+test('each treasure moves between combat, exhibition and one-time liquidation',()=>{
+  for(const [i,kind] of banditLoot.entries()){
+    const s=start(),prize=grant(s,id,kind),d=items[kind],uid=d.stat==='magic'?3:1;
+    const unit='unit-'+uid,gold=s.kingdoms[id].stockpiles.gold,price=[60,80,100][i];
+    const income=x=>forecastCity(x,x.cities[home]).yieldSummary;
+    assert.equal(send(s,'BuyItem',{kind}).ok,false);
+    const a=equip(s,kind,u(uid));
+    assert.equal(itemBonus(a,a.units[unit],d.stat),d.amount);
+    assert.deepEqual(income(a),income(s));
+    assert.equal(send(a,'SellItem',{pieceId:prize.id}).ok,false);
+    const b=equip(a,kind,f());
+    assert.equal(itemBonus(b,b.units[unit],d.stat),0);
+    for(const [key,value] of Object.entries(d.output))assert.equal(income(b)[key],income(s)[key]+value);
+    assert.equal(send(b,'SellItem',{pieceId:prize.id}).ok,false);
+    const c=reload(equip(b,kind,vault));
+    assert.deepEqual(income(c),income(s));
+    assert.equal(salePrice(piece(c,kind)),price);
+    assert.equal(c.kingdoms[id].stockpiles.gold,gold);
+    const sold=play(c,'SellItem',{pieceId:prize.id});
+    assert.equal(sold.kingdoms[id].stockpiles.gold,gold+price);
+    assert.equal(sold.inventory.pieces[prize.id],undefined);
+    assert.equal(sold.eventLog.at(-1).type,'ItemSold');
+    assert.equal(sold.eventLog.at(-1).gold,price);
+    assert.deepEqual(reload(sold),sold);
+    assert.equal(send(sold,'SellItem',{pieceId:prize.id}).ok,false);
+  }
+});
+
+test('only the chosen copy is sold, worn goods depreciate and unique or borrowed items cannot be sold',()=>{
+  const s=start(),a=grant(s,id,'jade'),b=grant(s,id,'jade'),unique=grant(s,id,'dagger');
+  const arrows=piece(s,'arrows');arrows.remaining=1;
+  for(const payload of [{pieceId:unique.id},{pieceId:'constructor'},{pieceId:a.id,gold:999},{pieceId:piece(s,'sword','kingdom-2').id}]){
+    const r=send(s,'SellItem',payload);
+    assert.equal(r.ok,false);assert.equal(r.state,s);assert.deepEqual(r.events,[]);
+  }
+  const t=play(s,'SellItem',{pieceId:b.id});
+  assert.deepEqual(piece(t,'jade'),a);
+  assert.equal(salePrice(arrows),2);
+  const end=play(t,'SellItem',{pieceId:arrows.id});
+  assert.equal(end.kingdoms[id].stockpiles.gold,s.kingdoms[id].stockpiles.gold+82);
+  assert.equal(salePrice(piece(s,'sword')),12);
+  assert.equal(salePrice(unique),0);
+  delete end.inventory;
+  assert.throws(()=>reload(end),/inventory/);
+});
+
+test('a carried salve heals only its holder in the field, caps HP and consumes exactly once',()=>{
+  const s=play(start(),'BuyItem',{kind:'salve'}),pieceId=piece(s,'salve').id;
+  assert.equal(send(s,'UseItem',{pieceId}).ok,false);
+  refused(s,'salve',f());
+  const a=equip(s,'salve',u(1));
+  assert.equal(send(a,'UseItem',{pieceId}).ok,false);
+  const b=play(a,'MoveParty',{partyId:team,path:[abroad]});
+  b.units['unit-2'].hp=b.units['unit-2'].currentHp=90;
+  const c=equip(b,'salve',u(2));
+  refused(c,'salve',vault);
+  assert.equal(atSlot(c,u(2)).id,pieceId);
+  assert.equal(previewUse(c,id,piece(c,'salve')).recovered,10);
+  for(const p of [{pieceId,unitId:'unit-1'},{pieceId,amount:1000},{pieceId:piece(c,'sword').id}])
+    assert.equal(send(c,'UseItem',p).ok,false);
+  const d=play(c,'UseItem',{pieceId});
+  assert.equal(d.units['unit-2'].hp,100);
+  assert.equal(d.units['unit-2'].currentHp,100);
+  assert.equal(c.units['unit-2'].hp,90);
+  assert.deepEqual(d.parties,c.parties);
+  assert.equal(d.eventLog.at(-1).recovered,10);
+  assert.equal(atSlot(d,u(2)),undefined);
+  assert.equal(send(d,'UseItem',{pieceId}).ok,false);
+  assert.deepEqual(reload(d),d);
+});
+
+test('morale recovery targets the current party and rejects full morale, rest and stranded or returning squads',()=>{
+  const s=equip(play(start(),'BuyItem',{kind:'horn'}),'horn',u(1));
+  const pieceId=piece(s,'horn').id;
+  assert.equal(send(s,'UseItem',{pieceId}).ok,false);
+  s.parties[team].morale=70;
+  const a=play(s,'UseItem',{pieceId});
+  assert.equal(a.parties[team].morale,85);
+  assert.equal(a.eventLog.at(-1).stat,'morale');
+  assert.deepEqual(reload(a),a);
+  s.parties[team].restOrder={turn:1};
+  assert.equal(send(s,'UseItem',{pieceId}).ok,false);
+  delete s.parties[team].restOrder;
+  s.parties[team].deployment='returning';
+  assert.equal(send(s,'UseItem',{pieceId}).ok,false);
+  s.parties[team].deployment='dungeon';
+  const run={encounter:{kind:'stranded'}};
+  s.chronicle.dungeon={version:2,runs:{[team]:run}};
+  assert.equal(send(s,'UseItem',{pieceId}).ok,false);
+  run.encounter=null;
+  assert.equal(previewUse(s,id,piece(s,'horn')).allowed,true);
+});
+
+test('catalog keeps a permanent ranged option, seven categories and the same unique set',()=>{
+  const defs=Object.values(items);
+  assert.equal(defs.length,34);
+  assert.equal(defs.filter(d=>d.unique).length,19);
+  assert.equal(new Set(defs.map(category)).size,7);
+  assert.ok(defs.every(d=>category(d)&&(d.unique||d.price||d.sale)));
+  const s=play(start(),'BuyItem',{kind:'shortbow'});
+  const a=equip(s,'shortbow',u(1));
+  assert.equal(itemBonus(a,a.units['unit-1'],'ranged'),0);
+  const b=equip(a,'shortbow',u(3));
+  assert.equal(itemBonus(b,b.units['unit-3'],'ranged'),4);
+  assert.equal(piece(b,'shortbow').remaining,undefined);
+});
+
+test('an AI short of cash can sell its own treasure once, and otherwise prefers effective placement',()=>{
+  const s=start(),prize=grant(s,id,'amber');
+  const normal=itemOrder(s,'normal');
+  assert.equal(normal.type,'PlaceItem');
+  s.kingdoms[id].stockpiles.gold=10;
+  const sale=itemOrder(s,'poor');
+  assert.equal(sale.type,'SellItem');
+  assert.deepEqual(sale.payload,{pieceId:prize.id});
+  const a=RuleSystem.execute(s,sale).state;
+  assert.equal(a.kingdoms[id].stockpiles.gold,70);
+  assert.equal(itemOrder(a,'repeat'),undefined);
 });

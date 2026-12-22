@@ -1,3 +1,5 @@
+import { developmentOf } from '../core/chronicle.js';
+import { updateDerivedCapabilities } from '../models/kingdom.js';
 import { isActiveUnit } from '../models/party.js';
 import { vessels } from '../core/naval-data.js';
 import { depths } from './expedition-data.js';
@@ -12,14 +14,27 @@ const holy=['宗教区','祭壇','神殿','大聖堂','聖廟','神域','博物�
 const study=[hall,'library','図書館','学術区','大学','博物館','遺物研究所'];
 const weapon=(name,stat,amount,price,life)=>({name,stat,amount,price,life,form:'gear'});
 const exhibit=(name,form,output,venues,price)=>({name,form,output,venues,price});
+const treasury=[hall,'商業区','市場','銀行','博物館'];
+const treasure=(name,sale,stat,amount,output)=>({
+  ...exhibit(name,'treasure',output,treasury),source:'盗賊を倒す',sale,stat,amount
+});
+export const banditLoot=['amber','jade','crown'];
+export const category=d=>d.form==='gear'?(d.stat==='defense'?'防具':'武器'):
+  ({treasure:'宝物',supply:'消耗品',art:'美術品',book:'書物',relic:'遺品・遺物'})[d.form];
 const rare=(def,source)=>({...def,unique:true,source});
 export const items={
   sword:weapon('青銅剣','melee',4,24),
   shield:weapon('丸盾','defense',3,26),
+  shortbow:weapon('狩人の短弓','ranged',4,28),
   arrows:weapon('徹甲矢筒','ranged',7,16,4),
   pike:weapon('使い槍','melee',8,12,3),
   staff:weapon('魔導杖','magic',5,32),
   collar:weapon('猟犬の首輪','defense',6,18),
+  salve:{name:'傷薬',form:'supply',price:18,restore:'hp',amount:30},
+  horn:{name:'鼓舞の角笛',form:'supply',price:24,restore:'morale',amount:15},
+  amber:treasure('琥珀の首飾り',60,'defense',4,{gold:2}),
+  jade:treasure('翡翠の杯',80,'magic',6,{religion:2,culture:1}),
+  crown:treasure('星銀の冠',100,'melee',6,{culture:2,gold:2}),
   tapestry:exhibit('豊穣の織物','art',{culture:1},arts,34),
   copy:exhibit('街道図の写本','book',{science:1},study,36),
   icon:exhibit('巡礼の聖像','relic',{religion:2},holy,30),
@@ -44,6 +59,7 @@ for(const [i,[stat,amount,output]] of relicEffects.entries()){
   const name=depths[i][2];
   items['relic'+(i+1)]=rare({...exhibit(name,'relic',output,[...holy,'文化区','遺物研究所']),stat,amount},'蛍石の迷宮 第'+(i+1)+'層から搬出');
 }
+export const supplyText=d=>(d.restore==='hp'?'本人のHP':'部隊の士気')+'を最大'+d.amount+'回復';
 export const stats={melee:'近接',ranged:'遠隔',defense:'防御',magic:'攻撃魔法',science:'科学',religion:'信仰',mana:'魔力',gold:'金',production:'生産',culture:'文化',food:'食料'};
 export const describe=values=>Object.entries(values).map(([k,v])=>stats[k]+'＋'+v).join('・');
 export const unitSlot=(id,index)=>'unit/'+id+'/'+index;
@@ -105,6 +121,11 @@ export function affinity(kind,h) {
   if(h.vault)return dormant('倉庫で保管');
   const d=items[kind],u=h.unit;
   if(u){
+    if(d.form==='supply'){
+      if(d.restore==='hp'&&u.scaleClass==='construct')return dormant('兵器や艦船は傷薬を使えません');
+      if(d.restore==='morale'&&!u.partyId)return dormant('部隊への編入後に使えます');
+      return {allowed:true,active:true,text:'使用時に'+supplyText(d)};
+    }
     if(d.form==='art')return denied('大型作品は施設専用です');
     if(kind==='collar'&&u.typeId!=='狩猟犬')return denied('狩猟犬だけが装着できます');
     if(d.form==='gear'&&kind!=='collar'&&(u.typeId==='狩猟犬'||u.typeId==='settler'))return denied('このユニットは武具を扱えません');
@@ -116,7 +137,7 @@ export function affinity(kind,h) {
     if(d.stat==='melee'&&Object.hasOwn(vessels,u.typeId))return dormant('艦船は近接攻撃できません');
     return {allowed:true,active:true,text:stats[d.stat]+'＋'+d.amount};
   }
-  if(!d.output)return denied('武具は施設に配置できません');
+  if(!d.output)return denied('武具や消耗品は施設に配置できません');
   if(h.name==='walls'||h.name==='城壁')return denied('城壁には展示できません');
   if(!d.venues.includes(h.name))return dormant('保管のみ。展示先は'+d.venues.map(x=>({monument:'モニュメント',library:'図書館'})[x]??x).filter((x,i,a)=>a.indexOf(x)===i).join('・'));
   return {allowed:true,active:true,text:describe(d.output)};
@@ -143,6 +164,40 @@ export function placement(s,id,pieceId,destination) {
   }
   return verdict;
 }
+// Sale and use act on a single existing piece. The UI and the command
+// resolve the same price, target and actual recovery from current state.
+export function salePrice(piece) {
+  const d=items[piece.kind];
+  if(d.unique)return 0;
+  if(d.sale)return d.sale;
+  const fraction=d.life?piece.remaining/d.life:1;
+  return Math.floor(d.price*fraction/2);
+}
+export function previewUse(s,id,piece) {
+  if(!piece||piece.ownerId!==id||items[piece.kind].form!=='supply')return denied('自国の消耗品を選んでください');
+  const h=holder(s,piece.slot),u=h?.unit;
+  if(u?.ownerId!==id)return denied('生存中の自軍ユニットに持たせてください');
+  const fit=affinity(piece.kind,h);
+  if(!fit.active)return denied(fit.reason);
+  const party=s.parties[u.partyId];
+  if(party?.restOrder)return denied('休養が終わると使えます');
+  if(party?.deployment==='returning')return denied('地上に復帰すると使えます');
+  if(party?.deployment==='dungeon'){
+    const run=developmentOf(s,id)?.dungeon?.runs?.[party.id];
+    if(!run||run.encounter?.kind==='stranded')return denied('遭難中は使えません');
+  }
+  const d=items[piece.kind],hp=d.restore==='hp';
+  if(!hp&&party?.ownerId!==id)return denied('所属部隊がありません');
+  const before=hp?u.currentHp:party.morale;
+  const after=Math.min(hp?u.maxHp:100,before+d.amount);
+  const label=hp?'HP':'部隊の士気';
+  if(after<=before)return denied(label+'はすでに最大です');
+  return {allowed:true,unitId:u.id,partyId:u.partyId,after,recovered:after-before,text:label+' '+before+' → '+after};
+}
+function removePiece(inv,piece) {
+  delete inv.pieces[piece.id];
+  indices.delete(inv);
+}
 export function manageItem(s,{type,playerId:id,payload:p},events) {
   const inv=s.inventory;
   if(!inv)return 'この記録にはアイテムがありません';
@@ -152,6 +207,31 @@ export function manageItem(s,{type,playerId:id,payload:p},events) {
     if(k.stockpiles.gold<d.price)return '金が足りません';
     k.stockpiles.gold-=d.price;
     grant(s,id,p.kind,events,'購入');
+    updateDerivedCapabilities(k,s);
+    return;
+  }
+  if(type==='SellItem'||type==='UseItem'){
+    const piece=Object.hasOwn(inv.pieces,p.pieceId)&&inv.pieces[p.pieceId];
+    if(!piece||piece.ownerId!==id)return '自国の所持品を選んでください';
+    const event={kingdomId:id,pieceId:piece.id,kind:piece.kind};
+    if(type==='SellItem'){
+      if(piece.slot!==vault)return '先に倉庫に戻してください';
+      const gold=salePrice(piece);
+      if(!gold)return 'ユニーク品は売却できません';
+      const k=s.kingdoms[id];
+      k.stockpiles.gold+=gold;
+      updateDerivedCapabilities(k,s);
+      events.push({...event,type:'ItemSold',gold});
+    }else{
+      const use=previewUse(s,id,piece);
+      if(!use.allowed)return use.reason;
+      const u=s.units[use.unitId],stat=items[piece.kind].restore;
+      if(stat==='hp')u.hp=u.currentHp=use.after;
+      else s.parties[use.partyId].morale=use.after;
+      events.push({...event,type:'ItemUsed',unitId:u.id,partyId:u.partyId,stat,recovered:use.recovered});
+    }
+    removePiece(inv,piece);
+    inv.last[id]=s.currentTurn;
     return;
   }
   const v=placement(s,id,p.pieceId,p.destination);
@@ -207,7 +287,7 @@ export function wear(s,units,stat,events) {
   for(const u of units)for(const piece of equipped(s,u)){
     if(!piece.remaining||items[piece.kind].stat!==stat)continue;
     if(--piece.remaining===0){
-      delete s.inventory.pieces[piece.id];indices.delete(s.inventory);
+      removePiece(s.inventory,piece);
       events.push({type:'ItemBroken',kingdomId:u.ownerId,kind:piece.kind,unitId:u.id});
     }
   }

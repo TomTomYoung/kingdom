@@ -131,3 +131,15 @@ main.hud-stage { display: block; position: relative; min-width: 0; min-height: 0
 #items-panel .inv-action { background:#e0c689; color:#1f271d; font-weight:bold; border-color:#f2d69c; }
 #items-panel .inv-action:hover:enabled { background:#f3db9b; }
 #items-panel .inv-log summary { cursor:pointer; color:#e8cf98; }
+#items-panel .inv-tabs button { padding:7px 3px; font-size:13px; white-space:nowrap; }
+#items-panel .inv-tabs [data-tab] { flex:1 0 auto; }
+#items-panel .inv-head { flex-wrap:wrap; }
+#items-panel .inv-choices { display:flex; gap:7px; flex-wrap:wrap; }
+#items-panel .inv-choices button { flex:1; }
+#items-panel .inv-choices small { width:100%; color:#ffd799; }
+#items-panel [data-sell] { background:#302b1d; color:#ffdb98; border-color:#836b41; }
+#items-panel .jewel svg { stroke:currentColor; }
+#items-panel .amber { color:#ffbf78; }
+#items-panel .jade { color:#91e8bd; }
+#items-panel .crown { color:#cbd9ff; }
+#items-panel .inv-diff { color:#f5dc9b; font-size:13px; font-variant-numeric:tabular-nums; }

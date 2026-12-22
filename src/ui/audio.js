@@ -59,6 +59,9 @@ export function soundForResult(result, command, listener = command.playerId) {
   if(end) return end.outcome==='draw'?'se-draw':end.winnerId===listener?'se-victory':'se-defeat';
   const fallen=find('PartyDefeated');
   if(fallen) return result.state?.parties?.[fallen.partyId]?.ownerId===listener?'se-loss':'se-defeated';
+  if(own('ItemUsed'))return 'se-recovery';
+  if(own('ItemSold')||command.type==='BuyItem')return 'se-purchase';
+  if(find('FrontierAssault')?.treasureId)return 'se-treasure';
   if (find('FrontierAssault')) return find('FrontierAssault').hp?'se-melee':'se-breach';
   if (own('FrontierRaided')) return 'se-distress';
   const ability=find('AbilityUsed');
