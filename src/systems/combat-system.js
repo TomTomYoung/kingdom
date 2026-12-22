@@ -1,3 +1,4 @@
+import { itemBonus, wear } from '../systems/items.js';
 import { faithBonus } from '../systems/faith.js';
 import { atSea, transported } from '../core/naval-data.js';
 import { revised } from './council.js';
@@ -16,7 +17,7 @@ export function partyCombatProfile(state, party, kind = 'melee', distance = 1, d
   const units = participatingUnits(state, party, kind, distance, definition);
   if (!units.length) return { units, strength: 0 };
   const property = kind === 'defense' ? 'defenseStrength' : `${kind}Strength`;
-  const base = units.reduce((sum, unit) => sum + (unit[property] ?? 0), 0) / units.length;
+  const base = units.reduce((sum, unit) => sum + (unit[property] ?? 0) + itemBonus(state,unit,kind), 0) / units.length;
   const cohesion = 0.5 + party.cohesion / 200;
   const strength = base * cohesion + faithBonus(state,party.ownerId,kind);
   if (!revised(state)) return { units, strength, cohesion };
@@ -81,6 +82,7 @@ function strike(state, sourceParty, targetParty, kind, events, counter = false, 
   if (!participatingUnits(state, sourceParty, kind, distance, definition).length) return null;
   const metadata = { attackerPartyId: sourceParty.id, defenderPartyId: targetParty.id, attackType: kind, attackId: definition.id, attackName: definition.name, counter };
   const rawDamage = damageRoll(state, partyCombatStrength(state, sourceParty, kind, distance, definition)+(sourceParty.levy?.rival===targetParty.ownerId ? 6 : 0), partyCombatStrength(state, targetParty, 'defense'));
+  wear(state,participatingUnits(state,sourceParty,kind,distance,definition),kind,events);
   for (const taunter of targeting.taunts) events.push({ type: 'CombatTaunt', ...metadata, tauntUnitId: taunter.id, targetUnitId: targeting.primary.id });
   let targets = targeting.targets;
   if (definition.targeting === 'unit-or-slot' && !hitRoll(state, targeting.hitChance)) {
@@ -151,7 +153,7 @@ export function previewPartyAttack(state, attackerId, defenderId, attackType = '
   const guards = new Set(), intercepts = new Set(); let counters = 0, simulations = 0;
   const hits = targeting.hitChance <= 0 ? [false] : targeting.hitChance >= 1 ? [true] : [false, true];
   for (let raw = minimum; raw <= maximum; raw++) for (const hit of hits) for (const factor of [RULESET.combat.randomMinimum, RULESET.combat.randomMaximum]) {
-    const clone = { crown: state.crown, world: state.world, phase: state.phase, activePlayerId: state.activePlayerId, units: structuredClone(state.units), parties: structuredClone(state.parties), rng: {} }, events = [];
+    const clone = { crown:state.crown, world:state.world, phase:state.phase, activePlayerId:state.activePlayerId, kingdoms:state.kingdoms, faith:state.faith, viewer:state.viewer, inventory:structuredClone(state.inventory), units: structuredClone(state.units), parties: structuredClone(state.parties), rng: {} }, events = [];
     let first = true;
     resolvePartyAttack(clone, clone.parties[attackerId], clone.parties[defenderId], attackType, events, (_state, a, d) => { if (first) { first = false; return raw; } return boundedDamage(a, d, factor); }, options, () => hit);
     simulations++; if (events.some(event => event.counter)) counters++;

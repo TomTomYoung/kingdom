@@ -1,3 +1,4 @@
+import { itemOrder } from './item-ai.js';
 import { faithOrder } from './faith-ai.js';
 import { rewardOptions, sightRadius, vision } from '../systems/exploration.js';
 import { navalOrder } from './naval-ai.js';
@@ -109,6 +110,8 @@ export class AIController {
     if(state.unified){
       const faith=faithOrder(state,id);
       if(faith)return faith;
+      const item=itemOrder(state,id);
+      if(item)return item;
       const development=developmentOrder(state,id);
       if (development) return development;
       const fleet=navalOrder(state,id);

@@ -1,3 +1,4 @@
+import { itemBonus } from '../systems/items.js';
 import { faithBonus } from '../systems/faith.js';
 import { FORMATION_COLUMNS, isActiveUnit } from '../models/party.js';
 import { RULESET } from '../core/ruleset.js';
@@ -6,7 +7,7 @@ import { allocatePatternDamage } from './damage-grid.js';
 import { applyPartyDamage, boundedDamage, rollDamage, rollHit } from './combat-system.js';
 import { magicDamage } from './damage-mitigation.js';
 
-const power = (state,{ caster, party }) => caster.magicStrength * (0.5 + party.cohesion / 200) + faithBonus(state,party.ownerId,'magic');
+const power = (state,{ caster, party }) => (caster.magicStrength+itemBonus(state,caster,'magic')) * (0.5 + party.cohesion / 200) + faithBonus(state,party.ownerId,'magic');
 // A row spell is anchored to one living Unit. The selected Unit is primary;
 // remaining row slots are fixed left-to-right before any Guard or HP changes.
 export function magicTargeting(state, checked) {

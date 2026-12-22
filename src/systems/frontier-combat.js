@@ -1,3 +1,4 @@
+import { bestStrike, itemBonus, wear, bounty, items } from '../systems/items.js';
 import { faithBonus } from '../systems/faith.js';
 import { settleEncounter } from './travelers.js';
 import { hasDog } from './exploration.js';
@@ -14,6 +15,9 @@ export const wardCost=6;
 
 // A sortie attacks one adjacent position. Compute both sides' losses here,
 // so the preview uses exactly the same participants, rounding and armour.
+function strongest(s,p,u) {
+  return bestStrike(s,u,{melee:faithBonus(s,p.ownerId,'melee'),ranged:faithBonus(s,p.ownerId,'ranged'),magic:faithBonus(s,p.ownerId,'magic')});
+}
 export function forecastAssault(s,p,key,ward=false,shortcut=false) {
   const target=frontierTarget(s,key,p?.ownerId);
   const fail=reason=>({reason,target});
@@ -32,8 +36,7 @@ export function forecastAssault(s,p,key,ward=false,shortcut=false) {
   const forged=hasWonder(s,p.ownerId,'forge');
   const extra=forged ? (knownSite(s,p.ownerId,'dragon')?2:1) : 0;
   const frost=ward && s.realms && knownSite(s,p.ownerId,'frost');
-  const power=army.reduce((n,u)=>n+Math.max(u.meleeStrength+faithBonus(s,p.ownerId,'melee'),
-    u.rangedStrength+faithBonus(s,p.ownerId,'ranged'),u.magicStrength+faithBonus(s,p.ownerId,'magic'))*
+  const power=army.reduce((n,u)=>n+strongest(s,p,u).value*
     (.5+.5*u.currentHp/u.maxHp)*(u===army[0]?1+extra:1),0);
   const guided=!!p.levy?.guide || hasWonder(s,p.ownerId,'base') || s.realms?.effects?.[p.ownerId]?.guide>=s.currentTurn ||
     s.realms?.sites[p.levy?.tileKey]?.id==='abyss' || army.some(u=>["洞窟案内人","測量士","遺跡調査員"].includes(u.typeId));
@@ -41,7 +44,7 @@ export function forecastAssault(s,p,key,ward=false,shortcut=false) {
   const strike=Math.max(1,Math.round(power*multiplier*(target.kind==='roamer'&&hasDog(s,p)?1.5:1)));
   const force=target.total ? (s.chronicle?25:13)+target.stage*3 : target.force??7+target.era*2;
   const hits=army.map(unit=>{
-    const raw=Math.max(1,Math.round((force-(unit.defenseStrength+faithBonus(s,p.ownerId,'defense')-15)*.45)*(ward ? (frost ? .4 : .5) : 1)*(shortcut && !guided ? 1.6 : 1)));
+    const raw=Math.max(1,Math.round((force-(unit.defenseStrength+itemBonus(s,unit,'defense')+faithBonus(s,p.ownerId,'defense')-15)*.45)*(ward ? (frost ? .4 : .5) : 1)*(shortcut && !guided ? 1.6 : 1)));
     return {unit,raw,loss:Math.min(unit.currentHp,physicalDamage(raw,unit))};
   });
   const loss=hits.reduce((n,h)=>n+h.loss,0);
@@ -62,6 +65,7 @@ export function resolveAssault(s,{partyId,tileKey,ward,shortcut=false},events) {
   p.attacksRemaining=0;
   p.movementRemaining=0;
   p.activationState='ended';
+  for(const {unit} of hits)wear(s,[unit],strongest(s,p,unit).stat,events);
   const allocations=new Map(hits.map(({unit,raw})=>[unit.id,{unit,amount:raw,roles:new Set(['area'])}]));
   applyPartyDamage(s,p,hits[0].unit,allocations,hits.reduce((n,h)=>n+h.raw,0),events,
     {defenderPartyId:p.id,attackType:'frontier',attackName:target.enemy,sourceKey:tileKey});
@@ -76,6 +80,8 @@ export function resolveAssault(s,{partyId,tileKey,ward,shortcut=false},events) {
     if (stage===stages.length) f.siege.winnerId=k.id;
   } else if (target.role) {
     settleEncounter(s,target,hp,k,event);
+    const loot=!hp&&bounty(s,k.id,target.role,events);
+    if(loot)event.lootName=items[loot.kind].name;
   } else {
     if (hp) f.foes.find(x=>x.id===target.id).hp=hp;
     else {

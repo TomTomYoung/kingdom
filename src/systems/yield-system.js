@@ -1,3 +1,4 @@
+import { displayIncome, hall } from '../systems/items.js';
 import { faithBuildings, faithIncome } from '../systems/faith.js';
 import { fallsProduction } from './realm-effects.js';
 import { developmentContext, planWorkers, policyFor } from './city-development.js';
@@ -11,6 +12,7 @@ const center = { food: 2, production: 1, gold: 2, science: 1, culture: 1 };
 
 function fixedIncome(state, city) {
   const base = { ...emptyYields(), ...center };
+  for(const [k,v] of Object.entries(displayIncome(state,city,hall)))base[k]+=v;
   const buildings = city.buildings.map(buildingId => {
     const yields = buildingYields(state, city, buildingId);
     for (const stat of YIELDS) base[stat] += yields[stat];
@@ -55,6 +57,7 @@ export function adjacency(state, id, key) {
 
 function buildingYields(state,city,id) {
   const yields = id === 'monument' ? { ...emptyYields(), culture: 2 } : { ...emptyYields(), ...allItems[id].yields };
+  for(const [k,v] of Object.entries(displayIncome(state,city,id)))yields[k]+=v;
   if(state.faith&&faithBuildings.includes(id))yields.religion+=1;
   const key=developmentOf(state,city.ownerId)?.sites[city.id]?.[id];
   if (key) for (const [stat,bonus] of Object.entries(adjacency(state,id,key))) yields[stat]+=bonus;
@@ -77,11 +80,11 @@ function computeYields(state, city, context) {
     for (const stat of YIELDS) total[stat] += yields[stat];
     return { tileKey: key, terrainId: tile.terrainId, yields };
   });
-  const modifiers = {};
+  const modifiers = displayIncome(state,city,hall);
   YIELDS.forEach((name) => {
     const before = total[name];
     total[name] = Math.max(0, before + (city.yieldModifiers?.[name] ?? 0));
-    if (Object.hasOwn(city.yieldModifiers ?? {}, name)) modifiers[name] = total[name] - before;
+    if (Object.hasOwn(city.yieldModifiers ?? {}, name)) modifiers[name] = (modifiers[name]??0)+total[name] - before;
   });
   for(const [key,value] of Object.entries(faithIncome(state,city))){
     const delta=Math.max(-total[key],value);

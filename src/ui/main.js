@@ -1,3 +1,4 @@
+import { newBag, renderItems } from './items-panel.js';
 import { renderFaith, fieldInfo } from './faith-panel.js';
 import { playerView, personalEvent, renderDiscovery, newsText } from './discovery-view.js';
 import { maritimePanel } from './maritime-panel.js';
@@ -224,7 +225,14 @@ guideButton.onclick = () => openGuide(state.world.tiles[selectedTileKey], state.
 $('#toggle-yields').after(guideButton);
 installYieldControls(storage,()=>{ updateHover(); drawMap(); },!state.unified);
 const effects = new MapEffects($('#effects'), map.camera);
+const bag=newBag();
+function openItems(place,uid){
+  Object.assign(bag,newBag(),{place,uid,cid:currentCity()?.id});
+  hud.open('items');
+}
+$('#city-items').onclick=()=>openItems('facility');
 const inspection = new InspectionView($('#cell-content'), $('#unit-content'), assets, {
+  onItems:uid=>openItems('unit',uid),
   onMove: moveTo, onParty: selectParty, onDetails: openPartyDetails, onUnit: selectUnit, onCreate: createParty,
   onPurchase: (key) => { const city = currentCity(); if (city) run(controller.purchaseTile(state, city.id, key), `セルをGold ${tilePurchaseCost(state, city, state.world.tiles[key])}で購入しました`); },
   onFocus: (key) => map.focus(key),
@@ -322,6 +330,8 @@ function openTurnTask(task, action) {
 }
 
 const hud = new HudShell({ onLeave: () => audio.stopPreview(), onView: view => {
+  if(view==='items'&&document.activeElement===$('#items-open'))
+    Object.assign(bag,newBag(),{uid:selectedUnitId,cid:currentCity()?.id});
   if (view==='research' && state.chronicle) chroniclePanel.render(state,currentCity());
   if (['city', 'production', 'bombardment'].includes(view)) contextKind = 'city';
   if (view==='frontier' && state.frontier) {
@@ -925,6 +935,8 @@ function render() {
     run(setPolicy(controller.playerId, state.currentTurn, key, controller.nextId(state)), '国是を「' + policies[key].name + '」に定めました。');
   });
   const continent=state.scenarioId==='continent';
+  $('#items-open').hidden=$('#city-items').hidden=$('#hud-view-select [value="items"]').hidden=!state.inventory;
+  $('#items-open').title='所持品をユニット・施設に配置';
   $('#faith-open').hidden=$('#hud-view-select [value="faith"]').hidden=!state.faith;
   $('#discovery-open').hidden=$('#hud-view-select [value="discovery"]').hidden=!state.exploration;
   $('#discovery-open').textContent=state.exploration?.pending?'選択！':'探索';
@@ -1021,6 +1033,13 @@ function renderHunt() {
   });
 }
 function renderHud() {
+  if(hud.view==='items')renderItems($('#items-panel'),state,bag,{
+    enabled:canAct()&&!state.exploration?.pending,
+    issue:(type,payload,notice)=>{
+      const r=run(command(type,controller.playerId,state.currentTurn,payload,controller.nextId(state)),notice);
+      if(r.ok&&type==='PlaceItem')$('#hud-drawer-body').scrollTop=0;
+    }
+  });
   if(hud.view==='faith')renderFaith($('#faith-panel'),state,{
     canAct:canAct(),showing:viewPicker.value==='beliefs',
     issue:(type,payload,notice)=>run(command(type,controller.playerId,state.currentTurn,payload,controller.nextId(state)),notice),
@@ -1111,7 +1130,7 @@ function renderHud() {
     if (hint) hint.hidden = !empty;
   }
   const log = $('#hud-event-log'); log.replaceChildren();
-  const names = { FoundFaith:'宗教創始',PatronFaith:'国教変更',SpreadFaith:'布教',ChooseGift:'小屋の報酬', RealmAction:'特別行動', FreeCity:'自由都市', Wonder:'世界遺産', AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
+  const names = { BuyItem:'アイテム購入', PlaceItem:'アイテム配置', FoundFaith:'宗教創始',PatronFaith:'国教変更',SpreadFaith:'布教',ChooseGift:'小屋の報酬', RealmAction:'特別行動', FreeCity:'自由都市', Wonder:'世界遺産', AssaultFrontier:'討伐', Expedition:'迷宮遠征', Study:'研究計画', StartDistrict:'区画着工', AdvanceChronicle:'一括進行', SetPolicy: '国是変更', IssueEdict: '王令発動', StartTurn: '手番開始', SetFormation: '配置変更', SetGuardOrder: '護衛設定', PurchaseTile: '領土購入', RemoveCasualties: '戦闘不能者の離脱', MoveParty: '移動', AttackParty: '攻撃', AttackCity: '攻城', BombardParty: '都市砲撃', CaptureCity: '都市占領', FoundCity: '都市建設', SetCityProduction: '生産設定', PurchaseCityItem: '購入', SelectResearch: '研究選択', UseAbility: '能力', RestParty: '休養', SkipTurnAction: 'スキップ', ResumeTurnAction: 'スキップ取消', EndTurn: '手番終了', CreateParty: '部隊編成', ReinforceParty: '補充', MergeParties: '合流', SplitParty: '分割' };
   for (const command of state.commandLog.filter(c=>!state.viewer||c.playerId===state.viewer).slice(-40).reverse()) {
     const li = document.createElement('li'); li.textContent = `T${command.turn} ${state.kingdoms[command.playerId]?.name ?? command.playerId} · ${names[command.type] ?? command.type}`;
     if (command.type==='FreeCity' && state.realms?.sites[command.payload.tileKey])

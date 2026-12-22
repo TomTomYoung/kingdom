@@ -32,6 +32,12 @@ export function playerView(s,id=s.turnOrder[0]) {
   const exploration={...x,huts:book.huts,roamers:x.roamers.filter(inSight),camps:x.camps.filter(inSight)};
   const frontier={...s.frontier,foes:s.frontier.foes.filter(inSight),strength:resistance(s,id)};
   const view={...s,world:{...s.world,tiles},kingdoms,units,cities,parties,realms,frontier,exploration,book,visible,viewer:id};
+  if(s.inventory){
+    const pieces=subset(s.inventory.pieces,p=>p.ownerId===id||
+      p.slot.startsWith('unit/')&&units[p.slot.split('/')[1]]||
+      p.slot.startsWith('facility/')&&cities[p.slot.split('/')[1]]);
+    view.inventory={version:1,pieces,last:{[id]:s.inventory.last[id]}};
+  }
   if(s.faith) {
     const f=s.faith,n=f.nations[id];
     const communities=subset(f.communities,(_,cid)=>cities[cid]);
@@ -55,7 +61,7 @@ export function newsText(e) {
   if(e.type==='HutReward')return e.kind+'　'+e.detail;
   if(e.type==='RatRaid')return e.guard?'狩猟犬がネズミを追い払った':'ネズミの食害　食料 −'+e.loss;
   if(e.type==='TravelerAttack')return e.enemy+'の襲撃　第'+e.partyId.slice(6)+'隊に計'+e.damage+'の損害';
-  if(e.treasure)return '盗賊の宝「'+e.treasure+'」を換金　金＋'+e.gold;
+  if(e.treasure)return '盗賊の宝「'+e.treasure+'」を換金　金＋'+e.gold+(e.lootName?'　入手 '+e.lootName:'');
 }
 function node(tag,text='',cls='') {
   const el=document.createElement(tag);

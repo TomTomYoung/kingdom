@@ -107,3 +107,27 @@ main.hud-stage { display: block; position: relative; min-width: 0; min-height: 0
 #faith-panel button:enabled { color:#201e13; background:#e2c682; border-color:#f3dea4; font-weight:bold; }
 #faith-panel button:enabled:hover { background:#f8dda2; }
 .faith-bar { display:flex; height:8px; overflow:hidden; background:#445450; border-radius:4px; }
+
+#items-panel { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; font-size:14px; line-height:1.55; color:#e4ebe4; }
+#items-panel :is(button,select) { padding:7px; border:1px solid #526b61; background:#213931; color:#e8eee3; border-radius:6px; font:inherit; min-width:0; }
+#items-panel select { width:100%; }
+#items-panel button:hover:enabled { border-color:#d9c18e; }
+#items-panel button[aria-pressed=true] { background:#374c41; border-color:#efd595; box-shadow:inset 0 0 0 1px #efd595; color:#ffe3a2; }
+#items-panel :is(.inv-tabs,.inv-slots) { display:flex; gap:6px; }
+#items-panel :is(.inv-tabs,.inv-slots) button { flex:1; }
+#items-panel :is(.inv-log,.inv-place,.inv-row) { padding:12px; border:1px solid #40594f; border-radius:9px; background:#132923; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+#items-panel .inv-place { background:linear-gradient(145deg,#23443b,#132624); gap:10px; }
+#items-panel .inv-head { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#f1dca3; }
+#items-panel .inv-head select { width:auto; font-size:13px; }
+#items-panel small,.inv-note { color:#afc9bc; font-size:12px; display:block; margin:0; }
+#items-panel .inv-slot { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:116px; font-size:13px; gap:3px; overflow-wrap:anywhere; padding:7px 3px; background:#142820; }
+#items-panel .inv-info { display:grid; grid-template-columns:36px 1fr; align-items:center; column-gap:10px; }
+#items-panel svg { width:27px; height:27px; stroke:#b4dccb; stroke-width:1.7; fill:none; stroke-linejoin:round; stroke-linecap:round; }
+#items-panel .inv-info svg { grid-row:span 2; width:32px; height:32px; }
+#items-panel .rare svg { stroke:#ffd781; }
+#items-panel .rare strong { color:#ffd781; }
+#items-panel .inv-ok { color:#aae4c1; }
+#items-panel .inv-warn { color:#f1bc90; }
+#items-panel .inv-action { background:#e0c689; color:#1f271d; font-weight:bold; border-color:#f2d69c; }
+#items-panel .inv-action:hover:enabled { background:#f3db9b; }
+#items-panel .inv-log summary { cursor:pointer; color:#e8cf98; }

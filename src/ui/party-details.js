@@ -1,3 +1,4 @@
+import { equipped, affinity, items } from '../systems/items.js';
 import { militaryFaith, ofFaith } from '../systems/faith.js';
 import { bonuses } from './faith-panel.js';
 import { landName } from '../world/land.js';
@@ -128,6 +129,10 @@ function effectsPanel(state, party, summary, terrain) {
   if (!summary.active) {
     effect('敗北', '有効な補正なし');
     return panel;
+  }
+  for(const {unit} of members)for(const o of equipped(state,unit)){
+    const v=affinity(o.kind,{unit});
+    effect(items[o.kind].name,unitName(unit)+' #'+unit.id.split('-').at(-1)+'　'+v.text+(o.remaining?'　残り'+o.remaining+'回':''),'pd-plus');
   }
   const d=ofFaith(state,militaryFaith(state,party.ownerId));
   if(d)effect('国教・'+d.name,bonuses(d.army));

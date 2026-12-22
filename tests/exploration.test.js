@@ -145,6 +145,7 @@ test('thieves block entry and always pay one named treasure on defeat',()=>{
   const end=send(s,'AssaultFrontier',{partyId:pid,tileKey:key,ward:false});
   const event=end.eventLog.find(e=>e.type==='FrontierAssault');
   assert.ok(event.treasure&&event.gold>=60);
+  assert.equal(Object.values(end.inventory.pieces).filter(x=>x.kind==='dagger'&&x.ownerId===id).length,1);
   assert.equal(end.kingdoms[id].stockpiles.gold,s.kingdoms[id].stockpiles.gold+event.gold);
   assert.ok(!frontierTarget(end,key));
   assert.deepEqual(reload(end),end);

@@ -1,3 +1,4 @@
+import { unitSlots, unitSlot, atSlot, affinity, items, itemBonus } from '../systems/items.js';
 import { researched } from '../systems/maritime.js';
 import { landPreview } from './land-art.js';
 import { openGuide } from './field-guide.js';
@@ -115,11 +116,21 @@ export class InspectionView {
     face.className = 'guide-link'; face.setAttribute('aria-label','この兵種を図鑑で見る');
     face.append(this.assets.icon('unit-'+unit.typeId, 'unit-art'));
     title.append(face, node('div', `${unitName(unit)} · ${unit.id}`+(unit.level?' Lv.'+unit.level:''))); this.unitRoot.append(title);
+    if(state.inventory&&isActiveUnit(unit)){
+      const entries=Array.from({length:unitSlots},(_,n)=>{
+        const piece=atSlot(state,unitSlot(unit.id,n));
+        if(!piece)return ['枠 '+(n+1),'空き'];
+        const d=items[piece.kind],v=affinity(piece.kind,{unit});
+        return ['枠 '+(n+1),d.name+'　'+(v.active?v.text:'効果なし')+(d.life?'　耐久 '+piece.remaining+'/'+d.life:'')];
+      });
+      this.unitRoot.append(facts(entries));
+      if(unit.ownerId===playerId)this.unitRoot.append(button('アイテムを配置',()=>this.callbacks.onItems(unit.id)));
+    }
     const slot = unitParty && Object.entries(unitParty.formation).find(([, id]) => id === unit.id)?.[0];
     this.unitRoot.append(facts([
       ['状態', stateLabels[unit.status] ?? unit.status], ['HP', `${unit.currentHp} / ${unit.maxHp}`], ['所属国', state.kingdoms[unit.ownerId]?.name ?? unit.ownerId],
       ['所属部隊', unitParty ? `${partyName(unitParty)}${occupiesMapTile(unitParty) ? '' : ' · 敗北記録（占有なし）'}` : isActiveUnit(unit) ? '未編成・待機中' : '離脱済み・戦闘不能の記録'], ['位置', unit.location], ['配置', slotLabel(slot) ?? 'なし'], ['指揮者', unitParty?.leaderUnitId === unit.id ? 'このUnit' : unitParty?.leaderUnitId ?? 'なし'],
-      ['近接 / 遠隔', `${unit.meleeStrength} / ${unit.rangedStrength}`], ['防御 / 装甲', `${unit.defenseStrength} / ${unit.armor}`], ['魔法戦闘力 / 抵抗', `${unit.magicStrength} / ${unit.resistance}`], ['射程', unit.range], ['護衛容量', `${unit.guardCapacityRemaining} / ${unit.guardCapacityMax}`], ['肩代わり率', `${Math.round(unit.guardRate * 100)}%`],
+      ['近接 / 遠隔', `${unit.meleeStrength+itemBonus(state,unit,'melee')} / ${unit.rangedStrength+itemBonus(state,unit,'ranged')}`], ['防御 / 装甲', `${unit.defenseStrength+itemBonus(state,unit,'defense')} / ${unit.armor}`], ['魔法戦闘力 / 抵抗', `${unit.magicStrength+itemBonus(state,unit,'magic')} / ${unit.resistance}`], ['射程', unit.range], ['護衛容量', `${unit.guardCapacityRemaining} / ${unit.guardCapacityMax}`], ['肩代わり率', `${Math.round(unit.guardRate * 100)}%`],
       ['命中 / 回避', `${Math.round((unit.accuracy ?? 1) * 100)}% / ${Math.round((unit.evasion ?? 0) * 100)}%`], ['挑発 / 遮蔽', `${Math.round((unit.tauntStrength ?? 0) * 100)}% / ${Math.round((unit.coverPower ?? 0) * 100)}%`],
     ]));
     if (unitParty) {

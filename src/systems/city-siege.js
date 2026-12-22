@@ -1,3 +1,4 @@
+import { wear } from '../systems/items.js';
 import { atSea, transported } from '../core/naval-data.js';
 import { canCityCounterattack, resolveCityCounterattack } from './city-retaliation.js';
 import { RULESET } from '../core/ruleset.js';
@@ -46,6 +47,7 @@ export function resolveCityAttack(state, playerId, partyId, cityId, attackType, 
   const valid = validateCityAttack(state, playerId, partyId, cityId, attackType); if (!valid.ok) return valid;
   const party = state.parties[partyId], city = state.cities[cityId], multiplier = siegeMultiplier(city, attackType, valid.units)*(party.levy?.rival===city.ownerId?1.5:1);
   const rawDamage = damageRoll(state, partyCombatStrength(state, party, attackType, valid.distance), RULESET.cityDefense.strength);
+  wear(state,valid.units,attackType,events);
   const { wallDamage, cityDamage } = damageParts(city, rawDamage, multiplier);
   city.defense.wallHp -= wallDamage; city.defense.hp -= cityDamage; city.defense.lastDamagedTurn = state.currentTurn;
   party.attacksRemaining = 0; party.movementRemaining = 0; party.hasAttacked = true; party.activationState = 'ended';
