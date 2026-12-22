@@ -50,7 +50,15 @@ try {
   base.cities['city-1'].production = { currentItemId: 'warrior', queue: ['archer', 'warrior'], progressByItem: { warrior: 7, archer: 3, monument: 9 } };
   await load(base); assert.deepEqual(await rows(), ['warrior', 'archer', 'warrior']);
   assert.match(await page.locator('#production-queue').innerText(), /保持中の進捗.*モニュメント 9\/20/);
-  await edit(); await add('monument'); await click('[data-queue-index="3"] [data-queue-action="up"]');
+  await edit();
+  await select('#production-queue-item','archer');
+  assert.match(await page.locator('#production-queue-item-effect').innerText(),/遠隔 22.*射程 2/);
+  await select('#production-queue-item','monument');
+  assert.match(await page.locator('#production-queue-item-effect').innerText(),/文化＋2/);
+  assert.deepEqual(await rows(),['warrior','archer','warrior']);
+  await click('#production-queue-add');
+  await click('[data-queue-index="3"] [data-queue-action="up"]');
+  assert.match(await page.locator('[data-queue-index="2"]').innerText(),/文化＋2/);
   assert.deepEqual(await rows(), ['warrior', 'archer', 'monument', 'warrior']);
   assert.deepEqual(await save(), base); await click('#production-queue-cancel');
   assert.deepEqual(await rows(), ['warrior', 'archer', 'warrior']); assert.deepEqual(await save(), base);

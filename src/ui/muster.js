@@ -1,3 +1,4 @@
+import { bindEffectPreview, productionEffect } from './production-effects.js';
 import { allItems, itemsFor, chronicleLock } from '../core/chronicle.js';
 import { productionForecast } from './production-queue.js';
 
@@ -30,6 +31,11 @@ export class MusterPanel {
     const {muster,readyGroups=[]}=city.production;
     const cityId=this.cityId=city.id;
     const redraw=()=>this.render(state,city,enabled);
+    const member=(i,type)=>{
+      const label=node('span',(i===0?'隊長　':'隊員　')+name(type));
+      label.append(node('small',productionEffect(state,city,type).summary));
+      return label;
+    };
     for (const group of readyGroups) root.append(node('p','空きマス待ち　'+group.map(name).join('・')+'　周囲3マスに空きができると出撃します。','hint'));
     if (muster) {
       this.types=[]; this.open=false;
@@ -38,7 +44,7 @@ export class MusterPanel {
       root.append(node('h3','部隊生産中　'+completed+' / '+types.length+'体完成'));
       for (const [i,type] of types.entries()) {
         const row=node('div',null,'muster-member');
-        row.append(node('span',(i===0?'隊長　':'隊員　')+name(type)),
+        row.append(member(i,type),
           node('strong',i<completed?'完成・待機':i===completed?'生産中　'+forecast[0].progress+' / '+forecast[0].cost:'予約'));
         root.append(row);
       }
@@ -57,17 +63,19 @@ export class MusterPanel {
     const choices=Object.values(itemsFor(state)).filter(i=>i.category==='unit' && !chronicleLock(state,city,i.itemId));
     const select=node('select');
     select.id='muster-type'; select.setAttribute('aria-label','部隊に加える兵種');
-    for (const i of choices) select.add(new Option(i.name+'（生産 '+i.productionCost+'）',i.itemId));
+    for (const i of choices) select.add(new Option(i.name+' · '+productionEffect(state,city,i.itemId).brief+' · 生産 '+i.productionCost,i.itemId));
     if (choices.some(c=>c.itemId===this.selected)) select.value=this.selected;
-    select.onchange=()=>{this.selected=select.value;};
+    const preview=bindEffectPreview(select,state,city,id=>{this.selected=id;});
     const picker=node('div',null,'muster-member');
-    picker.append(select,button('追加','muster-add',()=>{this.types.push(select.value);redraw();},this.types.length>=5 || !choices.length));
-    root.append(node('h3','部隊の編成　'+this.types.length+' / 5体'),picker);
+    const add=button('追加','muster-add',()=>{this.types.push(select.value);redraw();},this.types.length>=5 || !choices.length);
+    add.setAttribute('aria-describedby',preview.id);
+    picker.append(select,add);
+    root.append(node('h3','部隊の編成　'+this.types.length+' / 5体'),picker,preview);
     for (const [i,id] of this.types.entries()) {
       const row=node('div',null,'muster-member');
       const remove=button('外す','muster-remove-'+i,()=>{this.types.splice(i,1);redraw();});
       remove.setAttribute('aria-label',(i+1)+'体目の'+name(id)+'を外す');
-      row.append(node('span',(i===0?'隊長　':'隊員　')+name(id)),remove);
+      row.append(member(i,id),remove);
       root.append(row);
     }
     const eta=productionForecast(city,this.types,state).at(-1);

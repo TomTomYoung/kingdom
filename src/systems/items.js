@@ -92,8 +92,9 @@ export function enableItems(s) {
     for(const kind of ['sword','shield','arrows','staff','tapestry','icon'])grant(s,id,kind);
   }
 }
+export const buildingRewards=Object.freeze({monument:'dawn',library:'codex','図書館':'codex','劇場':'ballad','祭壇':'testament'});
 export function buildingReward(s,c,buildingId,events) {
-  const kind=({monument:'dawn',library:'codex','図書館':'codex','劇場':'ballad','祭壇':'testament'})[buildingId];
+  const kind=buildingRewards[buildingId];
   if(kind)grant(s,c.ownerId,kind,events,'建設');
 }
 export function bounty(s,id,role,events) {

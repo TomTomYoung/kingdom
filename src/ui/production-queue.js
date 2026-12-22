@@ -1,3 +1,4 @@
+import { bindEffectPreview, productionEffect, renderEffect } from './production-effects.js';
 import { wonders } from '../systems/realms.js';
 import { allItems, itemsFor, isChronicle, plans } from '../core/chronicle.js';
 import { forecastCity } from '../systems/yield-system.js';
@@ -90,6 +91,9 @@ export class ProductionQueuePanel {
       row.dataset.queueItem = entry.itemId; row.dataset.queueIndex = String(entry.index);
       row.append(node('strong', `${entry.index === 0 ? '生産対象' : `予約 ${entry.index}`} · ${item.name}`),
         node('span', `${entry.progress} / ${entry.cost} · ${entry.turns === null ? '生産量0のため完了見込みなし' : `ターン精算 ${entry.turns}回後が目安`}`, 'hint'));
+      const effect=node('div',undefined,'production-effect');
+      renderEffect(effect,productionEffect(state,city,entry.itemId));
+      row.append(effect);
       if (editing) {
         const controls = node('div', undefined, 'production-queue-actions');
         for (const [name, text, offset] of [['up', '前へ', -1], ['down', '後へ', 1], ['remove', '削除', 0]]) {
@@ -105,11 +109,13 @@ export class ProductionQueuePanel {
       }
       list.append(row);
     }
+    const chooser=node('div',undefined,'queue-chooser');
+    if (editing) this.root.append(chooser);
     this.root.append(list);
-    if (!plan.length) this.root.append(node('p', editing ? '確定すると生産を停止します。途中の進捗は保持します。' : '生産対象・予約はありません。', 'hint'));
+    if (!plan.length && (!editing || city.production.currentItemId)) this.root.append(node('p', editing ? '確定すると生産を停止します。途中の進捗は保持します。' : '生産対象・予約はありません。', 'hint'));
     const paused = Object.entries(city.production.progressByItem).filter(([id, progress]) => progress > 0 && !plan.includes(id));
     if (paused.length) this.root.append(node('p', `保持中の進捗: ${paused.map(([id, progress]) => `${allItems[id].name} ${progress}/${allItems[id].productionCost}`).join(' · ')}`, 'hint'));
-    this.root.append(node('p', '完了時期は現在の生産量が続く場合の目安です。同種Unitの途中進捗は最初の1件だけに使います。', 'hint'));
+    if (plan.length) this.root.append(node('p', '現在の生産量で計算。同じ兵種の途中進捗は最初の1件だけに使います。', 'hint'));
     if (editing) {
       const label = node('label', '末尾に追加する対象'); label.htmlFor = 'production-queue-item';
       const select = node('select'); select.id = 'production-queue-item';
@@ -118,17 +124,21 @@ export class ProductionQueuePanel {
         if (item.requiredTechnology && !hasResearch(state) && !isChronicle(state)) continue;
         if (item.itemId === 'walls' && !hasCityDefense(state)) continue;
         const locked = itemResearchError(state, playerId, item.itemId,city);
-        const option = node('option', `${item.name} · 生産 ${item.productionCost}${locked ? ` · ${locked}` : ''}`); option.value = item.itemId;
+        const {brief}=productionEffect(state,city,item.itemId);
+        const option = node('option', `${item.name} · ${brief} · 生産 ${item.productionCost}${locked ? ` · ${locked}` : ''}`); option.value = item.itemId;
         option.disabled = !!productionPlanError(state, city, [...plan, item.itemId]); select.append(option);
       }
       const choices = [...select.options].filter(option => !option.disabled);
       select.value = choices.some(option => option.value === this.selectedItemId) ? this.selectedItemId : choices[0]?.value ?? '';
-      this.selectedItemId = select.value; select.onchange = () => { this.selectedItemId = select.value; };
+      this.selectedItemId = select.value;
+      const preview=bindEffectPreview(select,state,city,id=>{ this.selectedItemId=id; });
       select.disabled = !this.canEdit() || !choices.length;
-      this.root.append(label, select, button('production-queue-add', '末尾に追加', () => this.change(items => {
+      const add=button('production-queue-add', '末尾に追加', () => this.change(items => {
         if (!productionPlanError(state, city, [...items, select.value])) items.push(select.value);
-      }), select.disabled));
-      this.root.append(node('p', '編集中の内容は未確定です。セーブには現在確定済みのキューだけを保存します。', 'hint'));
+      }), select.disabled);
+      add.setAttribute('aria-describedby',preview.id);
+      chooser.append(label, select, preview, add);
+      this.root.append(node('p', '「この内容で確定」を押すまで、生産順は変わりません。', 'hint'));
       const error = productionPlanError(state, city, plan);
       if (error) this.root.append(node('p', error, 'hint'));
       const controls = node('div', undefined, 'production-queue-actions');
@@ -146,6 +156,8 @@ export class ProductionQueuePanel {
       this.root.append(button('production-queue-edit', '生産キューを編集', () => {
         if (!this.canEdit()) return;
         this.draft = productionPlan(this.city); this.notice = ''; this.redraw();
+        this.root.querySelector('#production-queue-item')?.focus({preventScroll:true});
+        this.root.querySelector('.queue-chooser')?.scrollIntoView({block:'nearest'});
       }, !this.canEdit()));
     }
     if (focus) {
