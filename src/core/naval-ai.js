@@ -51,8 +51,16 @@ export function navalOrder(s,commandId) {
   if (!researched(s,id,'工学') || !k.cityIds.length) return;
   const issue=(type,payload)=>command(type,id,s.currentTurn,payload,commandId);
   const parties=Object.values(s.parties).filter(occupiesMapTile);
-  const own=parties.filter(p=>p.ownerId===id), enemies=parties.filter(p=>p.ownerId!==id);
-  const cities=Object.values(s.cities).filter(c=>c.ownerId!==id);
+  const book=s.exploration?.charts[id];
+  const own=parties.filter(p=>p.ownerId===id);
+  const enemies=parties.filter(p=>p.ownerId!==id&&(!book||own.some(a=>distance(a.location,p.location)<=Math.max(2,vesselOf(s,a)?.range??0))));
+  const cities=Object.values(s.cities).filter(c=>c.ownerId!==id&&(!book||book.cities[c.centerHex]));
+  // Before finding a foreign capital, chart the coast towards the next
+  // sector of the continent. No hidden city is needed to launch a fleet.
+  if(book&&!cities.length) {
+    const {q,r}=s.world.tiles[s.cities[k.cityIds[0]].centerHex];
+    cities.push({centerHex:[-r,q+r,-q].join(',')});
+  }
   const army=own.filter(p=>!atSea(s,p)&&!p.levy&&!p.unitIds.some(u=>s.units[u].typeId==='settler'));
   const free=army.filter(p=>ready(p)&&p.movementRemaining&&!enemies.some(e=>distance(p.location,e.location)===1));
   const issued=type=>s.commandLog.some(c=>c.turn===s.currentTurn && c.playerId===id && c.type===type);
@@ -71,7 +79,7 @@ export function navalOrder(s,commandId) {
   for (const p of navy.filter(ready)) {
     const enemy=enemies.find(e=>validatePartyAttack(s,p,e,'ranged').ok);
     if (enemy) return issue('AttackParty',{attackerPartyId:p.id,defenderPartyId:enemy.id,attackType:'ranged'});
-    const city=cities.find(c=>validateCityAttack(s,id,p.id,c.id,'ranged').ok);
+    const city=cities.find(c=>c.id&&validateCityAttack(s,id,p.id,c.id,'ranged').ok);
     if (city) return issue('AttackCity',{partyId:p.id,cityId:city.id,attackType:'ranged'});
   }
   for (const p of [...transports,...navy]) {
@@ -91,22 +99,21 @@ export function navalOrder(s,commandId) {
   if (army.length<2 || transports.length) return;
   // Send one available field force to an open coast. Prefer the coast
   // already in reach and leave the last home army on land.
-  const coastal=army.find(p=>neighbors(s,p.location).some(sailing));
+  const coastal=free.find(p=>!p.hasMoved&&neighbors(s,p.location).some(sailing));
   if (coastal) {
-    if (!free.includes(coastal)||coastal.hasMoved) return;
     const path=voyage(s,coastal,occupied,cities,enemies);
     if (path) return issue('MoveParty',{partyId:coastal.id,path});
     return;
   }
-  if (navy.length || !free.length) return;
+  if (!free.length || issued('LaunchShip')) return;
   const coast=Object.values(s.world.tiles).filter(t=>bank(t)&&(!t.ownerId||t.ownerId===id)
     && !occupied.has(t.key)&&neighbors(s,t.key).some(sailing));
   let best=Infinity, force, target;
-  for (const p of army) for (const t of coast) {
+  for (const p of free) for (const t of coast) {
     const d=distance(p.location,t.key);
     if (d<best) {best=d;force=p;target=t;}
   }
-  if (!free.includes(force)||force.hasMoved) return;
+  if (!force||force.hasMoved) return;
   const path=planMarch(s,force,target.key)?.prefix;
   if (path?.length) return issue('MoveParty',{partyId:force.id,path});
 }

@@ -3,6 +3,7 @@ import { palette, pixels } from './pixel.js';
 // Explicit art direction for each unit. Columns are head or chassis, implement,
 // off hand, livery, silhouette. Do not derive equipment from combat stats.
 export const costumes={
+  狩猟犬:'hound',
   哨戒艇:'cutter oars sail blue ship',
   弩砲艦:'ballista bolt sail red ship',
   装甲艦:'iron gun stack moss ship',
@@ -610,6 +611,20 @@ function shipArt(p,kind) {
 const sprites=new Map(),urls=new Map();
 export function unitSprite(id) {
   if(sprites.has(id))return sprites.get(id);
+  if(id==='狩猟犬') {
+    const p=pixels(48,48),{box,oval,poly,line}=p;
+    const [dark,fur,shade,cream,red,brass]=palette('251e25 cc7738 834130 fff1c4 c93227 f6ba45');
+    poly(fur,15,25,8,22,5,14,5,22,11,29);line(cream,5,14,6,20);
+    for(const x of [17,33])box(shade,x,29,4,12);
+    oval(fur,22,27,13,7);box(shade,13,23,14,4);
+    for(const x of [12,29]){box(fur,x,29,4,11);box(cream,x,38,6,3);}
+    poly(cream,24,31,32,18,37,25,32,34);
+    poly(fur,26,22,26,7,32,13,37,8,39,22);box(shade,28,12,2,6);
+    box(cream,34,19,9,4);box(dark,41,18,3,3);box(dark,35,15,2,3);
+    line(red,26,21,35,25);line(red,26,22,35,26);box(brass,33,26,3,3);
+    sprites.set(id,p.finish(ink));
+    return sprites.get(id);
+  }
   if(id==='輸送船'||costumes[id]?.endsWith(' ship')) {
     const p=pixels(48,48);
     shipArt(p,id==='輸送船'?'transport':costumes[id].split(' ')[0]);

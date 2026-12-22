@@ -33,9 +33,10 @@ export function renderFrontier(root,s,owner,selected,key,handlers) {
   root.replaceChildren();
   const f=s.frontier;
   if (!f) return;
-  const stage=f.siege?.stage??0, total=f.siege?.total??resistance(s,owner);
+  const stage=f.siege?.stage??0, total=f.siege?.total??f.strength??resistance(s,owner);
   const objective=stage<3?f.vault:f.castle;
-  const focus=frontierTarget(s,key,owner)??frontierTarget(s,objective,owner);
+  const foes=[...f.foes,...(s.exploration?.roamers??[]),...(s.exploration?.camps??[])];
+  const focus=frontierTarget(s,key,owner)??frontierTarget(s,objective,owner)??frontierTarget(s,foes[0]?.key,owner);
   const parties=Object.values(s.parties).filter(p=>occupiesMapTile(p)&&p.ownerId===owner&&soldiers(s,p).length);
   const party=parties.find(p=>p.id===selected)??parties[0];
   const head=node('section',null,'hunt-head');
@@ -45,24 +46,28 @@ export function renderFrontier(root,s,owner,selected,key,handlers) {
     node('p',stage===5?s.kingdoms[f.siege.winnerId].name+'が玉座を制圧しました。':'地下3層で封印を解き、城門を破って魔王を倒せば勝利です。'));
   const meter=node('div',null,'hunt-track');
   ['地下1','地下2','地下3','城門','魔王'].forEach((label,i)=>meter.append(node('span',i<stage?'✓ '+label:label,i<stage?'taken':i===stage?'current':'')));
-  head.append(meter,node('small','魔王軍 '+left.toLocaleString('ja-JP')+' / '+total.toLocaleString('ja-JP')+
+  if(!s.world.tiles[objective].hidden) head.append(meter,node('small','魔王軍 '+left.toLocaleString('ja-JP')+' / '+total.toLocaleString('ja-JP')+
     (s.chronicle && !s.unified?'　最大動員の3か国相当':f.siege?'　初戦の兵力で固定':'　他国の兵力と都市防御から算出')));
   head.querySelector('p').className='hunt-instructions';
+  if(s.world.tiles[objective].hidden) head.append(node('small','魔境は未探索です。大陸中央で封竜の迷宮と魔王城を探してください。'));
   root.append(head);
   const picks=node('div',null,'hunt-picks');
   for (const dest of [f.vault,f.castle]) {
     const t=frontierTarget(s,dest,owner);
+    if(!t)continue;
     const pick=button(t.name,()=>handlers.inspect(dest));
     pick.dataset.kind=t.kind;
     pick.append(node('small',position(dest)+'　'+(t.cleared?'制圧済':t.locked?'封印中':f.siege?'攻略中':'未攻略')));
-    pick.setAttribute('aria-pressed',String(dest===focus.key));
+    pick.setAttribute('aria-pressed',String(dest===focus?.key));
     picks.append(pick);
   }
   root.append(picks);
+  if(focus) {
   const box=node('section',null,'hunt-order');
   box.append(node('div',focus.name+'　'+position(focus.key),'hunt-tag'));
   if (!focus.cleared) {
     box.append(node('h3',focus.enemy));
+    if(focus.info)box.append(node('p',focus.info));
     const bar=node('progress');
     bar.max=focus.max; bar.value=focus.hp;
     bar.setAttribute('aria-label','残り耐久');
@@ -119,9 +124,11 @@ export function renderFrontier(root,s,owner,selected,key,handlers) {
       box.append(node('small','反撃込みの予測です。攻撃でこの隊の行動が終了します。'));
     }
   }
-  root.append(box,node('h3','蛮族と魔物　'+f.foes.length));
-  if (!f.foes.length) root.append(node('p','現在、各地に敵影はありません。'));
-  for (const foe of f.foes) {
+  root.append(box);
+  }
+  root.append(node('h3',(s.exploration?'視界内の討伐対象　':'蛮族と魔物　')+foes.length));
+  if (!foes.length) root.append(node('p','現在、敵影はありません。'));
+  for (const foe of foes) {
     const t=frontierTarget(s,foe.key);
     const row=button(t.name+'　'+t.enemy,()=>handlers.inspect(foe.key),'hunt-foe');
     row.setAttribute('aria-pressed',String(focus.key===foe.key));
@@ -132,8 +139,8 @@ export function renderFrontier(root,s,owner,selected,key,handlers) {
   const recent=s.eventLog.filter(e=>['FrontierAssault','FrontierRaided'].includes(e.type)).slice(-5).reverse();
   if (recent.length) root.append(node('h3','直近の戦況'));
   for (const e of recent) {
-    const what=e.type==='FrontierRaided'?s.cities[e.cityId].name+'で金貨 −'+e.gold:
+    const what=e.type==='FrontierRaided'?(s.cities[e.cityId]?.name??'都市')+'で金貨 −'+e.gold:
       (e.repelled?'撃退されました':e.hp?'残り '+e.hp:'撃破')+(e.gold?'　金貨 +'+e.gold:'')+(e.mana?'　魔力 +'+e.mana:'');
-    root.append(node('p','T'+e.turn+'　'+e.enemy+'　'+what,'hunt-log'));
+    root.append(node('p','T'+e.turn+'　'+e.enemy+'　'+(e.treasure?'「'+e.treasure+'」 '+what:what),'hunt-log'));
   }
 }

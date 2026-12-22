@@ -85,6 +85,13 @@ try {
   checks.push('desktop, laptop, mobile and short landscape fit the viewport; only the detail body scrolls and opening panels preserves map geometry/camera');
   await page.setViewportSize({width:1440,height:900});
   for (const view of await page.locator('#hud-view-select option').evaluateAll(options=>options.map(o=>o.value))) {
+    if (view==='discovery') {
+      // New games are covered by browser-unified; archived scenarios
+      // retain the map and discovery rules they were started with.
+      assert.ok(await page.locator('#hud-view-select option[value=discovery]').evaluate(o=>o.hidden));
+      assert.ok(await page.isHidden('#discovery-open'));
+      continue;
+    }
     if (view==='realms') {
       assert.ok(await page.locator('#hud-view-select option[value=realms]').evaluate(o=>o.hidden));
       assert.ok(await page.isHidden('#realms-open'));
@@ -125,6 +132,28 @@ try {
       await atlas.locator('#realms-open').click();
       assert.equal(await atlas.locator('#game-mode').count(),0);
       assert.ok(await atlas.locator('#exp-open').isVisible());
+      assert.equal(await atlas.locator('.realm-card.port').count(),0);
+      assert.match(await atlas.innerText('#realm-panel'),/自由都市は未発見/);
+      // The full roster is generated immediately but only charted ports
+      // appear. Reveal each port with normal sight before testing its deal.
+      await atlas.click('[data-hud-open=menu]');
+      await atlas.click('#save');
+      await atlas.waitForSelector('#save:enabled');
+      const ports=await atlas.evaluate(async()=>{
+        const {decompressSave}=await import('/src/ui/large-save.js');
+        const {chart}=await import('/src/systems/exploration.js');
+        const slot='kingdom-unified-v1';
+        const s=JSON.parse(await decompressSave(localStorage.getItem(slot)));
+        const sites=Object.keys(s.realms.sites).filter(key=>s.realms.sites[key].kind==='port');
+        const p=s.parties['party-1'];
+        for(const key of sites)chart(s,p.ownerId,p,[key]);
+        localStorage.setItem(slot,JSON.stringify(s));
+        return sites.length;
+      });
+      assert.equal(ports,18);
+      await atlas.click('#load');
+      await atlas.waitForSelector('#load',{state:'hidden'});
+      await atlas.click('#realms-open');
       assert.equal(await atlas.locator('.realm-card.port').count(),18);
       const bank=atlas.locator('.realm-card').filter({hasText:'黄金商都メリダ'});
       await bank.getByRole('button',{name:'使節 6'}).click();
@@ -132,7 +161,7 @@ try {
       await bank.getByRole('button',{name:'実行',exact:true}).click();
       assert.match(await atlas.locator('#realm-panel').innerText(),/残高 金72/);
       await atlas.close();
-      checks.push('atlas filters, full roster start and free city agreement');
+      checks.push('atlas filters, hidden start, 18 charted ports and free city agreement');
       continue;
     }
     if (view==='continent') {

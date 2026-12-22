@@ -66,7 +66,7 @@ function membersPanel(party, summary, assets, onUnit) {
     row.dataset.member = unit.id;
     row.title = unitName(unit) + ' ' + unit.id + 'の詳細';
     const identity = element('span', null, 'pd-name');
-    const name = element('b', unitName(unit));
+    const name = element('b', unitName(unit)+(unit.level?' Lv.'+unit.level:''));
     if (unit.id === party.leaderUnitId && party.status === 'active') name.append(element('em', '指揮'));
     identity.append(name, element('small', slotLabel(slot)));
     const hp = element('span', null, 'pd-hp');

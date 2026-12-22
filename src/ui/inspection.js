@@ -36,7 +36,8 @@ export class InspectionView {
     const { state, playerId, tileKey, unitId, partyId, reachable, cityId } = options;
     const tile = state.world.tiles[tileKey], unit = state.units[unitId], party = state.parties[partyId];
     this.tileRoot.replaceChildren(); this.unitRoot.replaceChildren();
-    if (!tile) { this.tileRoot.append(node('p', '地図のセルを選択すると、地形・産出・駐留部隊を確認できます。', 'hint')); }
+    if(tile?.hidden) this.tileRoot.append(node('p','未探索です。部隊を近づけてください。','hint'));
+    else if (!tile) { this.tileRoot.append(node('p', '地図のセルを選択すると、地形・産出・駐留部隊を確認できます。', 'hint')); }
     else {
       const city = state.cities[tile.cityId];
       const parties = Object.values(state.parties).filter((p) => p.location === tile.key && !p.deployment);
@@ -113,7 +114,7 @@ export class InspectionView {
     const face = button('', () => openGuide(tile,unit.typeId,true));
     face.className = 'guide-link'; face.setAttribute('aria-label','この兵種を図鑑で見る');
     face.append(this.assets.icon('unit-'+unit.typeId, 'unit-art'));
-    title.append(face, node('div', `${unitName(unit)} · ${unit.id}`)); this.unitRoot.append(title);
+    title.append(face, node('div', `${unitName(unit)} · ${unit.id}`+(unit.level?' Lv.'+unit.level:''))); this.unitRoot.append(title);
     const slot = unitParty && Object.entries(unitParty.formation).find(([, id]) => id === unit.id)?.[0];
     this.unitRoot.append(facts([
       ['状態', stateLabels[unit.status] ?? unit.status], ['HP', `${unit.currentHp} / ${unit.maxHp}`], ['所属国', state.kingdoms[unit.ownerId]?.name ?? unit.ownerId],

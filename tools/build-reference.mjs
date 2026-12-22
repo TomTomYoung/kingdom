@@ -51,7 +51,7 @@ const items = [...plans.values(),{name:'開拓者',kind:'civilian',era:1,needs:[
   }
   return row;
 });
-assert.deepEqual([...Object.values(tracks),...Object.values(kinds)].map(k=>[...discover,...items].filter(x=>x.kind===k).length),[30,30,30,110,42,20,165,1]);
+assert.deepEqual([...Object.values(tracks),...Object.values(kinds)].map(k=>[...discover,...items].filter(x=>x.kind===k).length),[30,30,30,111,42,20,165,1]);
 assert.equal(items.filter(x=>x.effect).length,roles.size+services.size);
 const land=[relief,geology,vegetation,deposits].map(group=>Object.values(group).map(x=>[x.name,x.resource,bonus(x.yields)]));
 const wild=eras.map((e,i)=>[i+1,e,wildNames.band[i],wildNames.nest[i]]);
@@ -62,7 +62,7 @@ if(process.argv.includes('--json')) {
 }
 const table=(headers,rows)=>[headers,headers.map(()=>'---'),...rows]
   .map(r=>'| '+r.map(v=>v===''?'—':v).join(' | ')+' |').join('\n');
-const toc='[遊び方](UNIFIED.md) ・ [発展90項目](RESEARCH.md) ・ [陸上兵種110種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [施設185種](BUILDINGS.md) ・ [遠征](EXPEDITION.md)';
+const toc='[遊び方](UNIFIED.md) ・ [発展90項目](RESEARCH.md) ・ [陸上兵種111種・開拓者・海軍3種](UNITS.md) ・ [区画42種](DISTRICTS.md) ・ [施設185種](BUILDINGS.md) ・ [遠征](EXPEDITION.md)';
 function write(path,title,blocks) {
   const body=['# '+title,toc,...blocks,'[定義データ](../src/core/chronicle-data.js) ・ [算出規則](../src/core/chronicle.js) ・ [表の再生成](../tools/build-reference.mjs)'].join('\n\n')+'\n';
   if(process.argv.includes('--check')) {
@@ -85,8 +85,9 @@ function group(kind,cols,split=true) {
 }
 const base={name:'名称',needs:'直接の前提',price:'費用',total:'累計'};
 const soldier={...base,attack:'近接 / 遠隔 / 魔法',defense:'防御 / 装甲 / 抵抗',range:'射程',ability:'能動能力',effect:'遠征効果'};
-write('UNITS','陸上兵種110種・開拓者・海軍3種',[
-  '初期配備の戦士2・弓兵2・弩砲1と自由都市の期限付き徴兵には、自都市の生産条件を適用しない。戦士は110種に含み、開拓者は別枠。'+price+cost,
+write('UNITS','陸上兵種111種・開拓者・海軍3種',[
+  '狩猟犬は第1世代から生産可能。編入すると視界が2から4マスに伸び、放浪者への与ダメージが1.5倍になり、2マス以内のネズミから食料を守る。',
+  '初期配備の戦士2・弓兵2・弩砲1と自由都市の期限付き徴兵には、自都市の生産条件を適用しない。戦士は111種に含み、開拓者は別枠。'+price+cost,
   '値は新規対局での初期能力。結束や護衛を適用する前の数値で、魔法戦闘力があっても使える術は能動能力欄で確認する。遠征効果は同じ兵種を重ねても一度。軍師の常時強化や暗殺系の専用処理、転職による経験の引き継ぎは構想段階。通常の照準と護衛は[戦闘の手引き](../wiki/rules/combat.md)を参照。',
   ...group('兵種',soldier),...group('開拓者',soldier,false),
   '## 海軍3種',

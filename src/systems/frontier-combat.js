@@ -1,3 +1,5 @@
+import { settleEncounter } from './travelers.js';
+import { hasDog } from './exploration.js';
 import { atSea } from '../core/naval-data.js';
 import { knownSite, hasWonder } from './realm-catalog.js';
 import { applyPartyDamage } from './combat-system.js';
@@ -34,8 +36,8 @@ export function forecastAssault(s,p,key,ward=false,shortcut=false) {
   const guided=!!p.levy?.guide || hasWonder(s,p.ownerId,'base') || s.realms?.effects?.[p.ownerId]?.guide>=s.currentTurn ||
     s.realms?.sites[p.levy?.tileKey]?.id==='abyss' || army.some(u=>["洞窟案内人","測量士","遺跡調査員"].includes(u.typeId));
   const multiplier=(s.chronicle?1.65:1.25)*(.75+p.morale/400)*(shortcut?1.45:1);
-  const strike=Math.max(1,Math.round(power*multiplier));
-  const force=target.total ? (s.chronicle?25:13)+target.stage*3 : 7+target.era*2;
+  const strike=Math.max(1,Math.round(power*multiplier*(target.kind==='roamer'&&hasDog(s,p)?1.5:1)));
+  const force=target.total ? (s.chronicle?25:13)+target.stage*3 : target.force??7+target.era*2;
   const hits=army.map(unit=>{
     const raw=Math.max(1,Math.round((force-(unit.defenseStrength-15)*.45)*(ward ? (frost ? .4 : .5) : 1)*(shortcut && !guided ? 1.6 : 1)));
     return {unit,raw,loss:Math.min(unit.currentHp,physicalDamage(raw,unit))};
@@ -70,6 +72,8 @@ export function resolveAssault(s,{partyId,tileKey,ward,shortcut=false},events) {
     f.siege={total:target.total,stage,hp:hp || (stage<stages.length?stageHp(target.total,stage):0)};
     Object.assign(event,{stage:target.stage,total:target.total});
     if (stage===stages.length) f.siege.winnerId=k.id;
+  } else if (target.role) {
+    settleEncounter(s,target,hp,k,event);
   } else {
     if (hp) f.foes.find(x=>x.id===target.id).hp=hp;
     else {

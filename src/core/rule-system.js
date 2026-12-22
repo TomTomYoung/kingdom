@@ -1,3 +1,4 @@
+import { chooseGift, visitHuts, chart, survey } from '../systems/exploration.js';
 import { vesselOf } from '../core/naval-data.js';
 import { maritimeOrder } from '../systems/maritime.js';
 import { nationView, developmentOf } from './chronicle.js';
@@ -75,7 +76,11 @@ export class RuleSystem {
       if ([...parties,...units.map(id=>state.units[id]?.partyId)].some(id=>state.parties[id]?.deployment))
         return reject('遠征中と復帰待ちの部隊には迷宮から指示してください');
     }
-    if ([COMMAND_TYPES.BUILD_BRIDGE,COMMAND_TYPES.LAUNCH_SHIP].includes(command.type)) {
+    if (state.exploration?.pending && command.type!=='ChooseGift') return reject('探索で小屋の報酬を選んでください');
+    if (command.type===COMMAND_TYPES.CHOOSE_GIFT) {
+      const error=chooseGift(state,command.payload,events);
+      if (error) return reject(error);
+    } else if ([COMMAND_TYPES.BUILD_BRIDGE,COMMAND_TYPES.LAUNCH_SHIP].includes(command.type)) {
       const reason=maritimeOrder(state,command,events);
       if (reason) return reject(reason);
     } else if (command.type===COMMAND_TYPES.REALM_ACTION) {
@@ -232,6 +237,7 @@ export class RuleSystem {
       discover(state,command.playerId,command.payload.path,events);
       party.location = movement.destination; party.movementRemaining -= movement.cost; party.hasMoved = true;
       party.unitIds.forEach((unitId) => { state.units[unitId].location = movement.destination; });
+      visitHuts(state,party,command.payload.path,events);
       events.push({ type: 'PartyMoved', partyId: party.id, path: [...command.payload.path], cost: movement.cost, movementRemaining: party.movementRemaining });
     } else if (command.type === COMMAND_TYPES.ATTACK_PARTY) {
       if (state.phase !== 'PLAYER_ACTION') return reject('行動フェーズではありません');
@@ -276,6 +282,14 @@ export class RuleSystem {
     }
     if (state.partyRecoveryVersion === 1 && events.some(event => ['CombatDamage', 'PartyCasualtiesRemoved'].includes(event.type))) {
       for (const kingdom of Object.values(state.kingdoms)) updateDerivedCapabilities(kingdom, state);
+    }
+    if (state.exploration) {
+      const split=events.find(e=>e.type==='PartySplit');
+      if(split)visitHuts(state,state.parties[split.newPartyId],[split.location],events);
+      if (state.world.tiles!==original.world.tiles || state.currentTurn!==original.currentTurn || command.type==='StartTurn')
+        survey(state);
+      else if (['CreateParty','SplitParty','ReinforceParty','MergeParties','LaunchShip','RealmAction','FreeCity','Expedition','PurchaseCityItem'].includes(command.type))
+        chart(state,command.playerId);
     }
     recordDeaths(state,original,events);
     resolveScenario(state, events);

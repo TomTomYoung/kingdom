@@ -33,7 +33,7 @@ const advance = s => play(s,'AdvanceChronicle',{skipPending:true});
 const hire = (s,itemId) => play(s,'PurchaseCityItem',{cityId,itemId,currency:'gold'});
 const place = { cityId, itemId:'冒険者街', tileKey:'1,0,-1' };
 
-test('chronicle graph has 3 independent trees, 103 edges and 337 reachable plans', () => {
+test('chronicle graph has 3 independent trees, 103 edges and 338 reachable plans', () => {
   assert.equal(knowledge.size,90);
   assert.equal([...knowledge.values()].reduce((a,n)=>a+n.needs.length,0),103);
   for (const t of Object.keys(tracks)) for(let i=1;i<=10;i++) {
@@ -60,7 +60,7 @@ test('chronicle graph has 3 independent trees, 103 edges and 337 reachable plans
     assert.ok(allItems[itemId(p.name)]?.productionCost>0);
     if(p.kind==='unit') assert.ok(allUnits[itemId(p.name)]);
   }
-  assert.deepEqual(counts,{unit:110,district:42,city:20,building:165});
+  assert.deepEqual(counts,{unit:111,district:42,city:20,building:165});
   for(const [name,total] of Object.entries({迷宮開発区:[154,0,10],軍師:[0,0,154],魔導機兵:[831,282,0],神の化身:[0,1908,2055]})) {
     const steps = route(name).map(x=>knowledge.get(x));
     assert.deepEqual(['T','M','C'].map(t=>steps.reduce((v,n)=>v+(n.track===t?n.cost:0),0)),total);

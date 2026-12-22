@@ -8,7 +8,7 @@
 
 [Wikiで用語と操作を引く](../wiki/README.md) ・ [自由都市・遺産54件を検索](https://tomtomyoung.github.io/altchan-pages/kingdom-atlas.html)
 
-研究90項目と、陸上兵種110・区画42・都市施設20・区画内施設165の解禁、生産、基本性能を実装済み。開拓者と[海軍3種](MARITIME.md)は別枠。軍師の常時強化、暗殺専用の指定攻撃、転職と経験継承、一部の固有効果は構想段階。
+研究90項目と、陸上兵種111・区画42・都市施設20・区画内施設165の解禁、生産、基本性能を実装済み。開拓者と[海軍3種](MARITIME.md)は別枠。軍師の常時強化、暗殺専用の指定攻撃、転職と経験継承、一部の固有効果は構想段階。
 
 ## 遊び方と総覧
 
@@ -16,7 +16,7 @@
 - [黎明王国の現行実装](CURRENT_IMPLEMENTATION.md)
 - [発展・建設・迷宮遠征](CHRONICLE.md)
 - [研究・魔力・文化の全90項目](RESEARCH.md)
-- [陸上兵種110種・開拓者・海軍3種](UNITS.md)
+- [陸上兵種111種・開拓者・海軍3種](UNITS.md)
 - [区画42種の建設条件と産出](DISTRICTS.md)
 - [都市施設20種と区画内施設165種](BUILDINGS.md)
 - [雪原・ツンドラ・砂漠と三層地図の産出](LAND.md)
@@ -24,6 +24,7 @@
 - [都市別の領土・市民作業・操作](CITY_MANAGEMENT.md)
 - [生産予約と建設地](PRODUCTION_QUEUE.md)
 - [蛍石の迷宮　遠征の手引き](EXPEDITION.md)
+- [探索・小屋の報酬・狩猟犬・放浪者](EXPLORATION.md)
 - [魔王討伐と魔境](FRONTIER.md)
 - [大陸争覇と大きな地図](CONTINENT.md)
 - [大陸争覇の手引きと図鑑](CONTINENT_GUIDE.md)

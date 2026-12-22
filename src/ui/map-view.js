@@ -1,3 +1,4 @@
+import { drawDiscovery, mist } from './discovery-art.js';
 import { transported } from '../core/naval-data.js';
 import { waterColors, drawWater } from './water-art.js';
 import {panorama,vistas,group} from './panorama.js';
@@ -143,7 +144,8 @@ export class MapView {
     }
     const worked = new Set((state.world.landVersion ? this.options.worked : city?.workedTiles) ?? []);
     const { attacks, threats, crown } = this.options.intel;
-    const tiles = visibleTiles(state.world,camera,rect.width,rect.height);
+    const frame = visibleTiles(state.world,camera,rect.width,rect.height);
+    const tiles=state.viewer?frame.filter(t=>!t.hidden):frame;
     if(story)panorama(this,state,ctx,rect,project,scale,hexPath);
     else {
       for (const tile of tiles) drawGround(ctx, tile, project(tile), scale, hexPath, state.world.tiles);
@@ -219,6 +221,10 @@ export class MapView {
         if (state.cities[tile.cityId]?.buildings.includes('monument')) assets.draw(ctx, 'building-monument', p.x + 17 * scale, p.y - 8 * scale, scale);
       }
     }
+    }
+    if (state.viewer) {
+      mist(ctx,frame,project,size,hexPath);
+      drawDiscovery(ctx,state,project,scale);
     }
     const route = reachable.get(hoveredKey) ?? reachable.get(selectedTileKey);
     if (route && state.parties[selectedPartyId]) {
@@ -327,6 +333,7 @@ export class MapView {
       image.width=minimap.width; image.height=minimap.height;
       const base=image.getContext('2d');
       for (const tile of Object.values(state.world.tiles)) {
+        if(tile.hidden)continue;
         const p=hexPosition(tile);
         hexPath(base,image.width/2+p.x*scale,image.height/2+p.y*scale,HEX_SIZE*scale);
         base.fillStyle=tile.ownerId ? flagColor(state,tile.ownerId,playerId)
@@ -344,6 +351,10 @@ export class MapView {
       ctx.fillStyle=flagColor(state,c.ownerId,playerId);ctx.fillRect(x-2,y-2,4,4);
     }
     drawRealms(ctx,state,t=>{
+      const p=hexPosition(t);
+      return {x:minimap.width/2+p.x*scale,y:minimap.height/2+p.y*scale};
+    },1,true);
+    drawDiscovery(ctx,state,t=>{
       const p=hexPosition(t);
       return {x:minimap.width/2+p.x*scale,y:minimap.height/2+p.y*scale};
     },1,true);

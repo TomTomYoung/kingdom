@@ -1,3 +1,4 @@
+import { validateExploration } from './exploration-save.js';
 import { vessels } from '../core/naval-data.js';
 import { validateRealms } from './realm-save.js';
 import { validDevelopmentPolicy } from '../systems/city-development.js';
@@ -339,6 +340,7 @@ export function migrateAndValidateSave(state) {
   if (!isChronicle(state)) validateResearchSave(state);
   validateScenarioSave(state);
   validateRealms(state);
+  validateExploration(state);
   validateTurnFlowSave(state);
   return state;
 }

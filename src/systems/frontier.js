@@ -1,3 +1,4 @@
+import { travelerAt, encounter } from './travelers.js';
 import { siteAt } from './realm-catalog.js';
 import { updateDerivedCapabilities } from '../models/kingdom.js';
 import { Hex } from '../world/hex.js';
@@ -22,9 +23,9 @@ export const wildNames = {
 };
 export const distance = (a,b) => Hex.fromKey(a).distance(Hex.fromKey(b));
 const origin = '0,0,0';
-const hostile = (s,key) => s.frontier?.foes.find(f => f.key===key);
+const hostile = (s,key) => s.frontier?.foes.find(f => f.key===key)??travelerAt(s,key);
 export const inWaste = (s,key) => !!s.frontier && distance(s.frontier.castle,key)<=2;
-export const reserved = (s,key) => !!s.world.tiles[key]?.water || inWaste(s,key) || !!hostile(s,key) || !!siteAt(s,key);
+export const reserved = (s,key) => !!s.exploration?.huts[key] || !!s.world.tiles[key]?.water || inWaste(s,key) || !!hostile(s,key) || !!siteAt(s,key);
 export const soldiers = (s,p) => (p?.unitIds ?? []).map(id=>s.units[id])
   .filter(u=>isActiveUnit(u) && !allUnits[u.typeId].civilian);
 
@@ -132,18 +133,19 @@ export function stageHp(total,i) {
 }
 export function frontierTarget(s,key,ownerId=s.activePlayerId) {
   const f=s.frontier;
-  if (!f) return null;
+  if (!f || s.world.tiles[key]?.hidden) return null;
   if (key===f.vault || key===f.castle) {
     const kind=key===f.vault?'vault':'castle', stage=f.siege?.stage??0;
     const index=kind==='castle'?Math.max(3,stage):stage;
     const name=kind==='vault'?'封竜の迷宮':'魔王城';
     if (index>=stages.length || kind==='vault' && stage>=3) return {kind,key,name,cleared:true};
-    const total=f.siege?.total??resistance(s,ownerId), max=stageHp(total,index);
+    const total=f.siege?.total??f.strength??resistance(s,ownerId), max=stageHp(total,index);
     return {kind,key,name,total,stage:index,enemy:stages[index].name,locked:index!==stage,
       max,hp:index===stage ? f.siege?.hp??max : max};
   }
   const foe=hostile(s,key);
   if (!foe) return null;
+  if (foe.role) return encounter(foe);
   const {kind,era}=foe;
   const name={band:'蛮族',nest:'魔物の巣',beast:'魔物'}[kind];
   const enemy=kind==='beast'?wildNames.nest[era-1].slice(0,-2):wildNames[kind][era-1];
@@ -154,14 +156,14 @@ const foeHp=(kind,era)=>({band:55,nest:100,beast:40}[kind]+(era-1)*(kind==='nest
 const interval=(s,kind)=>Math.max(4,(s.chronicle?15:9)+(kind==='nest'?3:0)-s.frontier.era);
 const pace=era=>era>=7?1:2;
 const hatch=era=>Math.max(4,9-Math.floor(era/2));
-const available=(s,key)=> {
+export const available=(s,key)=> {
   const t=s.world.tiles[key];
   return t && t.terrainId!=='void' && !t.cityId && !reserved(s,key) &&
     !(s.crown && SITES.some(site=>site.key===key)) &&
     !(s.chronicle && (s.turnOrder.some(id=>distance(developmentOf(s,id).entrance??ruin,key)<2) || districtAt(s,key))) &&
     !Object.values(s.units).some(u=>isActiveUnit(u)&&u.location===key);
 };
-function spawn(s,kind,events,nest) {
+export function spawn(s,kind,events,nest) {
   const f=s.frontier, era=nest?.era??f.era;
   if (f.foes.length>=4+Math.ceil(f.era/2) || f.foes.filter(x=>x.kind===kind).length>=
     (kind==='nest'?2:3)+Math.floor(f.era/4)) return;

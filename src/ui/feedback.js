@@ -37,10 +37,10 @@ export class MapEffects {
         hit.amount += e.damage; hit.fell += Number(e.remainingHp === 0); damage.set(key, hit);
       }
       if (e.type === 'FrontierAssault' && party) burst(e.tileKey,e.hp?'−'+e.damage:'撃破','#ffd78c',party.location,'hit');
-      if (e.type === 'CityDamaged' && party) burst(city.centerHex, (e.remainingHp || e.remainingWallHp ? '城防' : '城門突破') + ' −' + (e.wallDamage + e.cityDamage), '#ffb469', party.location, 'hit');
-      if (e.type === 'TerritoryExpanded' && city.ownerId === player) burst(e.tileKey, '領土 +1', '#fff3b0');
-      if (e.type === 'ItemCompleted' && city.ownerId === player) burst(city.centerHex, allItems[e.itemId].name + ' 完成', '#ffe49b');
-      if (e.type === 'CityGrew' && city.ownerId === player) burst(city.centerHex, '人口 ' + e.population, '#c7ff9b');
+      if (e.type === 'CityDamaged' && party && city) burst(city.centerHex, (e.remainingHp || e.remainingWallHp ? '城防' : '城門突破') + ' −' + (e.wallDamage + e.cityDamage), '#ffb469', party.location, 'hit');
+      if (e.type === 'TerritoryExpanded' && city?.ownerId === player) burst(e.tileKey, '領土 +1', '#fff3b0');
+      if (e.type === 'ItemCompleted' && city?.ownerId === player) burst(city.centerHex, allItems[e.itemId].name + ' 完成', '#ffe49b');
+      if (e.type === 'CityGrew' && city?.ownerId === player) burst(city.centerHex, '人口 ' + e.population, '#c7ff9b');
       if (e.type === 'EdictRecovery' || e.type === 'AbilityUsed' && e.recoveredHp) burst(state.units[e.unitId ?? e.targetUnitId]?.location, '+' + (e.hp ?? e.recoveredHp), '#98ffb8');
       if (e.type === 'SiteHeld') burst(SITES[e.site].key, (e.points > 1 ? '大祭 ' : '') + '+' + e.points, e.kingdomId === player ? '#ffe187' : '#ff9786');
     }
@@ -93,17 +93,17 @@ export function highlights(state, events, id) {
   for (const e of events) {
     const own = e.kingdomId === id || state.cities[e.cityId]?.ownerId === id;
     if (e.type==='LandmarkFound' && own) words.unshift(landmarks[e.siteId].name+'発見　'+rewardText(landmarks[e.siteId].find));
-    if (e.type==='WonderBuilt') words.unshift(state.cities[e.cityId].name+'で'+wonders[e.wonderId].name+'完成');
+    if (e.type==='WonderBuilt') words.unshift((state.cities[e.cityId]?.name??'都市')+'で'+wonders[e.wonderId].name+'完成');
     if (e.type==='WonderLost' && own) words.unshift(wonders[e.wonderId].name+'の補償　金＋'+e.refund);
     if (e.type==='LevyReturned' && own) words.unshift(ports[e.siteId].name+'の徴兵隊が帰還');
     if (e.type === 'FrontierSpawned') words.push(e.enemy+' 出現');
-    if (e.type === 'FrontierRaided' && own) words.unshift(state.cities[e.cityId].name+' 襲撃　金貨 −'+e.gold);
+    if (e.type === 'FrontierRaided' && own) words.unshift((state.cities[e.cityId]?.name??'都市')+' 襲撃　金貨 −'+e.gold);
     if (e.type === 'FrontierAssault' && !e.hp) words.unshift(e.enemy+' 撃破'+(e.gold?'　金貨 +'+e.gold:e.mana?'　魔力 +'+e.mana:''));
     if (e.type === 'ScenarioFinished' && e.reason==='demon-king') return ['魔王討伐',e.winnerId===id?'勝利':'敗北','第'+e.turn+'ターン'];
     if (e.type === 'ScenarioFinished') return [e.outcome === 'draw' ? '引き分け' : e.winnerId === id ? '勝利' : '敗北', '第' + e.turn + 'ターン'];
     if (e.type === 'KingdomEliminated') words.push(state.kingdoms[e.kingdomId].name+'が滅亡');
     if (e.type === 'PartyDefeated' && state.parties[e.partyId]) words.push(state.parties[e.partyId].ownerId === id ? '味方部隊が全滅' : '敵部隊を撃破');
-    if (e.type === 'CityCaptured' && (e.ownerId===id || e.previousOwnerId===id)) words.push(state.cities[e.cityId].name + (own ? ' を占領' : ' を喪失'));
+    if (e.type === 'CityCaptured' && (e.ownerId===id || e.previousOwnerId===id)) words.push((state.cities[e.cityId]?.name??'都市') + (own ? ' を占領' : ' を喪失'));
     if (e.type === 'ProsperityReady') words.unshift(own ? '繁栄まであと1回' : '敵が繁栄目前');
     if (!own) continue;
     if (e.type === 'CouncilSettled' && e.unrest) words.unshift('人心低下 · 生産 −2');
@@ -115,7 +115,7 @@ export function highlights(state, events, id) {
     if (e.type === 'CrownFeat') words.push(FEATS[e.feat].name + ' +3');
     if (e.type === 'SealEarned') words.unshift('王印 ×' + e.amount + ' を獲得');
     if (e.type === 'EdictIssued') words.push(EDICTS[e.choice].name);
-    if (e.type === 'CityGrew') words.push(state.cities[e.cityId].name + ' 人口 ' + e.population);
+    if (e.type === 'CityGrew') words.push((state.cities[e.cityId]?.name??'都市') + ' 人口 ' + e.population);
   }
   return words;
 }

@@ -21,6 +21,7 @@ const label=p=>'第'+p.id.slice(6)+'隊';
 export function specialOrders(s,id,source) {
   const r=s.realms;
   if (r?.version!==2) return [];
+  if (s.exploration&&r.sites[source]&&!s.exploration.charts[id].land.includes(source))return [];
   const k=s.kingdoms[id], site=r.sites[source], fx=r.effects[id], now=s.currentTurn;
   const options=[], armies=Object.values(s.parties), own=armies.filter(p=>p.ownerId===id && !atSea(s,p) && field(p));
   const free=key=>!armies.some(p=>occupiesMapTile(p)&&p.location===key);
@@ -36,7 +37,7 @@ export function specialOrders(s,id,source) {
     const blocked=now<site.available?'再徴兵 T'+site.available:!free(source)?'都市に部隊がいます':'';
     const cooling=site.nextDeal>now?'次の協定 T'+site.nextDeal:'';
     const cities=k.cityIds.map(cid=>s.cities[cid]);
-    const rivals=Object.values(s.kingdoms).filter(a=>a.id!==id && a.cityIds.length);
+    const rivals=Object.values(s.kingdoms).filter(a=>a.id!==id && a.cityIds.length && (!s.exploration||s.exploration.charts[id].contacts.includes(a.id)));
     const threatened=cities.find(c=>armies.some(p=>p.ownerId!==id && occupiesMapTile(p) && distance(p.location,c.centerHex)<=3 && free(c.centerHex)));
     if (site.id==='lion' && lease?.ownerId===id && occupiesMapTile(lease) && !lease.levy.extended) add('extend','-','＋2ターン');
     if (site.id==='merida') add('loan','-','金60',fx.debt?'残債 金'+fx.debt:'');
