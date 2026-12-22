@@ -1,3 +1,4 @@
+import { Hex } from '../world/hex.js';
 import { planMarch } from '../systems/movement-system.js';
 import { mapIntel } from './atlas.js';
 
@@ -6,6 +7,10 @@ import { mapIntel } from './atlas.js';
 export function marchOrders(state, player, destinations) {
   if (!destinations.size || state.gameResult || state.activePlayerId !== player) return [];
   const { threats } = mapIntel(state,player,null,true);
+  if (state.unified?.orders) {
+    for (const foe of [...state.frontier.foes,...state.exploration.roamers,...state.exploration.camps])
+      for (const hex of Hex.range(Hex.fromKey(foe.key),1)) threats.set(hex.key,1);
+  }
   const orders = [];
   for (const [id,goal] of destinations) {
     const p = state.parties[id];

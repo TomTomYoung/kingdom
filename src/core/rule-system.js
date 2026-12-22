@@ -1,3 +1,4 @@
+import { setPace } from '../systems/field-movement.js';
 import { manageItem, reconcileItems } from '../systems/items.js';
 import { actOnFaith } from '../systems/faith.js';
 import { chooseGift, visitHuts, chart, survey } from '../systems/exploration.js';
@@ -64,6 +65,19 @@ function finishRound(state,events,turn){
   processTurnStart(state,events);
 }
 
+// Advance only after a surviving melee victory. Reuse all normal entry
+// checks (including city walls, occupied camps, rivers and forbidden land).
+function advanceAfterCombat(state,p,key,events) {
+  if (!state.unified?.orders || p.status!=='active') return;
+  const probe={...p,activationState:'ready',movementRemaining:p.movementMaximum};
+  if (!validatePartyPath(state,probe,[key]).ok) return;
+  discover(state,p.ownerId,[key],events);
+  p.location=key; p.hasMoved=true;
+  for (const id of p.unitIds) state.units[id].location=key;
+  visitHuts(state,p,[key],events);
+  events.push({type:'PartyMoved',partyId:p.id,path:[key],cost:0,movementRemaining:0,advance:true});
+}
+
 export class RuleSystem {
   static execute(original, command, {legacyTraining=false}={}) {
     const invalid = context(original, command); if (invalid) return { ...invalid, state: original, events: [] };
@@ -115,6 +129,9 @@ export class RuleSystem {
     } else if (command.type === COMMAND_TYPES.ASSAULT_FRONTIER) {
       const reason = resolveAssault(state,command.payload,events);
       if (reason) return reject(reason);
+      const battle=events.find(e=>e.type==='FrontierAssault');
+      if (battle?.attackType==='melee' && !battle.hp && !battle.total)
+        advanceAfterCombat(state,state.parties[battle.partyId],battle.tileKey,events);
     } else if (command.type === COMMAND_TYPES.EXPEDITION) {
       if (state.unified && command.payload.action==='survey' && !state.unified.origin) {
         state.unified.origin={checkpoint:JSON.stringify({...state,commandLog:[],eventLog:[]}),
@@ -269,6 +286,7 @@ export class RuleSystem {
       if (!defender || defender.ownerId === command.playerId) return reject('敵Partyを指定してください');
       const combat = resolvePartyAttack(state, attacker, defender, command.payload.attackType, events, undefined, command.payload.targeting);
       if (!combat.ok) return reject(combat.reason);
+      if (command.payload.attackType==='melee' && defender.status==='defeated') advanceAfterCombat(state,attacker,defender.location,events);
     } else if (command.type === COMMAND_TYPES.ADVANCE_CHRONICLE) {
       const single = command.payload.turns === 1;
       if (!isChronicle(state) || state.turnOrder.length !== 1 || !state.turnFlowVersion ||
@@ -300,6 +318,12 @@ export class RuleSystem {
       }
     } else return reject('不明なCommandです');
 
+    if (state.unified?.orders && ['RallyUnits','DisbandParty','CreateParty','SplitParty','ReinforceParty','MergeParties','RemoveCasualties','FoundCity'].includes(command.type)) {
+      for (const p of Object.values(state.parties)) {
+        const old=original.parties[p.id];
+        if (old?.unitIds.length!==p.unitIds.length) setPace(state,p,!old && p.activationState==='ready');
+      }
+    }
     if (state.unified && command.type!=='EndTurn') {
       const kingdom=state.kingdoms[command.playerId];
       for (const id of kingdom.cityIds) {
@@ -319,7 +343,7 @@ export class RuleSystem {
       if(split)visitHuts(state,state.parties[split.newPartyId],[split.location],events);
       if (state.world.tiles!==original.world.tiles || state.currentTurn!==original.currentTurn || command.type==='StartTurn')
         survey(state);
-      else if (events.some(e=>e.type==='TroopsDeployed') || ['RallyUnits','DisbandParty','CreateParty','SplitParty','ReinforceParty','MergeParties','LaunchShip','RealmAction','FreeCity','Expedition','PurchaseCityItem'].includes(command.type))
+      else if (events.some(e=>e.type==='TroopsDeployed' || e.advance) || ['RallyUnits','DisbandParty','CreateParty','SplitParty','ReinforceParty','MergeParties','LaunchShip','RealmAction','FreeCity','Expedition','PurchaseCityItem'].includes(command.type))
         chart(state,command.playerId);
     }
     recordDeaths(state,original,events);

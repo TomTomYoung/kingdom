@@ -1,3 +1,4 @@
+import { fieldOrder } from './field-orders.js';
 import { previewPartyAttack } from '../systems/combat-system.js';
 import { previewCityAttack } from '../systems/city-siege.js';
 import { validateCaptureCity } from '../systems/city-capture.js';
@@ -14,6 +15,10 @@ export function quickOrder(state, party, key, controller) {
   const enemy = Object.values(state.parties).find(p => p.location === key && p.ownerId !== party.ownerId && occupiesMapTile(p));
   if (city && validateCaptureCity(state, party.ownerId, party.id, city.id).ok) {
     return { label: city.name, impact: '都市と領土を獲得', action: '占領する', build: () => controller.captureCity(state, party.id, city.id) };
+  }
+  if (state.unified?.orders) {
+    const order=fieldOrder(state,party,key,controller);
+    return order?.ok?order:null;
   }
   for (const type of ['ranged', 'melee']) {
     const kind = type === 'ranged' ? '遠隔' : '近接';

@@ -1,3 +1,4 @@
+import { fieldOrdersQA } from "./field-orders.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -216,7 +217,8 @@ try {
     const {RuleSystem}=await import('/src/core/rule-system.js');
     const s=RuleSystem.execute(enableLand(enableTurnFlow(createKingdomGame(117))),
       command('StartTurn','kingdom-1',1,{},'huts')).state;
-    const tileKey='-9,0,9';
+    // Choose flat ground so one movement point remains for the attack.
+    const tileKey='-10,-1,11';
     s.exploration.huts[tileKey]={kind:'賢者',gift:'mana',choice:true};
     s.exploration.roamers.find(a=>a.role==='盗賊').key='-9,-1,10';
     const r=RuleSystem.execute(s,command('MoveParty','kingdom-1',1,{partyId:'party-1',path:[tileKey]},'visit'));
@@ -428,6 +430,7 @@ try {
   assert.match(await page.textContent('#party-status'),/単独・戦士/);
   assert.match(await page.textContent('#party-detail'),/移動力 2\/2/);
   console.log('PASS • immediate deployments, absorption, disbanding, saved muster and mobile cancel');
+  await fieldOrdersQA(page,url,output);
   assert.deepEqual(errors,[]);
 } finally {
   await browser?.close();

@@ -112,6 +112,7 @@ export function migrateAndValidateSave(state) {
   const layered = Object.hasOwn(state.world,'landVersion');
   if (layered) check(state.world.landVersion===1,'world.landVersion');
   const geography = Object.hasOwn(state.world,'geographyVersion');
+  if (state.unified?.orders!==undefined) check(state.unified.orders===1,'unified.orders');
   if (geography) check(state.world.geographyVersion===1 && !!state.unified,'world.geographyVersion');
   const tiles = object(state.world.tiles, 'world.tiles');
   integer(state.world.radius, 'world.radius', 0);
@@ -258,6 +259,7 @@ export function migrateAndValidateSave(state) {
       check(place.water==='sea' && fleet?.unitIds?.length===1 && fleet.unitIds[0]===id && !fleet.levy
         && fleet.movementMaximum===vessels[unit.typeId].speed,'ship');
     }
+    if (state.unified?.orders) number(unit.movement, 'units.'+id+'.movement', 1);
     number(unit.maxHp, `units.${id}.maxHp`, Number.MIN_VALUE);
     number(unit.currentHp, `units.${id}.currentHp`, 0, unit.maxHp);
     check(unit.hp === unit.currentHp, `units.${id}.hp`);

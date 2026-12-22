@@ -160,7 +160,12 @@ export class MapView {
         ctx.save();hexPath(ctx,p.x,p.y,size);ctx.clip();ctx.translate(p.x,p.y);ctx.scale(scale,scale);
         drawWater(ctx,tile,state.world.tiles);ctx.restore();
       }
-      const canMove = reachable.has(tile.key);
+      const canMove = (!this.options.targeting || this.options.targeting==='move') && reachable.has(tile.key);
+      if (this.options.intel.area?.has(tile.key) && !attacks.has(tile.key)) {
+        hexPath(ctx,p.x,p.y,size-3);
+        ctx.fillStyle='#e5935027';ctx.fill();
+        ctx.strokeStyle='#eabc75b0';ctx.lineWidth=1.5;ctx.stroke();
+      }
       hexPath(ctx, p.x, p.y, size);
       if(!story || (this.options.showGrid && (tile.land || tile.water))) {
         ctx.strokeStyle = story?'#192f398c':'#182f324d'; ctx.lineWidth = 1; ctx.stroke();
@@ -228,14 +233,15 @@ export class MapView {
       mist(ctx,frame,project,size,hexPath);
       drawDiscovery(ctx,state,project,scale);
     }
-    const route = reachable.get(hoveredKey) ?? reachable.get(selectedTileKey);
+    const aiming=this.options.targeting && this.options.targeting!=='move';
+    const route = !aiming && (reachable.get(hoveredKey) ?? (!this.options.march && reachable.get(selectedTileKey)));
     if (route && state.parties[selectedPartyId]) {
       ctx.beginPath(); const keys = [state.parties[selectedPartyId].location, ...route.path];
       keys.forEach((key, index) => { const p = project(state.world.tiles[key]); if (index) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
       ctx.strokeStyle = '#e9f6b5'; ctx.lineWidth = 3; ctx.setLineDash([7, 4]); ctx.stroke(); ctx.setLineDash([]);
     }
     const march = this.options.march;
-    if (march && !reachable.has(hoveredKey) && !this.options.cityMode) {
+    if (!aiming && march && !reachable.has(hoveredKey) && !this.options.cityMode) {
       ctx.save();
       const start = project(state.world.tiles[state.parties[selectedPartyId].location]);
       ctx.beginPath(); ctx.moveTo(start.x,start.y);

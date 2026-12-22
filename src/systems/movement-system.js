@@ -1,3 +1,4 @@
+import { controlZones, controlledStep } from './field-terrain.js';
 import { researched } from './maritime.js';
 import { vesselOf } from '../core/naval-data.js';
 import { hasWonder } from './realm-catalog.js';
@@ -36,9 +37,14 @@ export function marchCost(state,party,tile,from=party.location) {
     if (tile.ownerId===party.ownerId && hasWonder(state,tile.ownerId,'roads')) return 1;
     if (tile.ownerId!==party.ownerId && hasWonder(state,tile.ownerId,'rampart')) return 2;
   }
+  if (state.unified?.orders && origin?.ownerId===party.ownerId && tile.ownerId===party.ownerId &&
+      researched(state,party.ownerId,'道路網')) return 1;
   return terrainMovementCost(tile);
 }
 export function validatePartyPath(state, party, path) {
+  return checkPath(state,party,path,party && controlZones(state,party));
+}
+function checkPath(state,party,path,zones) {
   if (!occupiesMapTile(party) || party.activationState === 'ended' || !hasActiveUnits(state, party)) return { ok: false, reason: '移動可能なPartyではありません' };
   if (!Array.isArray(path) || path.length === 0) return { ok: false, reason: '移動経路が必要です' };
   let previous = Hex.fromKey(party.location); let cost = 0;
@@ -52,9 +58,10 @@ export function validatePartyPath(state, party, path) {
     if (Object.values(state.parties).some((other) => other.id !== party.id && occupiesMapTile(other) && other.location === key)) return { ok: false, reason: '他のPartyが占有しています' };
     const entryError = frontierEntryError(state,party,key,previous.key) || cityEntryError(state, party.ownerId, key); if (entryError) return { ok: false, reason: entryError };
     cost += step;
+    if (controlledStep(state,zones,previous.key,key)) cost=Math.max(cost,party.movementRemaining);
+    if (cost>party.movementRemaining) return {ok:false,reason:'移動力が不足しています'};
     previous = Hex.fromKey(key);
   }
-  if (cost > party.movementRemaining) return { ok: false, reason: '移動力が不足しています' };
   return { ok: true, cost, destination: path.at(-1) };
 }
 
@@ -63,6 +70,7 @@ export function validatePartyPath(state, party, path) {
 export function getReachablePartyPaths(state, party) {
   const paths = new Map();
   if (!party || !occupiesMapTile(party) || party.activationState === 'ended' || !hasActiveUnits(state, party)) return paths;
+  const zones=controlZones(state,party);
   const queue = [{ key: party.location, cost: 0, path: [] }], visited = new Set();
   while (queue.length) {
     queue.sort((a, b) => a.cost - b.cost || a.key.localeCompare(b.key));
@@ -72,7 +80,7 @@ export function getReachablePartyPaths(state, party) {
     for (let direction = 0; direction < 6; direction++) {
       const key = Hex.fromKey(current.key).neighbor(direction).key;
       if (key === party.location || visited.has(key)) continue;
-      const path = [...current.path, key], movement = validatePartyPath(state, party, path);
+      const path = [...current.path, key], movement = checkPath(state, party, path, zones);
       if (!movement.ok || (paths.has(key) && paths.get(key).cost <= movement.cost)) continue;
       paths.set(key, { path, cost: movement.cost });
       queue.push({ key, path, cost: movement.cost });
@@ -89,6 +97,7 @@ export function planMarch(state, party, destination, { adjacent = false } = {}) 
     || !hasActiveUnits(state,party) || !party.movementRemaining || destination === party.location
     || !Object.hasOwn(state.world.tiles,destination)) return null;
   const blocked = new Set(Object.values(state.parties).filter(p => p.id !== party.id && occupiesMapTile(p)).map(p => p.location));
+  const zones=controlZones(state,party);
   const target=Hex.fromKey(destination);
   if (!adjacent) {
     const tile=state.world.tiles[destination];
@@ -120,7 +129,7 @@ export function planMarch(state, party, destination, { adjacent = false } = {}) 
       const cost=marchCost(state,party,tile,current.key);
       if (cost === null || cost > party.movementMaximum) continue;
       const wait = current.left < cost;
-      const next = { key, turn:current.turn + Number(wait), left:(wait ? party.movementMaximum : current.left) - cost, previous:current };
+      const next = { key, turn:current.turn + Number(wait), left:controlledStep(state,zones,current.key,key) ? 0 : (wait ? party.movementMaximum : current.left) - cost, previous:current };
       if (best.has(key) && compare(best.get(key),next)<=0) continue;
       best.set(key,next); open.push(next);
     }

@@ -60,7 +60,8 @@ export function validateCommand(state, command) {
   if ([COMMAND_TYPES.FREE_CITY,COMMAND_TYPES.WONDER].includes(command.type) && Object.keys(payload).length!==2) return '交渉・建設の指示が不正です';
   if (command.type === COMMAND_TYPES.ASSAULT_FRONTIER && (typeof payload.ward!=='boolean' ||
       Object.hasOwn(payload,'shortcut') && typeof payload.shortcut!=='boolean' ||
-      Object.keys(payload).some(k=>!['partyId','tileKey','ward','shortcut'].includes(k)))) return '討伐の指示が不正です';
+      Object.hasOwn(payload,'attackType') && !['melee','ranged','magic'].includes(payload.attackType) ||
+      Object.keys(payload).some(k=>!['partyId','tileKey','ward','shortcut','attackType'].includes(k)))) return '討伐の指示が不正です';
   if (command.type === COMMAND_TYPES.SET_CITY_DEVELOPMENT && Object.keys(payload).length !== 2) return '都市と発展方針を一つずつ指定してください';
   if (command.type === COMMAND_TYPES.SET_WORK_PRIORITY && (typeof payload.priority !== 'boolean' || Object.keys(payload).length !== 3)) return '作業の指定が不正です';
   if (command.type === COMMAND_TYPES.STUDY && (Object.keys(payload).length !== 2 || !Object.hasOwn(payload, 'goal'))) return '研究の指定が不正です';

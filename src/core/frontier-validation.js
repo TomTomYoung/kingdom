@@ -40,7 +40,7 @@ export function validateFrontier(s) {
   for (const [i,e] of battles.entries()) {
     const c=commands[i], p=c.payload;
     check(c.turn===e.turn && c.playerId===e.kingdomId && p.partyId===e.partyId &&
-      p.tileKey===e.tileKey && typeof p.ward==='boolean' && p.ward===e.ward &&
+      p.tileKey===e.tileKey && p.attackType===e.attackType && typeof p.ward==='boolean' && p.ward===e.ward &&
       typeof e.shortcut==='boolean' && (p.shortcut??false)===e.shortcut && (!e.shortcut || p.tileKey===site.vault));
     if (p.tileKey!==site.castle && p.tileKey!==site.vault) continue;
     const stage=siege?.stage??0;

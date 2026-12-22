@@ -1,3 +1,4 @@
+import { transport, setPace } from './field-movement.js';
 import { neighbors, itemsFor, chronicleLock } from '../core/chronicle.js';
 import { initializeUnitAbilities } from '../core/abilities.js';
 import { createUnit } from '../models/unit.js';
@@ -44,11 +45,13 @@ function deploy(state,city,types,source,events) {
     const id = 'unit-'+state.nextIds.unit++;
     const u = state.units[id] = createUnit(id,ownerId,type,key);
     u.partyId = partyId;
+    if (state.unified?.orders && transport[type]) u.movement=transport[type].speed;
     initializeUnitAbilities(state,u);
     state.kingdoms[ownerId].unitIds.push(id);
     return id;
   });
   const party = state.parties[partyId] = createParty(partyId,ownerId,ids,key);
+  setPace(state,party,true);
   if (ids.length===1) party.formation = {'front-center':ids[0]};
   events.push({ type:'TroopsDeployed', cityId:city.id, partyId, unitIds:ids, location:key, source });
   return ids;
