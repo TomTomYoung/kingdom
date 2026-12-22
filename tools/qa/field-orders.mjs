@@ -42,11 +42,11 @@ export async function fieldOrdersQA(page,url,output) {
       for (const id of s.turnOrder) chart(s,id);
       localStorage.setItem('kingdom-unified-v1',JSON.stringify(s));
     });
-    await load();await army(1);
+    await load();await army();
   };
   await page.setViewportSize({width:1440,height:900});
   await fixture();
-  const target=await point(2);
+  const target=await point(1);
   await page.mouse.move(...target);
   assert.match(await page.innerText('#field-preview'),/近接 5体.*反撃/);
   await page.screenshot({path:path.join(output,'field-preview.png')});
@@ -66,11 +66,11 @@ export async function fieldOrdersQA(page,url,output) {
   await page.keyboard.press('Escape');
   assert.equal(await page.getAttribute('[data-order="ranged"]','aria-pressed'),'false');
   await click('[data-order="arcane-bolt"]');
-  await page.mouse.move(...await point(2));
+  await page.mouse.move(...await point(1));
   await page.screenshot({path:path.join(output,'field-magic-phone.png')});
   assert.match(await page.innerText('#field-preview'),/魔弾.*魔力/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
-  await page.mouse.click(...await point(2));
+  await page.mouse.click(...await point(1));
   const after=await data();
   assert.equal(after.commandLog.at(-1).payload.abilityId,'arcane-bolt');
   assert.equal(after.kingdoms['kingdom-1'].stockpiles.mana,24);

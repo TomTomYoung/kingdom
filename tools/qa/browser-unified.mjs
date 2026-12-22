@@ -1,3 +1,4 @@
+import { pendingFocusQA } from "./pending-focus.mjs";
 import { fieldOrdersQA } from "./field-orders.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -431,6 +432,7 @@ try {
   assert.match(await page.textContent('#party-detail'),/移動力 2\/2/);
   console.log('PASS • immediate deployments, absorption, disbanding, saved muster and mobile cancel');
   await fieldOrdersQA(page,url,output);
+  await pendingFocusQA(page,url,output);
   assert.deepEqual(errors,[]);
 } finally {
   await browser?.close();

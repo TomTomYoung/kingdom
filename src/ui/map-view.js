@@ -106,6 +106,13 @@ export class MapView {
 
   setState(state, options) { this.state = state; this.options = options; this.draw(); }
   focus(key) { if (this.state?.world.tiles[key]) { this.camera.centerOn(this.state.world.tiles[key]); this.draw(); } }
+  focusTask(key) {
+    const tile = this.state?.world.tiles[key];
+    if (!tile) return;
+    const rect = this.canvas.getBoundingClientRect();
+    this.camera.centerInView(tile, this.state.world.radius, rect.width, rect.height, drawerInsets(rect));
+    this.draw();
+  }
   zoomBy(delta, anchor) {
     const rect = this.canvas.getBoundingClientRect(); this.camera.setZoom(this.camera.zoom + delta, rect.width, rect.height, anchor); this.draw();
   }
