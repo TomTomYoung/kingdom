@@ -61,6 +61,7 @@ export function newsText(e) {
   if(e.type==='HutReward')return e.kind+'　'+e.detail;
   if(e.type==='RatRaid')return e.guard?'狩猟犬がネズミを追い払った':'ネズミの食害　食料 −'+e.loss;
   if(e.type==='TravelerAttack')return e.enemy+'の襲撃　第'+e.partyId.slice(6)+'隊に計'+e.damage+'の損害';
+  if(e.treasureId)return '盗賊の宝「'+e.treasure+'」'+(e.lootName?'と'+e.lootName:'')+'を倉庫に入れました';
   if(e.treasure)return '盗賊の宝「'+e.treasure+'」を換金　金＋'+e.gold+(e.lootName?'　入手 '+e.lootName:'');
 }
 function node(tag,text='',cls='') {

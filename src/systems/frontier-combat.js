@@ -79,7 +79,7 @@ export function resolveAssault(s,{partyId,tileKey,ward,shortcut=false},events) {
     Object.assign(event,{stage:target.stage,total:target.total});
     if (stage===stages.length) f.siege.winnerId=k.id;
   } else if (target.role) {
-    settleEncounter(s,target,hp,k,event);
+    settleEncounter(s,target,hp,k,event,events);
     const loot=!hp&&bounty(s,k.id,target.role,events);
     if(loot)event.lootName=items[loot.kind].name;
   } else {

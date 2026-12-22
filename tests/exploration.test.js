@@ -13,7 +13,8 @@ import { advanceTravelers, encounter } from '../src/systems/travelers.js';
 import { frontierTarget, frontierEntryError, distance } from '../src/systems/frontier.js';
 import { forecastAssault } from '../src/systems/frontier-combat.js';
 import { diplomacyError } from '../src/systems/realms.js';
-import { playerView } from '../src/ui/discovery-view.js';
+import { banditLoot, items, vault } from '../src/systems/items.js';
+import { playerView, newsText } from '../src/ui/discovery-view.js';
 import { frontierMarks } from '../src/ui/frontier-map.js';
 
 const id='kingdom-1',pid='party-1',home='city-1';
@@ -138,17 +139,58 @@ test('dog trains from the opening, scouts, shields grain and increases damage ag
   s.units[uid].typeId='warrior';
   assert.ok(damage>forecastAssault(s,party,robber.key).damage);
 });
-test('thieves block entry and always pay one named treasure on defeat',()=>{
+test('thieves block entry and drop a real treasure in addition to their weapon',()=>{
   const s=start(),t=s.exploration.roamers.find(a=>a.role==='盗賊'),key='-9,0,9';
   t.key=key;
   assert.ok(frontierEntryError(s,s.parties[pid],key));
   const end=send(s,'AssaultFrontier',{partyId:pid,tileKey:key,ward:false});
   const event=end.eventLog.find(e=>e.type==='FrontierAssault');
-  assert.ok(event.treasure&&event.gold>=60);
+  const prize=end.inventory.pieces[event.treasureId];
+  assert.equal(event.gold,0);
+  assert.equal(prize.ownerId,id);
+  assert.equal(prize.slot,vault);
+  assert.ok(banditLoot.includes(prize.kind));
+  assert.equal(event.treasure,items[prize.kind].name);
+  assert.equal(end.eventLog.filter(e=>e.type==='ItemReceived'&&e.pieceId===prize.id).length,1);
+  assert.match(newsText(event),/倉庫/);
+  assert.doesNotMatch(newsText(event),/換金/);
   assert.equal(Object.values(end.inventory.pieces).filter(x=>x.kind==='dagger'&&x.ownerId===id).length,1);
   assert.equal(end.kingdoms[id].stockpiles.gold,s.kingdoms[id].stockpiles.gold+event.gold);
   assert.ok(!frontierTarget(end,key));
   assert.deepEqual(reload(end),end);
+});
+test('the same seeded thief in pre-inventory saves still pays its original cash, and old receipts stay readable',()=>{
+  const s=start(),tileKey='-9,0,9',payload={partyId:pid,tileKey,ward:false};
+  s.exploration.roamers.find(a=>a.role==='盗賊').key=tileKey;
+  const modern=send(s,'AssaultFrontier',payload);
+  const event=modern.eventLog.find(e=>e.type==='FrontierAssault');
+  delete s.inventory;
+  const legacy=send(reload(s),'AssaultFrontier',payload);
+  const old=legacy.eventLog.find(e=>e.type==='FrontierAssault');
+  assert.equal(old.treasure,event.treasure);
+  assert.equal(old.gold,items[modern.inventory.pieces[event.treasureId].kind].sale);
+  assert.equal(legacy.kingdoms[id].stockpiles.gold,s.kingdoms[id].stockpiles.gold+old.gold);
+  assert.match(newsText(old),/換金/);
+  assert.equal(reload(legacy).inventory,undefined);
+});
+test('a surviving thief drops nothing and a repeat defeat awards a second piece plus arrows',()=>{
+  const s=start(),tileKey='-9,0,9',payload={partyId:pid,tileKey,ward:false};
+  const [a,b]=s.exploration.roamers.filter(x=>x.role==='盗賊');
+  a.key=tileKey;
+  a.hp=500;
+  const partial=send(s,'AssaultFrontier',payload);
+  assert.deepEqual(partial.inventory,s.inventory);
+  assert.equal(partial.eventLog.some(e=>e.treasure),false);
+  a.hp=1;
+  const first=send(s,'AssaultFrontier',payload);
+  first.exploration.roamers.find(x=>x.id===b.id).key=tileKey;
+  Object.assign(first.parties[pid],{attacksRemaining:1,activationState:'ready'});
+  const second=send(first,'AssaultFrontier',payload);
+  const rewards=second.eventLog.filter(e=>e.treasureId);
+  assert.equal(rewards.length,2);
+  assert.notEqual(rewards[0].treasureId,rewards[1].treasureId);
+  assert.deepEqual(rewards.map(e=>e.lootName),['宵闇の短剣','徹甲矢筒']);
+  assert.equal(second.kingdoms[id].stockpiles.gold,s.kingdoms[id].stockpiles.gold);
 });
 test('an exile walks, builds at most three permanent camps and produces real barbarian raiders',()=>{
   const s=start(),x=s.exploration,events=[];

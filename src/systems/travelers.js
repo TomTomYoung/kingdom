@@ -1,3 +1,4 @@
+import { banditLoot, items, grant } from './items.js';
 import { SeededRng } from '../core/rng.js';
 import { neighbors } from '../core/chronicle.js';
 import { atSea } from '../core/naval-data.js';
@@ -9,7 +10,7 @@ import { hasDog } from './exploration.js';
 
 export const travelers={
   ネズミ:{era:1,hp:18,force:2,info:'都市の隣で備蓄食料を最大4奪う。近くの狩猟犬が防ぐ。'},
-  盗賊:{era:1,hp:70,force:9,info:'倒すと必ず宝が手に入る。'},
+  盗賊:{era:1,hp:70,force:9,info:'倒すと必ず宝を1点入手。'},
   放逐者:{era:1,hp:86,force:11,info:'荒野に蛮族の前哨地を最大3か所築く。'},
   武芸者:{era:2,hp:195,force:28,range:1,info:'部隊を追い、隣から一騎打ちを挑む。'},
   追放騎士:{era:4,hp:315,force:30,range:1,info:'騎士と従士2人で襲撃。従士を失うと反撃も弱まる。'},
@@ -59,7 +60,7 @@ export function spawnTravelers(s,rng,initial=false) {
     if(t)create(s,t.key,role);
   }
 }
-export function settleEncounter(s,target,hp,k,event) {
+export function settleEncounter(s,target,hp,k,event,events) {
   const x=s.exploration, actor=travelerAt(s,target.key);
   actor.hp=hp;
   if(actor.members) {
@@ -73,10 +74,11 @@ export function settleEncounter(s,target,hp,k,event) {
   const group=actor.kind==='camp'?'camps':'roamers';
   x[group]=x[group].filter(m=>m.id!==target.id);
   if(actor.role==='盗賊') {
-    const jewels=['琥珀の首飾り','翡翠の杯','星銀の冠'];
-    const i=new SeededRng(s.seed^Math.imul(actor.id,0x57af217b)).integer(jewels.length);
-    event.treasure=jewels[i];
-    event.gold=[60,80,100][i];
+    // Preserve the old seeded roll, including games saved before inventory.
+    const kind=new SeededRng(s.seed^Math.imul(actor.id,0x57af217b)).pick(banditLoot);
+    event.treasure=items[kind].name;
+    if(s.inventory)event.treasureId=grant(s,k.id,kind,events,actor.role).id;
+    else event.gold=items[kind].sale;
   } else if (['夜牙獣','放浪魔術師'].includes(actor.role)) event.mana=28;
   else if (actor.role!=='ネズミ') event.gold=20+actor.era*4;
   k.stockpiles.gold+=event.gold;k.stockpiles.mana+=event.mana;
