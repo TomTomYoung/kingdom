@@ -89,7 +89,7 @@ export function createContinentGameState(seed=117,{radius=18,count=4,atlas='draw
 // placed its multi-hex landmarks. It is always two steps from its capital.
 export function createKingdomGame(seed=117,settings={}) {
   const s=createContinentGameState(seed,{atlas:'all',...settings});
-  s.unified={version:1,others:{}};
+  s.unified={version:1,others:{},orders:1};
   for (const id of s.turnOrder) {
     const k=s.kingdoms[id], center=s.cities[k.cityIds[0]].centerHex;
     const tile=Hex.range(Hex.fromKey(center),2).map(h=>s.world.tiles[h.key])

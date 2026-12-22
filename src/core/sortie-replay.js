@@ -1,3 +1,4 @@
+import { enableFieldOrders } from '../systems/field-movement.js';
 import { RuleSystem } from './rule-system.js';
 import { migrateAndValidateSave } from './save-validation.js';
 import { initializeDungeon } from '../systems/sorties.js';
@@ -23,6 +24,7 @@ export function verifySortieReplay(state) {
     else check(state.commandLog[d.commandOffset]?.type==='Expedition'&&state.commandLog[d.commandOffset].payload.action==='survey');
     let cursor=d.eventOffset;
     for(const cmd of state.commandLog.slice(d.commandOffset)){
+      if (state.unified && copy.commandLog.length===d.ordersOffset) enableFieldOrders(copy);
       const legacyTraining=state.unified && copy.commandLog.length<(d.deploymentOffset??Infinity);
       const result=RuleSystem.execute(copy,cmd,{legacyTraining});
       check(result.ok);
@@ -34,6 +36,7 @@ export function verifySortieReplay(state) {
       copy.eventLog=[];
       if(!state.unified)copy.commandLog=[];
     }
+    if (state.unified && copy.commandLog.length===d.ordersOffset) enableFieldOrders(copy);
     check(cursor===state.eventLog.length);
     const canonical=s=>JSON.stringify({...s,commandLog:[],eventLog:[]});
     check(canonical(copy)===canonical(state));

@@ -48,9 +48,11 @@ export function listTurnTasks(state, playerId = state.activePlayerId) {
     const actions = [], neighbors = Array.from({ length: 6 }, (_, d) => Hex.fromKey(party.location).neighbor(d).key);
     if (state.frontier && neighbors.some(key=>!forecastAssault(state,party,key).reason)) actions.push('討伐');
     if (neighbors.some(key => validatePartyPath(state, party, [key]).ok)) actions.push('移動');
-    for (const [type, label] of [['melee', '近接攻撃'], ['ranged', '遠隔攻撃']]) {
+    const methods=[['melee','近接攻撃'],['ranged','遠隔攻撃']];
+    if (state.unified?.orders && party.unitIds.some(id=>state.units[id].magicStrength>0)) methods.push(['magic','魔法攻撃']);
+    for (const [type, label] of methods) {
       if (parties.some(p => p.ownerId !== playerId && validatePartyAttack(state, party, p, type).ok)) actions.push(label);
-      if (cities.some(c => c.ownerId !== playerId && validateCityAttack(state, playerId, party.id, c.id, type).ok)) actions.push(type === 'melee' ? '近接攻城' : '遠隔攻城');
+      if (cities.some(c => c.ownerId !== playerId && validateCityAttack(state, playerId, party.id, c.id, type).ok)) actions.push(label.replace('攻撃','攻城'));
     }
     if (cities.some(c => validateCaptureCity(state, playerId, party.id, c.id).ok)) actions.push('都市占領');
     if (party.unitIds.some(id => validateFoundCity(state, playerId, party.id, id).ok)) actions.push('都市建設');

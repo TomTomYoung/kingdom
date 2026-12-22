@@ -1,10 +1,11 @@
+import { participatingUnits } from '../systems/combat-attacks.js';
 import { hasCityRetaliation, hasCityDefense, cityDefenseLabel } from '../models/city-defense.js';
 import { previewCityAttack } from '../systems/city-siege.js';
 
 export class SiegePanel {
   constructor(root, { onTarget, onAttack }) {
     this.root = root; this.attackType = 'ranged';
-    root.innerHTML = '<label for="siege-city">攻城する都市</label><select id="siege-city"></select><p id="siege-defense"></p><label for="siege-type">攻城方法</label><select id="siege-type"><option value="ranged">遠隔攻城</option><option value="melee">近接攻城</option></select><p id="siege-preview" class="hint" role="status"></p><div id="siege-counter-preview" class="hint" role="status"></div><button id="attack-city">都市を攻撃</button><p id="siege-rules" class="hint"></p><details open><summary>攻城ログ（直近8件）</summary><div id="siege-log" class="hint"></div></details>';
+    root.innerHTML = '<label for="siege-city">攻城する都市</label><select id="siege-city"></select><p id="siege-defense"></p><label for="siege-type">攻城方法</label><select id="siege-type"><option value="ranged">遠隔攻城</option><option value="melee">近接攻城</option><option value="magic" hidden>魔法攻城</option></select><p id="siege-preview" class="hint" role="status"></p><div id="siege-counter-preview" class="hint" role="status"></div><button id="attack-city">都市を攻撃</button><p id="siege-rules" class="hint"></p><details open><summary>攻城ログ（直近8件）</summary><div id="siege-log" class="hint"></div></details>';
     this.get = selector => root.querySelector(selector);
     this.get('#siege-city').onchange = event => onTarget(event.target.value);
     this.get('#siege-type').onchange = event => { this.attackType = event.target.value; this.render(...this.last); };
@@ -13,6 +14,9 @@ export class SiegePanel {
   render(state, playerId, partyId, cityId, canAct) {
     this.last = [state, playerId, partyId, cityId, canAct];
     this.root.hidden = !hasCityDefense(state); if (this.root.hidden) return;
+    const party=state.parties[partyId], magic=this.get('#siege-type [value=magic]');
+    magic.hidden=!party || !participatingUnits(state,party,'magic').length;
+    if (magic.hidden && this.attackType==='magic') this.get('#siege-type').value=this.attackType='ranged';
     const selector = this.get('#siege-city'); selector.replaceChildren();
     for (const city of Object.values(state.cities)) { const option = document.createElement('option'); option.value = city.id; option.textContent = `${city.name} · ${state.kingdoms[city.ownerId].name}`; selector.append(option); }
     selector.value = cityId ?? Object.values(state.cities).find(city => city.ownerId !== playerId)?.id ?? '';

@@ -125,7 +125,11 @@ export function mapIntel(state, id, partyId, danger) {
       if (!range) return;
       for (const h of Hex.range(Hex.fromKey(key), range)) if (h.key !== key) threats.set(h.key, 1 + (threats.get(h.key) ?? 0));
     };
-    for (const foe of foes) add(foe.location, Math.max(0, ...participatingUnits(state, foe).map(u => u.range)));
+    for (const foe of foes) {
+      const soldiers=participatingUnits(state,foe);
+      if (state.unified?.orders) soldiers.push(...participatingUnits(state,foe,'ranged'));
+      add(foe.location,Math.max(0,...soldiers.map(u=>u.range)));
+    }
     if (hasCityBombardment(state)) for (const city of cities) if (city.defense.hp && city.defense.wallHp) add(city.centerHex, RULESET.cityBombardment.range);
   }
   return { threats, attacks, crown: isCrown(state) ? forecastCrown(state) : null };

@@ -1,3 +1,4 @@
+import { armyPace } from './field-movement.js';
 import { vesselOf, atSea } from '../core/naval-data.js';
 import { Hex } from '../world/hex.js';
 import { RULESET } from '../core/ruleset.js';
@@ -136,10 +137,8 @@ export function resetAtlasParty(s,p) {
     return;
   }
   if (s.realms?.version!==2) return;
-  const k=p.ownerId, site=s.realms.sites[p.levy?.tileKey];
-  const speed=site && ports[site.id].traits?.speed;
-  const domestic=s.world.tiles[p.location].ownerId===k && hasWonder(s,k,'roads');
-  p.movementMaximum=(speed||2)+Number(s.realms.effects[k].horses>=s.currentTurn)+(domestic?2:0);
+  const k=p.ownerId;
+  p.movementMaximum=armyPace(s,p);
   if (!p.levy && hasWonder(s,k,'round') && occupiesMapTile(p)) {
     const u=s.units[p.leaderUnitId];
     if (!u.hero && isActiveUnit(u) && u.typeId!=='settler') {

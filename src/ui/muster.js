@@ -1,3 +1,4 @@
+import { marchProfile } from '../systems/field-movement.js';
 import { bindEffectPreview, productionEffect } from './production-effects.js';
 import { allItems, itemsFor, chronicleLock } from '../core/chronicle.js';
 import { productionForecast } from './production-queue.js';
@@ -77,6 +78,10 @@ export class MusterPanel {
       remove.setAttribute('aria-label',(i+1)+'体目の'+name(id)+'を外す');
       row.append(member(i,id),remove);
       root.append(row);
+    }
+    if (state.unified?.orders && this.types.length) {
+      const pace=marchProfile(this.types);
+      root.append(node('p','基本移動力 '+pace.speed+(pace.carried?'　全員搭乗可':pace.capacity && pace.capacity<this.types.length?'　定員不足のため最も遅い兵に合わせます':''),'effect-summary'));
     }
     const eta=productionForecast(city,this.types,state).at(-1);
     root.append(node('p','2〜5体を生産順に追加してください。先頭が隊長です。同じ兵種も選べます。今の生産は出撃後に再開します。','hint'),

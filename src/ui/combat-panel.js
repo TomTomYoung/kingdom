@@ -1,6 +1,6 @@
 import { landName } from '../world/land.js';
 import { previewPartyAttack } from '../systems/combat-system.js';
-import { ATTACK_DEFINITIONS } from '../systems/combat-attacks.js';
+import { ATTACK_DEFINITIONS, participatingUnits } from '../systems/combat-attacks.js';
 import { validateGuardOrder } from '../systems/damage-grid.js';
 import { FORMATION_ROWS, FORMATION_COLUMNS, FORMATION_SLOTS, isActiveUnit } from '../models/party.js';
 import { partyName, unitName } from './inspection.js';
@@ -53,8 +53,11 @@ export class CombatPanel {
       root.append(node('p', `${partyName(party)} · 攻撃 ${party.attacksRemaining}/${party.attacksMaximum} · 割り込み残数 ${party.reactionCharges}`, 'hint'));
       if (target) {
         const rerender = () => this.render(state, partyId, targetId, viewerId);
-        const type = select('attack-type', [['melee', '近接（反撃あり）'], ['ranged', '遠隔（標準反撃なし）']], this.attackType);
-        type.onchange = () => { this.attackType = type.value; if (this.attackType === 'melee') this.attackId = 'normal'; rerender(); }; root.append(field('攻撃方式', type));
+        const modes=[['melee','近接（反撃あり）'],['ranged','遠隔（標準反撃なし）']];
+        if (participatingUnits(state,party,'magic').length) modes.push(['magic','通常魔法（反撃なし）']);
+        else if (this.attackType==='magic') this.attackType='melee';
+        const type = select('attack-type', modes, this.attackType);
+        type.onchange = () => { this.attackType = type.value; if (this.attackType !== 'ranged') this.attackId = 'normal'; rerender(); }; root.append(field('攻撃方式', type));
         const profile = select('attack-profile', Object.entries(ATTACK_DEFINITIONS).filter(([id]) => this.attackType === 'ranged' || id === 'normal').map(([id, definition]) => [id, definition.name]), this.attackId);
         profile.onchange = () => { this.attackId = profile.value; rerender(); }; root.append(field('攻撃内容', profile));
         const options = this.targeting(target, state);

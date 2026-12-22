@@ -1,3 +1,4 @@
+import { clearShot } from './field-terrain.js';
 import { wear } from '../systems/items.js';
 import { atSea, transported } from '../core/naval-data.js';
 import { canCityCounterattack, resolveCityCounterattack } from './city-retaliation.js';
@@ -16,7 +17,9 @@ export function validateCityAttack(state, playerId, partyId, cityId, attackType)
   if (!party || party.ownerId !== playerId || party.status !== 'active' || party.activationState !== 'ready' || party.attacksRemaining < 1) return reject('攻撃回数の残る自国の活動部隊が必要です');
   if (transported(state,party)) return reject('輸送船は攻城できません');
   if (atSea(state,party) && attackType!=='ranged') return reject('軍艦は遠隔攻撃で沿岸を砲撃できます');
-  if (!['melee', 'ranged'].includes(attackType)) return reject('未対応の攻城種別です');
+  if (state.unified?.orders && party.movementRemaining<1) return reject('攻城に必要な移動力が残っていません');
+  if (attackType==='ranged' && !clearShot(state,party.location,city.centerHex)) return reject('地形に遮られて射線が通りません');
+  if (!['melee', 'ranged'].includes(attackType) && !(state.unified?.orders && attackType==='magic')) return reject('未対応の攻城種別です');
   if (!isCityDefended(state, city)) return reject('都市防御は崩壊済みです。中心へ進入して占領してください');
   const distance = Hex.fromKey(party.location).distance(Hex.fromKey(city.centerHex));
   if (attackType === 'melee' && distance > 1) return reject('近接攻城は隣接する都市に行えます');

@@ -1,8 +1,9 @@
+import { clearShot } from './field-terrain.js';
 import { itemBonus, wear } from '../systems/items.js';
 import { faithBonus } from '../systems/faith.js';
 import { atSea, transported } from '../core/naval-data.js';
 import { revised } from './council.js';
-import { physicalDamage } from './damage-mitigation.js';
+import { magicDamage, physicalDamage } from './damage-mitigation.js';
 import { cancelPartyRest } from './party-care.js';
 import { RULESET } from '../core/ruleset.js';
 import { SeededRng } from '../core/rng.js';
@@ -93,7 +94,7 @@ function strike(state, sourceParty, targetParty, kind, events, counter = false, 
   }
   const primary = targets[0].unit;
   const allocations = allocatePatternDamage(state, targetParty, targets, rawDamage, events, definition);
-  return applyPartyDamage(state, targetParty, primary, allocations, rawDamage, events, metadata);
+  return applyPartyDamage(state, targetParty, primary, allocations, rawDamage, events, metadata, kind==='magic'?magicDamage:physicalDamage);
 }
 
 export function applyPartyDamage(state, targetParty, primary, allocations, rawDamage, events, metadata, mitigation = physicalDamage) {
@@ -114,15 +115,18 @@ export function validatePartyAttack(state, attacker, defender, attackType, optio
   const checked = attackDefinition(attackType, options); if (!checked.ok) return checked;
   if (!attacker || !defender || attacker.ownerId === defender.ownerId) return { ok: false, reason: '自国部隊と敵部隊を指定してください' };
   if (state.phase !== 'PLAYER_ACTION' || attacker.ownerId !== state.activePlayerId) return { ok: false, reason: '現在の手番ではありません' };
-  if (!['melee', 'ranged'].includes(attackType)) return { ok: false, reason: '未対応の攻撃種別です' };
+  if (!['melee', 'ranged'].includes(attackType) && !(state.unified?.orders && attackType==='magic')) return { ok: false, reason: '未対応の攻撃種別です' };
   if (attacker.deployment || attacker.status !== 'active' || attacker.activationState === 'ended') return { ok: false, reason: '攻撃可能なPartyではありません' };
   if (attacker.attacksRemaining < 1) return { ok: false, reason: '攻撃回数が残っていません' };
   if (defender.deployment || defender.status !== 'active') return { ok: false, reason: '戦闘可能な敵Partyではありません' };
   if (transported(state,attacker)) return {ok:false,reason:'輸送船は攻撃できません。上陸してください'};
+  if (state.unified?.orders && attacker.movementRemaining<1) return {ok:false,reason:'攻撃に必要な移動力が残っていません'};
   if (attackType==='melee' && (atSea(state,attacker)||atSea(state,defender)))
     return {ok:false,reason:'海上の戦闘は遠隔攻撃を使います'};
   const distance = Hex.fromKey(attacker.location).distance(Hex.fromKey(defender.location));
   if (distance < 1 || (attackType === 'melee' && distance > 1)) return { ok: false, reason: '攻撃射程外です' };
+  if (attackType==='ranged' && !clearShot(state,attacker.location,defender.location))
+    return {ok:false,reason:'地形に遮られて射線が通りません'};
   const capable = participatingUnits(state, attacker, attackType, distance, checked.definition);
   if (!capable.length) return { ok: false, reason: attackType === 'ranged' ? '射程内にこの遠隔攻撃が可能なUnitがいません' : '戦闘可能なUnitがいません' };
   const targeting = resolveTargeting(state, attacker, defender, attackType, options, distance);
@@ -148,12 +152,13 @@ export function previewPartyAttack(state, attackerId, defenderId, attackType = '
   if (!validity.ok) return validity;
   const { targeting } = validity;
   const attack = partyCombatStrength(state, attacker, attackType, validity.distance, targeting.definition), defense = partyCombatStrength(state, defender, 'defense');
-  const minimum = boundedDamage(attack, defense, RULESET.combat.randomMinimum), maximum = boundedDamage(attack, defense, RULESET.combat.randomMaximum);
+  const adjusted=attack+(attacker.levy?.rival===defender.ownerId?6:0);
+  const minimum = boundedDamage(adjusted, defense, RULESET.combat.randomMinimum), maximum = boundedDamage(adjusted, defense, RULESET.combat.randomMaximum);
   const ids = [...attacker.unitIds, ...defender.unitIds], damage = Object.fromEntries(ids.map(id => [id, { min: Infinity, max: 0 }]));
   const guards = new Set(), intercepts = new Set(); let counters = 0, simulations = 0;
   const hits = targeting.hitChance <= 0 ? [false] : targeting.hitChance >= 1 ? [true] : [false, true];
   for (let raw = minimum; raw <= maximum; raw++) for (const hit of hits) for (const factor of [RULESET.combat.randomMinimum, RULESET.combat.randomMaximum]) {
-    const clone = { crown:state.crown, world:state.world, phase:state.phase, activePlayerId:state.activePlayerId, kingdoms:state.kingdoms, faith:state.faith, viewer:state.viewer, inventory:structuredClone(state.inventory), units: structuredClone(state.units), parties: structuredClone(state.parties), rng: {} }, events = [];
+    const clone = { unified:state.unified, crown:state.crown, world:state.world, phase:state.phase, activePlayerId:state.activePlayerId, kingdoms:state.kingdoms, faith:state.faith, viewer:state.viewer, inventory:structuredClone(state.inventory), units: structuredClone(state.units), parties: structuredClone(state.parties), rng: {} }, events = [];
     let first = true;
     resolvePartyAttack(clone, clone.parties[attackerId], clone.parties[defenderId], attackType, events, (_state, a, d) => { if (first) { first = false; return raw; } return boundedDamage(a, d, factor); }, options, () => hit);
     simulations++; if (events.some(event => event.counter)) counters++;

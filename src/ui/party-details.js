@@ -1,3 +1,5 @@
+import { marchProfile, transport } from '../systems/field-movement.js';
+import { atSea } from '../core/naval-data.js';
 import { equipped, affinity, items } from '../systems/items.js';
 import { militaryFaith, ofFaith } from '../systems/faith.js';
 import { bonuses } from './faith-panel.js';
@@ -71,7 +73,7 @@ function membersPanel(party, summary, assets, onUnit) {
     const identity = element('span', null, 'pd-name');
     const name = element('b', unitName(unit)+(unit.level?' Lv.'+unit.level:''));
     if (unit.id === party.leaderUnitId && party.status === 'active') name.append(element('em', '指揮'));
-    identity.append(name, element('small', slotLabel(slot)));
+    identity.append(name, element('small', slotLabel(slot)+'　移動'+unit.movement));
     const hp = element('span', null, 'pd-hp');
     hp.append(element('span', 'HP ' + unit.currentHp + '/' + unit.maxHp), meter(unit.currentHp, unit.maxHp));
     const reachLabel = !isActiveUnit(unit) ? '戦闘不能' : reach ? '射程 ' + range(reach) : '非戦闘';
@@ -98,7 +100,7 @@ function combatPanel(summary) {
   }
   for (const label of labels) grid.append(element('small', label));
   for (const band of summary.attacks) {
-    grid.append(element('span', band.kind === 'melee' ? '近接' : '遠隔'),
+    grid.append(element('span', band.kind === 'melee' ? '近接' : band.kind==='magic'?'魔法':'遠隔'),
       element('span', distance(band.first, band.last) + 'マス'),
       element('span', band.units.length + '体'));
     if (ranks) grid.append(element('span', '×' + number(band.formation)));
@@ -129,6 +131,14 @@ function effectsPanel(state, party, summary, terrain) {
   if (!summary.active) {
     effect('敗北', '有効な補正なし');
     return panel;
+  }
+  if (state.unified?.orders && !atSea(state,party)) {
+    const m=marchProfile(members.map(x=>x.unit));
+    effect('基本移動力',m.speed+'　'+(m.carried?'全員搭乗可':m.capacity && m.capacity<members.length?'定員不足・最も遅い兵に合わせる':'各兵の最低値'));
+    for (const {unit} of members) if (transport[unit.typeId] && isActiveUnit(unit)) {
+      const t=transport[unit.typeId];
+      effect(t.name,unitName(unit)+'　移動'+t.speed+'・同乗'+t.seats+'体まで');
+    }
   }
   for(const {unit} of members)for(const o of equipped(state,unit)){
     const v=affinity(o.kind,{unit});

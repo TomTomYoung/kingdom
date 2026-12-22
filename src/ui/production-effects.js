@@ -1,3 +1,4 @@
+import { transport } from '../systems/field-movement.js';
 import { allItems, allUnits, isChronicle, plans } from '../core/chronicle.js';
 import { RULESET } from '../core/ruleset.js';
 import { ABILITIES, abilityAvailable } from '../core/abilities.js';
@@ -36,8 +37,11 @@ function unitEffect(state,id) {
   if (u.civilian) return {
     brief:'都市建設', summary:'未所有の土地に新しい都市を建設する',
     details:['既存の都市から'+RULESET.founding.minimumCityDistance+'マス以上離れた場所で使用。建設すると開拓者を消費する。'],
-    stats:'非戦闘員　HP '+u.maxHp+'　防御 '+u.defenseStrength,
+    stats:'非戦闘員　HP '+u.maxHp+'　防御 '+u.defenseStrength+(state.unified?.orders?'　移動 2':''),
   };
+  const ride=state.unified?.orders && transport[id];
+  if (ride) details.push(ride.name+'　他の'+ride.seats+'体まで同乗可。全員が乗れると部隊の移動力は'+ride.speed+'。');
+  if (state.unified?.orders && u.magicStrength>0) details.push('通常魔法　射程'+u.range+'。地形を越えて攻撃し、敵の魔法耐性で軽減される。');
   const abilities=Object.values(ABILITIES).filter(a=>abilityAvailable(state,a.id) && a.unitTypes.includes(id));
   const magic=abilities.find(a=>a.initialMagicStrength)?.initialMagicStrength??u.magicStrength;
   const guard=u.guardRate>0 && u.guardCapacity>0;
@@ -57,7 +61,7 @@ function unitEffect(state,id) {
     details.push(a.name+'　'+effect+'（魔力'+a.manaCost+'／回・全'+Math.floor(a.initialCharges/a.chargeCost)+'回）。');
   }
   const stats=['HP '+u.maxHp,'近接 '+u.meleeStrength,u.rangedStrength && '遠隔 '+u.rangedStrength,
-    magic && '魔法力 '+magic,'防御 '+u.defenseStrength,'射程 '+u.range].filter(Boolean).join('　');
+    magic && '魔法力 '+magic,'防御 '+u.defenseStrength,'射程 '+u.range,state.unified?.orders && '移動 '+(ride?.speed??2)].filter(Boolean).join('　');
   const tags=[id==='ballista' && hasCityDefense(state)?'遠隔攻城':u.rangedStrength?'遠隔攻撃':brief,...abilities.map(a=>a.name)];
   return {brief,summary:tags.join('・'),stats,details};
 }

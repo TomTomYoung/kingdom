@@ -32,6 +32,10 @@ export function participatingUnits(state, party, kind = 'melee', distance = 1, d
   return party.unitIds.map(id => state.units[id]).filter(unit => isActiveUnit(unit)
     && (kind === 'defense' || !allUnits[unit.typeId]?.civilian)
     && (!definition.unitTypes || definition.unitTypes.includes(unit.typeId))
+    && (kind==='defense' || !state.unified?.orders || !isProtectionDisabled(unit))
+    && (kind!=='melee' || !state.unified?.orders || (unit.meleeStrength>0 && distance===1))
+    && (kind!=='magic' || (state.unified?.orders && allUnits[unit.typeId]?.magicStrength>0 &&
+      unit.magicStrength>0 && unit.range>=distance))
     && (kind !== 'ranged' || (unit.rangedStrength > 0 && unit.range >= distance)));
 }
 

@@ -184,7 +184,7 @@ test('a surviving thief drops nothing and a repeat defeat awards a second piece 
   a.hp=1;
   const first=send(s,'AssaultFrontier',payload);
   first.exploration.roamers.find(x=>x.id===b.id).key=tileKey;
-  Object.assign(first.parties[pid],{attacksRemaining:1,activationState:'ready'});
+  Object.assign(first.parties[pid],{movementRemaining:2,attacksRemaining:1,activationState:'ready'});
   const second=send(first,'AssaultFrontier',payload);
   const rewards=second.eventLog.filter(e=>e.treasureId);
   assert.equal(rewards.length,2);

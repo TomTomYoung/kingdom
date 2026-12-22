@@ -13,8 +13,8 @@ const total = (units, key) => units.reduce((sum, unit) => sum + unit[key], 0);
 // while a ballista may be the only participant at distance 3.
 function attackBands(state, party) {
   const melee = partyCombatProfile(state, party);
-  if (!melee.units.length) return [];
-  const bands = [{ kind: 'melee', first: 1, last: 1, ...melee }];
+  if (!melee.units.length && !state.unified?.orders) return [];
+  const bands = melee.units.length?[{ kind: 'melee', first: 1, last: 1, ...melee }]:[];
   const ranged = partyCombatProfile(state, party, 'ranged');
   const limits = new Set(ranged.units.map(unit => Math.floor(unit.range)));
   let first = 1;
@@ -23,6 +23,14 @@ function attackBands(state, party) {
     const wallBonus = hasCityDefense(state) ? rangedWallBonus(profile.units) : 0;
     bands.push({ kind: 'ranged', first, last, wallBonus, ...profile });
     first = last + 1;
+  }
+  if (state.unified?.orders) {
+    const magic=partyCombatProfile(state,party,'magic').units;
+    let start=1;
+    for (const end of [...new Set(magic.map(u=>u.range))].sort((a,b)=>a-b)) {
+      bands.push({kind:'magic',first:start,last:end,...partyCombatProfile(state,party,'magic',start)});
+      start=end+1;
+    }
   }
   return bands;
 }
@@ -65,7 +73,7 @@ export function summarizeParty(state, party) {
     members, troops, attacks, defense, spells: spellRanges(state, defense.units),
     force: partyForce(state, party), hp: total(defense.units, 'currentHp'),
     maxHp: total(members.map(member => member.unit), 'maxHp'),
-    maxRange: attacks.at(-1)?.last ?? 0,
+    maxRange: Math.max(0,...attacks.map(b=>b.last)),
     active: defense.units.length,
   };
 }

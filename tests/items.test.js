@@ -132,7 +132,7 @@ test('a fragile item wears only on attacks using that stat. Predictions never co
   relocate(b,'party-2',abroad);
   const events=[],p=b.parties[team],enemy=b.parties['party-2'];
   for(let n=4;n>0;n--){
-    p.attacksRemaining=1;p.activationState='ready';
+    p.movementRemaining=p.movementMaximum;p.attacksRemaining=1;p.activationState='ready';
     const old=structuredClone(b.inventory);
     const preview=previewPartyAttack(b,team,enemy.id,'ranged');
     assert.ok(preview.ok,preview.reason);assert.deepEqual(b.inventory,old);

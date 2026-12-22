@@ -1,3 +1,4 @@
+import { enableFieldOrders } from '../systems/field-movement.js';
 import { verifySortieReplay } from './sortie-replay.js';
 import { initializeDungeon } from '../systems/sorties.js';
 import { expandChronicle } from './chronicle-save.js';
@@ -41,14 +42,25 @@ export function createInitialGameState(seed = 117, { radius = RULESET.mapRadius,
 
 export function cloneGameState(state) { return structuredClone(state); }
 export function serializeGameState(state) { return JSON.stringify(state); }
-export function restoreGameState(json) {
+export function restoreGameState(json,routes) {
   let value;
   try { value = JSON.parse(json); } catch { throw new Error('セーブデータが不正です: JSONを読み取れません'); }
   if (!value || value.schemaVersion !== 1 || value.rulesetVersion !== RULESET_VERSION) throw new Error('未対応のセーブ形式です');
+  // Optional UI destinations never enter command state or replay. Recheck
+  // ownership here and all path/visibility constraints on each live turn.
+  const march=value.fieldMarch;
+  delete value.fieldMarch;
   expandChronicle(value);
   migrateAndValidateSave(value);
   if (value.chronicle?.dungeon?.version===1) initializeDungeon(value);
   else if (value.unified?.origin || value.chronicle?.dungeon?.version===2) verifySortieReplay(value);
+  enableFieldOrders(value);
+  if (routes && value.unified?.orders && Array.isArray(march)) for (const pair of march) {
+    if (!Array.isArray(pair) || pair.length!==2 || !pair.every(x=>typeof x==='string')) continue;
+    const [id,key]=pair, party=value.parties[id];
+    if (party?.ownerId===value.turnOrder[0] && party.status==='active' && !party.deployment &&
+        Object.hasOwn(value.world.tiles,key) && party.location!==key) routes.set(id,key);
+  }
   return value;
 }
 
