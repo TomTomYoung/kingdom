@@ -2,6 +2,8 @@
 
 ## 2026-12-22　宗教・探索
 
+[本編の変更](https://github.com/TomTomYoung/kingdom/pull/44) ・ [自動テスト694件とブラウザ試験](https://github.com/TomTomYoung/kingdom/actions/runs/50945457256) ・ [アルちゃんページの8教義一覧](https://tomtomyoung.github.io/altchan-pages/kingdom-guide.html#faith)
+
 [宗教と信仰](FAITH.md)　地図上部の「宗教」から、創始・布教・国教の変更を行える。土着信仰と都市で自然発生する宗教が共存し、他国AIも複数の宗教を創始する。各都市の主流は産出・人心に、国教は軍の戦力に影響する。
 
 [探索と放浪者](EXPLORATION.md)　未探索地域と未遭遇の国・自由都市を隠し、小屋3種、狩猟犬、独立した放浪者と報酬を追加。
