@@ -12,7 +12,7 @@
 
 ## 一覧
 
-[発展90項目](../doc/RESEARCH.md) ・ [陸上兵種110種・開拓者・海軍3種](../doc/UNITS.md) ・ [区画42種](../doc/DISTRICTS.md) ・ [都市施設20種と区画内施設165種](../doc/BUILDINGS.md)
+[発展90項目](../doc/RESEARCH.md) ・ [陸上兵種111種・開拓者・海軍3種](../doc/UNITS.md) ・ [区画42種](../doc/DISTRICTS.md) ・ [都市施設20種と区画内施設165種](../doc/BUILDINGS.md)
 
 [発展ツリー](technologies/README.md) ・ [兵種](units/README.md) ・ [区画](districts/README.md) ・ [施設](buildings/README.md) ・ [能動能力](abilities/README.md) ・ [地形と地質](terrain/README.md) ・ [資源](resources/README.md)
 
