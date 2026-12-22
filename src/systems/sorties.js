@@ -1,3 +1,4 @@
+import { grant } from '../systems/items.js';
 // A floor belongs to the realm. A run owns its orders and pack, never a copy
 // of a unit, HP, movement, or attacks. An occupied encounter lives on its run
 // until released to the floor (retreat or rescue).
@@ -120,7 +121,7 @@ function strike(state,r,guard,events,helper=null){
     events.push({type:'ExpeditionAssisted',leader:r.partyId,damage:bonus});
   }else r.lastAttack=state.currentTurn;
   const start=events.length;
-  fight(state,state.parties[r.partyId],r,r.kit,guard,events,n=>draw(state,r,2,n),bonus);
+  fight(state,state.parties[r.partyId],r,r.kit,guard,events,n=>draw(state,r,2,n),bonus,helper&&state.parties[helper.partyId]);
   if(helper){
     for(let i=start;i<events.length;i++)
       Object.assign(events[i],{partyId:r.partyId,runId:r.id,supportPartyId:helper.partyId});
@@ -179,7 +180,10 @@ export function creditExpeditions(state,events){
     const k=state.kingdoms[state.parties[report.partyId].ownerId];
     k.stockpiles.gold+=report.gold;k.stockpiles.mana+=report.mana;
     k.progress.science+=report.science;k.progress.culture+=report.culture;
-    for(const x of report.items)if(x.kind==='relic'&&!d.relics.includes(x.floor))d.relics.push(x.floor);
+    for(const x of report.items)if(x.kind==='relic'&&!d.relics.includes(x.floor)){
+      d.relics.push(x.floor);
+      grant(state,k.id,'relic'+x.floor,events,'迷宮から搬出');
+    }
     events.push({type:'ExpeditionCredited',...report});
   }
   d.receipts=[];

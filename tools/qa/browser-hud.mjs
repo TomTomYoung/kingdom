@@ -85,6 +85,11 @@ try {
   checks.push('desktop, laptop, mobile and short landscape fit the viewport; only the detail body scrolls and opening panels preserves map geometry/camera');
   await page.setViewportSize({width:1440,height:900});
   for (const view of await page.locator('#hud-view-select option').evaluateAll(options=>options.map(o=>o.value))) {
+    if (view==='items') {
+      assert.ok(await page.locator('#hud-view-select option[value=items]').evaluate(o=>o.hidden));
+      assert.ok(await page.isHidden('#items-open'));
+      continue;
+    }
     if (view==='faith') {
       assert.ok(await page.locator('#hud-view-select option[value=faith]').evaluate(o=>o.hidden));
       assert.ok(await page.isHidden('#faith-open'));

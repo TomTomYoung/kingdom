@@ -1,3 +1,4 @@
+import { buildingReward } from '../systems/items.js';
 import { allItems, competingMajors } from '../core/chronicle.js';
 import { initializeUnitAbilities } from '../core/abilities.js';
 import { RULESET } from '../core/ruleset.js';
@@ -38,6 +39,7 @@ export function completeItem(state, city, itemId, source, events) {
   } else {
     if (city.buildings.includes(itemId)) return false;
     city.buildings.push(itemId);
+    buildingReward(state,city,itemId,events);
     if (itemId === 'walls') city.defense.wallHp = RULESET.cityDefense.wallHp;
     if (source === 'purchase') normalizeProduction(city);
     events.push({ type: 'ItemCompleted', cityId: city.id, itemId, source });

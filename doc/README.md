@@ -15,6 +15,7 @@
 ## 遊び方と総覧
 
 - [Kingdom の始め方](UNIFIED.md)
+- [アイテム28種・共通スロット・傑作と遺物](ITEMS.md)
 - [黎明王国の現行実装](CURRENT_IMPLEMENTATION.md)
 - [発展・建設・迷宮遠征](CHRONICLE.md)
 - [研究・魔力・文化の全90項目](RESEARCH.md)

@@ -3,6 +3,7 @@ import { COMMAND_TYPES } from './commands.js';
 const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const identifier = (value) => typeof value === 'string' && value.trim().length > 0;
 const fields = {
+  PlaceItem:['pieceId','destination'], BuyItem:['kind'],
   FoundFaith:['cityId','kind'], PatronFaith:['faithId'], SpreadFaith:['targetId','faithId'],
   ChooseGift:['tileKey','gift'], BuildBridge:['partyId','tileKey'], LaunchShip:['bankKey','tileKey','ship'],
   RealmAction: ['source','action','target'], FreeCity: ['tileKey','action'], Wonder: ['cityId','wonderId'],
@@ -41,6 +42,7 @@ export function validateCommand(state, command) {
   } else if (state.phase !== 'PLAYER_ACTION') return '行動フェーズではありません';
   const payload = command.payload;
   if (!record(payload)) return 'payloadが必要です';
+  if(['BuyItem','PlaceItem'].includes(command.type)&&Object.keys(payload).length!==fields[command.type].length)return 'アイテムの指定が不正です';
   if (['FoundFaith','PatronFaith','SpreadFaith'].includes(command.type)&&Object.keys(payload).length!==fields[command.type].length)return '宗教の指定が不正です';
   if (command.type==='ChooseGift' && Object.keys(payload).length!==2) return '小屋と報酬を指定してください';
   if (command.type==='BuildBridge' && Object.keys(payload).length!==2) return '部隊と川を指定してください';

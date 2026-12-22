@@ -1,3 +1,4 @@
+import { enableItems } from '../systems/items.js';
 import { enableFaith } from '../systems/faith.js';
 import { enableExploration } from '../systems/exploration.js';
 import { initialChronicle } from './chronicle.js';
@@ -102,5 +103,6 @@ export function createKingdomGame(seed=117,settings={}) {
   shapeContinent(s);
   enableExploration(s);
   enableFaith(s);
+  enableItems(s);
   return s;
 }

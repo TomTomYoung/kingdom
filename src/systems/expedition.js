@@ -1,3 +1,4 @@
+import { bestStrike, itemBonus, wear } from '../systems/items.js';
 import { isChronicle, knowledge, entranceOf, allItems } from '../core/chronicle.js';
 import { SeededRng } from '../core/rng.js';
 import { isActiveUnit, FORMATION_SLOTS } from '../models/party.js';
@@ -102,14 +103,15 @@ function explore(state,party,run,b,target,events) {
 }
 export function duel(state,party,run,b,guard) {
   const team=fighters(state,party), foe=run.encounter, boss=foe.kind==='keeper';
-  const strength=team.reduce((sum,u)=>sum+Math.max(u.rangedStrength,u.meleeStrength,u.magicStrength),0);
+  const strength=team.reduce((sum,u)=>sum+bestStrike(state,u).value,0);
   const damage=Math.max(1,Math.floor((6+strength*.7+b.strike)*(guard ? .52 : 1)));
-  const hit=(boss?15:10)+run.floor*3-(boss?b.ward:0)-Math.floor(team[0].defenseStrength/3);
+  const hit=(boss?15:10)+run.floor*3-(boss?b.ward:0)-Math.floor((team[0].defenseStrength+itemBonus(state,team[0],'defense'))/3);
   const loss=Math.max(1,Math.ceil(hit*(foe.heavy?2:1)*(guard ? .3 : 1)));
   return {damage,loss};
 }
-export function fight(state,party,run,b,guard,events,draw=max=>random(state,max),assist=0) {
+export function fight(state,party,run,b,guard,events,draw=max=>random(state,max),assist=0,helper=null) {
   const foe=run.encounter, {damage,loss}=assist ? {damage:assist} : duel(state,party,run,b,guard);
+  for(const u of fighters(state,helper??party))wear(state,[u],bestStrike(state,u).stat,events);
   foe.hp=Math.max(0,foe.hp-damage);
   events.push({type:'ExpeditionAttack',kind:foe.kind,damage,remaining:foe.hp,guard});
   if (foe.hp>0) {

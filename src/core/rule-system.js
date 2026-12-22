@@ -1,3 +1,4 @@
+import { manageItem, reconcileItems } from '../systems/items.js';
 import { actOnFaith } from '../systems/faith.js';
 import { chooseGift, visitHuts, chart, survey } from '../systems/exploration.js';
 import { vesselOf } from '../core/naval-data.js';
@@ -78,7 +79,10 @@ export class RuleSystem {
         return reject('遠征中と復帰待ちの部隊には迷宮から指示してください');
     }
     if (state.exploration?.pending && command.type!=='ChooseGift') return reject('探索で小屋の報酬を選んでください');
-    if ([COMMAND_TYPES.FOUND_FAITH,COMMAND_TYPES.PATRON_FAITH,COMMAND_TYPES.SPREAD_FAITH].includes(command.type)){
+    if(command.type===COMMAND_TYPES.PLACE_ITEM||command.type===COMMAND_TYPES.BUY_ITEM){
+      const error=manageItem(state,command,events);
+      if(error)return reject(error);
+    } else if ([COMMAND_TYPES.FOUND_FAITH,COMMAND_TYPES.PATRON_FAITH,COMMAND_TYPES.SPREAD_FAITH].includes(command.type)){
       const error=actOnFaith(state,command,events);
       if(error)return reject(error);
     } else if (command.type===COMMAND_TYPES.CHOOSE_GIFT) {
@@ -296,6 +300,7 @@ export class RuleSystem {
         chart(state,command.playerId);
     }
     recordDeaths(state,original,events);
+    reconcileItems(state,events);
     resolveScenario(state, events);
     reopenActedTasks(state, command);
     if (state.gameResult && state.turnTasks) state.turnTasks.skipped = [];

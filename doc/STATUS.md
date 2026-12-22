@@ -1,5 +1,11 @@
 # Kingdom 進捗と既知の課題
 
+## 2026-12-22　アイテムと共通スロット
+
+[アイテム28種と共通スロット](ITEMS.md)　地図の「アイテム」から、ユニット3枠、施設ごとに2枠へ配置できます。領土外のユニットは同じ部隊内でのみ移動・交換できます。
+
+汎用品9種とユニーク品19種を追加。地図117で自国の行動を保留して42ターン精算し、AIの配置指示は4か国戦で29回、6か国戦で33回。各対局の第7・19・43ターンで保存と復元を照合した。
+
 ## 2026-12-22　宗教・探索
 
 [本編の変更](https://github.com/TomTomYoung/kingdom/pull/44) ・ [自動テスト694件とブラウザ試験](https://github.com/TomTomYoung/kingdom/actions/runs/50945457256) ・ [アルちゃんページの8教義一覧](https://tomtomyoung.github.io/altchan-pages/kingdom-guide.html#faith)
