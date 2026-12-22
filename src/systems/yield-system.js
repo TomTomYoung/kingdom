@@ -1,3 +1,4 @@
+import { faithBuildings, faithIncome } from '../systems/faith.js';
 import { fallsProduction } from './realm-effects.js';
 import { developmentContext, planWorkers, policyFor } from './city-development.js';
 import { landYields, hasLand } from '../world/land.js';
@@ -54,6 +55,7 @@ export function adjacency(state, id, key) {
 
 function buildingYields(state,city,id) {
   const yields = id === 'monument' ? { ...emptyYields(), culture: 2 } : { ...emptyYields(), ...allItems[id].yields };
+  if(state.faith&&faithBuildings.includes(id))yields.religion+=1;
   const key=developmentOf(state,city.ownerId)?.sites[city.id]?.[id];
   if (key) for (const [stat,bonus] of Object.entries(adjacency(state,id,key))) yields[stat]+=bonus;
   return yields;
@@ -81,6 +83,11 @@ function computeYields(state, city, context) {
     total[name] = Math.max(0, before + (city.yieldModifiers?.[name] ?? 0));
     if (Object.hasOwn(city.yieldModifiers ?? {}, name)) modifiers[name] = total[name] - before;
   });
+  for(const [key,value] of Object.entries(faithIncome(state,city))){
+    const delta=Math.max(-total[key],value);
+    total[key]+=delta;
+    modifiers[key]=(modifiers[key]??0)+delta;
+  }
   const falls=fallsProduction(state,city);
   if (falls) {total.production+=falls;modifiers.production=(modifiers.production??0)+falls;}
   city.yieldSummary = total;

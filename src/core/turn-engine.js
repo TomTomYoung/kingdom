@@ -1,3 +1,4 @@
+import { advanceFaith } from '../systems/faith.js';
 import { advanceTravelers } from '../systems/travelers.js';
 import { resetAtlasParty } from '../systems/realm-effects.js';
 import { policeCities } from '../systems/realm-independence.js';
@@ -50,7 +51,7 @@ function collectRound(state, events) {
       const output=Math.max(0, city.yieldSummary.production + (rates?.production ?? 0));
       applyProduction(state, city, invest(state,cityId,output), events);
       kingdom.stockpiles.gold += city.yieldSummary.gold; kingdom.stockpiles.mana += city.yieldSummary.mana;
-      if (state.world.landVersion) kingdom.progress.religion += city.yieldSummary.religion;
+      if (state.world.landVersion || state.faith) kingdom.progress.religion += city.yieldSummary.religion;
       kingdom.progress.science += city.yieldSummary.science; kingdom.progress.culture += city.yieldSummary.culture;
       city.localCultureProgress += city.yieldSummary.culture;
       while (city.localCultureProgress >= RULESET.cultureExpansionCost) {
@@ -62,6 +63,7 @@ function collectRound(state, events) {
     if (isChronicle(state)) settleStudies(state,kingdom,events);
     else applyResearch(state, kingdom, events);
   }
+  advanceFaith(state,events);
   finishProjects(state,events);
   for (const k of Object.values(state.kingdoms)) updateDerivedCapabilities(k,state);
 }

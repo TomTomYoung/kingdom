@@ -1,3 +1,4 @@
+import { faithBonus } from '../systems/faith.js';
 import { FORMATION_COLUMNS, isActiveUnit } from '../models/party.js';
 import { RULESET } from '../core/ruleset.js';
 import { directHitContext } from './combat-attacks.js';
@@ -5,7 +6,7 @@ import { allocatePatternDamage } from './damage-grid.js';
 import { applyPartyDamage, boundedDamage, rollDamage, rollHit } from './combat-system.js';
 import { magicDamage } from './damage-mitigation.js';
 
-const power = ({ caster, party }) => caster.magicStrength * (0.5 + party.cohesion / 200);
+const power = (state,{ caster, party }) => caster.magicStrength * (0.5 + party.cohesion / 200) + faithBonus(state,party.ownerId,'magic');
 // A row spell is anchored to one living Unit. The selected Unit is primary;
 // remaining row slots are fixed left-to-right before any Guard or HP changes.
 export function magicTargeting(state, checked) {
@@ -25,7 +26,7 @@ export function resolveMagicStrike(state, checked, events, damageRoll = rollDama
   const { party, caster, target, defender, definition: d } = checked, targeting = magicTargeting(state, checked);
   const metadata = { attackerPartyId: party.id, defenderPartyId: defender.id, casterUnitId: caster.id,
     attackType: 'magic', attackId: d.id, abilityId: d.id, attackName: d.name, counter: false };
-  const rawDamage = damageRoll(state, power(checked), 0), hit = d.pattern === 'row' || hitRoll(state, targeting.hitChance);
+  const rawDamage = damageRoll(state, power(state,checked), 0), hit = d.pattern === 'row' || hitRoll(state, targeting.hitChance);
   for (const taunter of targeting.taunts) events.push({ type: 'CombatTaunt', ...metadata, tauntUnitId: taunter.id, targetUnitId: target.id });
   let targets = targeting.targets;
   if (!hit) {
@@ -44,7 +45,7 @@ export function resolveMagicStrike(state, checked, events, damageRoll = rollDama
 // Each recipient's own resistance is applied after Guard/Intercept allocation.
 export function previewMagicStrike(state, checked) {
   const targeting = magicTargeting(state, checked), d = RULESET.combat;
-  const minimum = boundedDamage(power(checked), 0, d.randomMinimum), maximum = boundedDamage(power(checked), 0, d.randomMaximum);
+  const minimum = boundedDamage(power(state,checked), 0, d.randomMinimum), maximum = boundedDamage(power(state,checked), 0, d.randomMaximum);
   const ids = checked.defender.unitIds, damage = Object.fromEntries(ids.map(id => [id, { min: Infinity, max: 0 }]));
   const guards = new Set(), intercepts = new Set(), totalDamage = { min: Infinity, max: 0 };
   const hits = targeting.hitChance <= 0 ? [false] : targeting.hitChance >= 1 ? [true] : [false, true];

@@ -1,3 +1,4 @@
+import { faithBonus } from '../systems/faith.js';
 import { atSea, transported } from '../core/naval-data.js';
 import { revised } from './council.js';
 import { physicalDamage } from './damage-mitigation.js';
@@ -17,7 +18,7 @@ export function partyCombatProfile(state, party, kind = 'melee', distance = 1, d
   const property = kind === 'defense' ? 'defenseStrength' : `${kind}Strength`;
   const base = units.reduce((sum, unit) => sum + (unit[property] ?? 0), 0) / units.length;
   const cohesion = 0.5 + party.cohesion / 200;
-  const strength = base * cohesion;
+  const strength = base * cohesion + faithBonus(state,party.ownerId,kind);
   if (!revised(state)) return { units, strength, cohesion };
   const terrain = state.world.tiles[party.location].terrainId;
   const morale = Math.max(0, Math.min(100,party.morale)) / 100;

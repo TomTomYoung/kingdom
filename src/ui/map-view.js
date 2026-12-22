@@ -1,3 +1,4 @@
+import { paintFaith } from './faith-panel.js';
 import { drawDiscovery, mist } from './discovery-art.js';
 import { transported } from '../core/naval-data.js';
 import { waterColors, drawWater } from './water-art.js';
@@ -180,7 +181,8 @@ export class MapView {
       if (!canMove && candidates.has(tile.key) && this.options.cityMode) {
         hexPath(ctx, p.x, p.y, size-5); ctx.strokeStyle = '#ffe391aa'; ctx.lineWidth = 1.5; ctx.stroke();
       }
-      if (!tile.water && tile.terrainId!=='void' && (symbols || (tile.land && landView!=='natural'))) {
+      if(landView==='beliefs'&&state.faith&&!tile.water&&tile.terrainId!=='void')paintFaith(ctx,state,tile,p,size,hexPath);
+      else if (!tile.water && tile.terrainId!=='void' && (symbols || (tile.land && landView!=='natural'))) {
         const yields=tileYields(state,tile);
         if (tile.land) drawOverlay(ctx,tile,p,scale,landView,hexPath,yields,symbols ? (aboveBanner.has(tile.key)?11:-12) : 0);
         if (symbols && !occupiedSites.has(tile.key)) output.push({tile,p,rows:symbolRows(yields,yieldMode)});

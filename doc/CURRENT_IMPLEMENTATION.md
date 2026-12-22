@@ -1,5 +1,7 @@
 # 黎明王国の現行実装
 
+[宗教と信仰](FAITH.md)　地図上部の「宗教」から、創始・布教・国教の変更を行える。土着信仰と都市で自然発生する宗教が共存し、他国AIも複数の宗教を創始する。各都市の主流は産出・人心に、国教は軍の戦力に影響する。
+
 [遊び方](UNIFIED.md) ・ [総目次](README.md) ・ [気候・架橋・輸送船・海軍](MARITIME.md)
 
 標準は地図117、半径18の1,027マス、自国とAI 3か国。メニューで地図番号、広さ、国数、自由都市・遺産の配置を変更できる。半径24の1,801マス、6か国でも研究、都市建設、戦争、外交、迷宮遠征が同じ対局で進む。
@@ -213,7 +215,7 @@ Productionは都市ローカルです。currentItemId、queue、progressByItem�
 
 ## 8. 人心・派生能力・人的資源
 
-Kingdom.stockpilesはgold、mana、popularSupport、progressはscience、cultureです。宗教Yieldは集計されますが備蓄も進捗もなく、現在の統治力計算へ接続されていません。新規版では[治癒](ACTIVE_ABILITIES.md)・[魔弾](MAGIC_ABILITIES.md)・[魔力波](AREA_MAGIC.md)でmanaを消費し、[研究](RESEARCH.md)で施設を解禁します。
+Kingdom.stockpilesはgold、mana、popularSupport、progressはscience、culture、religionです。新規対局では信仰を創始・布教・国教の変更に消費できます。新規版では[治癒](ACTIVE_ABILITIES.md)・[魔弾](MAGIC_ABILITIES.md)・[魔力波](AREA_MAGIC.md)でmanaを消費し、[研究](RESEARCH.md)で施設を解禁します。
 
 人心は王国の固定supportIncome（初期1）とsupportUpkeep（初期0）だけを処理します。支払額は収入加算前の保有量と維持費の小さい方で、その後に収入を加えて上限100へ制限します。人物別維持費集計、supportDebt、loyalty変化、募集はありません。
 

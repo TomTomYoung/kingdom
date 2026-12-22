@@ -1,3 +1,4 @@
+import { faithBonus } from '../systems/faith.js';
 import { settleEncounter } from './travelers.js';
 import { hasDog } from './exploration.js';
 import { atSea } from '../core/naval-data.js';
@@ -31,7 +32,8 @@ export function forecastAssault(s,p,key,ward=false,shortcut=false) {
   const forged=hasWonder(s,p.ownerId,'forge');
   const extra=forged ? (knownSite(s,p.ownerId,'dragon')?2:1) : 0;
   const frost=ward && s.realms && knownSite(s,p.ownerId,'frost');
-  const power=army.reduce((n,u)=>n+Math.max(u.meleeStrength,u.rangedStrength,u.magicStrength)*
+  const power=army.reduce((n,u)=>n+Math.max(u.meleeStrength+faithBonus(s,p.ownerId,'melee'),
+    u.rangedStrength+faithBonus(s,p.ownerId,'ranged'),u.magicStrength+faithBonus(s,p.ownerId,'magic'))*
     (.5+.5*u.currentHp/u.maxHp)*(u===army[0]?1+extra:1),0);
   const guided=!!p.levy?.guide || hasWonder(s,p.ownerId,'base') || s.realms?.effects?.[p.ownerId]?.guide>=s.currentTurn ||
     s.realms?.sites[p.levy?.tileKey]?.id==='abyss' || army.some(u=>["洞窟案内人","測量士","遺跡調査員"].includes(u.typeId));
@@ -39,7 +41,7 @@ export function forecastAssault(s,p,key,ward=false,shortcut=false) {
   const strike=Math.max(1,Math.round(power*multiplier*(target.kind==='roamer'&&hasDog(s,p)?1.5:1)));
   const force=target.total ? (s.chronicle?25:13)+target.stage*3 : target.force??7+target.era*2;
   const hits=army.map(unit=>{
-    const raw=Math.max(1,Math.round((force-(unit.defenseStrength-15)*.45)*(ward ? (frost ? .4 : .5) : 1)*(shortcut && !guided ? 1.6 : 1)));
+    const raw=Math.max(1,Math.round((force-(unit.defenseStrength+faithBonus(s,p.ownerId,'defense')-15)*.45)*(ward ? (frost ? .4 : .5) : 1)*(shortcut && !guided ? 1.6 : 1)));
     return {unit,raw,loss:Math.min(unit.currentHp,physicalDamage(raw,unit))};
   });
   const loss=hits.reduce((n,h)=>n+h.loss,0);

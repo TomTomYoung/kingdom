@@ -1,5 +1,7 @@
 # 大陸争覇の手引きと図鑑
 
+[宗教と信仰](FAITH.md)　地図上部の「宗教」から、創始・布教・国教の変更を行える。土着信仰と都市で自然発生する宗教が共存し、他国AIも複数の宗教を創始する。各都市の主流は産出・人心に、国教は軍の戦力に影響する。
+
 [遊び方](UNIFIED.md) ・ [総目次](README.md) ・ [気候・架橋・輸送船・海軍](MARITIME.md)
 
 [4か国で開始](https://tomtomyoung.github.io/kingdom/?radius=18&nations=4) ・ [6か国で開始](https://tomtomyoung.github.io/kingdom/?radius=24&nations=6) ・ [ルールと戦績](REALMS.md) ・ [地図と保存](CONTINENT.md)
